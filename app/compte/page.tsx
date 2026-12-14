@@ -68,7 +68,7 @@ export default function ComptePage() {
             <div className="profile-ava">A</div>
             <div>
               <h1>Awa M.</h1>
-              <p className="sub">Membre depuis décembre 2026 · Quartier Akwa</p>
+              <p className="sub">Membre depuis {missions.length ? new Date(missions[missions.length - 1].createdAt).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : "décembre 2026"} · Quartier Akwa</p>
               <div className="profile-meta">
                 <span><b>{missions.length}</b> mission{missions.length > 1 ? "s" : ""}</span>
                 <span><b>{favItems.length}</b> favori{favItems.length > 1 ? "s" : ""}</span>

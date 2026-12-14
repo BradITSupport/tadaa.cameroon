@@ -77,6 +77,19 @@ function missionPricing(m: MissionForm): { coefCreneau: number; typeCoef: number
 
 const TYPE_LABELS: Record<string, string> = { urgent: "Urgence ×1,40", planifie: "Planifié ×1,00", ponctuel: "Ponctuel ×1,00", regulier: "Récurrent ×0,85" };
 
+// Ex. "11h-22h", "18h-minuit", "7h-15h" → plage [debut, fin] en heures
+function parseOpenHours(open: string): [number, number] {
+  const m = open.match(/(\d+)h(?:-(\d+)h|minuit)?/);
+  if (!m) return [0, 24];
+  const start = Number(m[1]);
+  const end = m[2] ? Number(m[2]) : open.includes("minuit") ? 24 : start + 12;
+  return [start, Math.min(end, 24)];
+}
+function slotHour(slot: string): number {
+  const [h, m] = slot.replace("h", ":").split(":");
+  return Number(h) + (Number(m) || 0) / 60;
+}
+
 function todayStr(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -147,6 +160,7 @@ export default function Site() {
     setTicketed(new Set(load<string[]>("yeye-tickets", [])));
     setZone(load<Quartier>("yeye-zone", "Tous"));
     setNotifs(load<Notif[]>("yeye-notifs", SEED_NOTIFS));
+    setCands(load<Candidature[]>("yeye-cands", PRO_CANDIDATURES));
     if (load<string>("yeye-theme", "light") === "dark") setDark(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -195,6 +209,7 @@ export default function Site() {
   useEffect(() => { save("yeye-tickets", [...ticketed]); }, [ticketed]);
   useEffect(() => { save("yeye-zone", zone); }, [zone]);
   useEffect(() => { save("yeye-notifs", notifs); }, [notifs]);
+  useEffect(() => { save("yeye-cands", cands); }, [cands]);
 
   // Skeleton : faux chargement initial
   useEffect(() => {
@@ -344,10 +359,16 @@ export default function Site() {
   const pros = PROS.filter((p) => match(p.name, p.job, ...p.services) && inZone(p.id));
   const reviews = REVIEWS.filter((r) => match(r.name, r.text));
 
-  const openMission = () => {
-    setMission(EMPTY_MISSION);
+  const openMission = (prefill?: { proId?: string; description?: string }) => {
+    setMission({ ...EMPTY_MISSION, proId: prefill?.proId ?? "", description: prefill?.description ?? "" });
     setMissionResult(null);
     setWizStep(0);
+    // Ferme les tiroirs pour éviter les calques empilés
+    setCartOpen(false);
+    setFavOpen(false);
+    setMissionsOpen(false);
+    setProOpen(false);
+    setAgendaOpen(false);
     setMissionOpen(true);
   };
   const closeModal = () => {
@@ -431,9 +452,9 @@ export default function Site() {
         query={query}
         onQuery={setQuery}
         onMenu={() => setMenuOpen((v) => !v)}
-        onFavs={() => setFavOpen(true)}
-        onCart={() => setCartOpen(true)}
-        onMissions={() => setMissionsOpen(true)}
+        onFavs={() => { setCartOpen(false); setMissionsOpen(false); setFavOpen(true); }}
+        onCart={() => { setFavOpen(false); setMissionsOpen(false); setCartOpen(true); }}
+        onMissions={() => { setCartOpen(false); setFavOpen(false); setMissionsOpen(true); }}
         onNav={scrollTo}
         dark={dark}
         onToggleDark={() => setDark((d) => !d)}
@@ -481,7 +502,7 @@ export default function Site() {
         />
         <CuisineSection restaurants={restaurants} favs={favs} loading={loading} onFav={toggleFav} onReserve={openResto} onOpen={(r) => setDetail({ type: "resto", id: r.id })} empty={restaurants.length === 0} />
         <EventsSection events={events} favs={favs} rsvps={rsvps} loading={loading} ticketed={ticketed} onFav={toggleFav} onRsvp={toggleRsvp} onOpen={(e) => setDetail({ type: "event", id: e.id })} onAgenda={() => setAgendaOpen(true)} empty={events.length === 0} />
-        <ServicesSection pros={pros} favs={favs} loading={loading} onFav={toggleFav} onMission={openMission} onOpen={(p) => setDetail({ type: "pro", id: p.id })} empty={pros.length === 0} />
+        <ServicesSection pros={pros} favs={favs} loading={loading} onFav={toggleFav} onMission={(p) => openMission({ proId: p.id })} onOpen={(p) => setDetail({ type: "pro", id: p.id })} empty={pros.length === 0} />
 
         <section className="section section-cta" id="mission">
           <div className="wrap cta-card">
@@ -501,7 +522,7 @@ export default function Site() {
                 <li>Code de fin de mission : vous ne payez qu&apos;à la fin</li>
                 <li>Avis possibles seulement après une vraie mission</li>
               </ul>
-              <button className="btn btn-primary btn-lg" onClick={openMission}>Lancer ma mission →</button>
+              <button className="btn btn-primary btn-lg" onClick={() => openMission()}>Lancer ma mission →</button>
             </div>
           </div>
         </section>
@@ -631,9 +652,14 @@ export default function Site() {
             <div className="field">
               <label>Horaire</label>
               <div className="slot-grid">
-                {["12h", "12h30", "13h", "13h30", "19h", "19h30", "20h", "21h"].map((s) => (
-                  <button key={s} className={`slot${restoSlot === s ? " on" : ""}`} onClick={() => setRestoSlot(s)}>{s}</button>
-                ))}
+                {(() => {
+                  const [openH, closeH] = parseOpenHours(resto.open);
+                  return ["12h", "12h30", "13h", "13h30", "19h", "19h30", "20h", "21h"]
+                    .filter((s) => { const h = slotHour(s); return h >= openH && h <= closeH; })
+                    .map((s) => (
+                      <button key={s} className={`slot${restoSlot === s ? " on" : ""}`} onClick={() => setRestoSlot(s)}>{s}</button>
+                    ));
+                })()}
               </div>
             </div>
             <div className="field">
@@ -684,7 +710,7 @@ export default function Site() {
       {detail && (
         <div className="modal-back on" onClick={closeModal}>
           <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <DetailModal detail={detail} onClose={closeModal} onReserve={openResto} onMission={openMission} onRsvp={toggleRsvp} rsvps={rsvps} onAdd={addToCart} ticketed={ticketed} onTicket={(e) => setTicket({ event: e, method: "Mobile Money" })} />
+            <DetailModal detail={detail} onClose={closeModal} onReserve={openResto} onMission={(p) => openMission({ proId: p?.id })} onRsvp={toggleRsvp} rsvps={rsvps} onAdd={addToCart} ticketed={ticketed} onTicket={(e) => setTicket({ event: e, method: "Mobile Money" })} />
           </div>
         </div>
       )}
@@ -1178,7 +1204,7 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
 
 function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty }: {
   pros: Pro[]; favs: Set<string>; loading: boolean; onFav: (id: string) => void;
-  onMission: () => void; onOpen: (p: Pro) => void; empty: boolean;
+  onMission: (p: Pro) => void; onOpen: (p: Pro) => void; empty: boolean;
 }) {
   return (
     <section className="section" id="services">
@@ -1206,7 +1232,7 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
               <div className="pro-services">{p.services.join(" · ")}</div>
               <div className="card-foot">
                 <span className="price">dès {formatFCFA(p.priceFrom)}<small> / intervention</small></span>
-                <button className="btn btn-ghost btn-sm" onClick={onMission}>Demander →</button>
+                <button className="btn btn-ghost btn-sm" onClick={() => onMission(p)}>Demander →</button>
               </div>
             </article>
           ))}
@@ -1377,7 +1403,9 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
             <label htmlFor="w-date">Date souhaitée</label>
             <input id="w-date" type="date" value={m.date} onChange={(e) => set({ date: e.target.value })} min={todayStr()} />
           </div>
-          {PROS.filter((p) => zone === "Tous" || ITEM_ZONE[p.id] === zone).slice(0, 4).map((p) => (
+          {PROS.filter((p) => zone === "Tous" || ITEM_ZONE[p.id] === zone)
+            .sort((a, b) => Number(b.id === m.proId) - Number(a.id === m.proId))
+            .slice(0, 4).map((p) => (
             <div key={p.id} className={`pro-choice${m.proId === p.id ? " on" : ""}`} onClick={() => set({ proId: p.id })} role="button" tabIndex={0}
               onKeyDown={(e) => e.key === "Enter" && set({ proId: p.id })}>
               <div className="pro-ava" style={{ background: p.bg }}>{p.emoji}</div>
@@ -1435,7 +1463,7 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
 // ============================================================
 function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onAdd, ticketed, onTicket }: {
   detail: NonNullable<Detail>; onClose: () => void;
-  onReserve: (r: Restaurant) => void; onMission: () => void;
+  onReserve: (r: Restaurant) => void; onMission: (p?: Pro) => void;
   onRsvp: (id: string) => void; rsvps: Set<string>; onAdd: (a: Artisan) => void;
   ticketed: Set<string>; onTicket: (e: EventItem) => void;
 }) {
@@ -1506,7 +1534,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
             <div className="line"><span>Zone</span><span>Rayon 15 km</span></div>
             <div className="line"><span>Dossier</span><span>Vérifié ✓ (identité, assurance)</span></div>
           </div>
-          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => { onClose(); onMission(); }}>Demander une mission →</button>
+          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => { onClose(); onMission(pro); }}>Demander une mission →</button>
         </>
       )}
 
