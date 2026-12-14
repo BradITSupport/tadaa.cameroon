@@ -425,6 +425,8 @@ export default function Site() {
     bg: "linear-gradient(135deg,#E9C46A,#E76F51)",
   }));
   const reviews = [...userReviews, ...REVIEWS].filter((r) => match(r.name, r.text));
+  // Recherche sans aucun résultat : un seul état vide global au lieu de 5
+  const globalEmpty = !!q && !artisans.length && !restaurants.length && !events.length && !pros.length && !reviews.length;
 
   const openMission = (prefill?: { proId?: string; description?: string }) => {
     setMission({ ...EMPTY_MISSION, proId: prefill?.proId ?? "", description: prefill?.description ?? "" });
@@ -599,11 +601,11 @@ export default function Site() {
         <ArtisanSection
           artisans={artisans} crafts={crafts} craft={craft} sortBy={sortBy} loading={loading}
           favs={favs} onFav={toggleFav} onAdd={addToCart} onOpen={(a) => setDetail({ type: "artisan", id: a.id })}
-          onCraft={setCraft} onSort={setSortBy} empty={artisans.length === 0}
+          onCraft={setCraft} onSort={setSortBy} empty={!globalEmpty && artisans.length === 0}
         />
-        <CuisineSection restaurants={restaurants} favs={favs} loading={loading} onFav={toggleFav} onReserve={openResto} onOpen={(r) => setDetail({ type: "resto", id: r.id })} empty={restaurants.length === 0} />
-        <EventsSection events={events} favs={favs} rsvps={rsvps} loading={loading} ticketed={ticketed} onFav={toggleFav} onRsvp={toggleRsvp} onOpen={(e) => setDetail({ type: "event", id: e.id })} onAgenda={() => setAgendaOpen(true)} empty={events.length === 0} />
-        <ServicesSection pros={pros} favs={favs} loading={loading} onFav={toggleFav} onMission={(p) => openMission({ proId: p.id })} onOpen={(p) => setDetail({ type: "pro", id: p.id })} empty={pros.length === 0} />
+        <CuisineSection restaurants={restaurants} favs={favs} loading={loading} onFav={toggleFav} onReserve={openResto} onOpen={(r) => setDetail({ type: "resto", id: r.id })} empty={!globalEmpty && restaurants.length === 0} />
+        <EventsSection events={events} favs={favs} rsvps={rsvps} loading={loading} ticketed={ticketed} onFav={toggleFav} onRsvp={toggleRsvp} onOpen={(e) => setDetail({ type: "event", id: e.id })} onAgenda={() => setAgendaOpen(true)} empty={!globalEmpty && events.length === 0} />
+        <ServicesSection pros={pros} favs={favs} loading={loading} onFav={toggleFav} onMission={(p) => openMission({ proId: p.id })} onOpen={(p) => setDetail({ type: "pro", id: p.id })} empty={!globalEmpty && pros.length === 0} />
 
         <section className="section section-cta" id="mission">
           <div className="wrap cta-card">
@@ -628,7 +630,15 @@ export default function Site() {
           </div>
         </section>
 
-        <ReviewsSection reviews={reviews} empty={reviews.length === 0} />
+        <ReviewsSection reviews={reviews} empty={!globalEmpty && reviews.length === 0} />
+
+        {globalEmpty && (
+          <section className="section">
+            <div className="wrap">
+              <Empty text={`Aucun résultat pour « ${query.trim()} ». Essayez un métier, un plat ou un quartier 📍`} />
+            </div>
+          </section>
+        )}
       </main>
 
       <Footer onNav={scrollTo} newsletter={newsletter} onNewsletter={setNewsletter} onSubscribe={subscribeNewsletter} />
@@ -1001,7 +1011,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
                 {notifs.map((n) => (
                   <div key={n.id} className={`notif-item${n.read ? "" : " unread"}`} role="button" tabIndex={0}
                     onClick={() => onReadOne(n.id)}
-                    onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&& onReadOne(n.id)}
+                    onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onReadOne(n.id))}
                     style={{ cursor: "pointer" }}>
                     <span className="ni-icon">{n.icon}</span>
                     <div className="ni-body">
@@ -1238,7 +1248,7 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
           {!loading && restaurants.map((r) => (
             <article className="rest-card reveal" key={r.id}>
               <div className="rest-head">
-                <div className="rest-ava" style={{ background: r.bg }} role="button" tabIndex={0} onClick={() => onOpen(r)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&& onOpen(r)} aria-label={`Voir ${r.name}`}>{r.emoji}</div>
+                <div className="rest-ava" style={{ background: r.bg }} role="button" tabIndex={0} onClick={() => onOpen(r)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onOpen(r))} aria-label={`Voir ${r.name}`}>{r.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(r)}>{r.name}</button></h3>
                   <div className="card-meta">{r.cuisine}</div>
@@ -1281,11 +1291,11 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
             const rsvped = rsvps.has(e.id);
             return (
               <article className="event-card reveal" key={e.id}>
-                <div className="event-date" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&& onOpen(e)}>
+                <div className="event-date" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&&(ev.preventDefault(),onOpen(e))}>
                   <span className="day">{e.day}</span>
                   <span className="mon">{e.month} · {e.time}</span>
                 </div>
-                <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&& onOpen(e)}>
+                <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&&(ev.preventDefault(),onOpen(e))}>
                   <h3>{e.title}</h3>
                   <div className="event-where">📍 {e.where}{ITEM_ZONE[e.id] ? ` · ${ITEM_ZONE[e.id]}` : ""} · {going} intéressés</div>
                 </div>
@@ -1328,7 +1338,7 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
           {!loading && pros.map((p) => (
             <article className="pro-card reveal" key={p.id}>
               <div className="pro-top">
-                <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&& onOpen(p)} aria-label={`Voir ${p.name}`}>{p.emoji}</div>
+                <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onOpen(p))} aria-label={`Voir ${p.name}`}>{p.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(p)}>{p.name}</button></h3>
                   <div className="card-meta">{p.job} · <Stars rating={p.rating} /> ({p.reviews}){ITEM_ZONE[p.id] ? ` · 📍 ${ITEM_ZONE[p.id]}` : ""}</div>
@@ -1517,7 +1527,7 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
             .sort((a, b) => Number(b.id === m.proId) - Number(a.id === m.proId))
             .slice(0, 4).map((p) => (
             <div key={p.id} className={`pro-choice${m.proId === p.id ? " on" : ""}`} onClick={() => set({ proId: p.id })} role="button" tabIndex={0}
-              onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&& set({ proId: p.id })}>
+              onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),set({ proId: p.id }))}>
               <div className="pro-ava" style={{ background: p.bg }}>{p.emoji}</div>
               <div className="pc-info">
                 <b>{p.name} · {p.job}</b>
