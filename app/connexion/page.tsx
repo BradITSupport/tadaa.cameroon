@@ -22,7 +22,8 @@ export default function ConnexionPage() {
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? "Erreur de connexion."); return; }
-      router.push("/compte");
+      const role = data?.user?.role;
+      router.push(role === "pro" ? "/pro" : role === "admin" ? "/admin" : "/compte");
       router.refresh();
     } catch {
       setError("Problème réseau. Réessayez.");

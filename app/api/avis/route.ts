@@ -20,16 +20,15 @@ export async function POST(req: Request) {
   if (comment.length > 500) return NextResponse.json({ error: "Avis trop long (500 caractères max)." }, { status: 422 });
 
   const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "Connectez-vous pour publier un avis." }, { status: 401 });
   const db = getDb();
 
   // Un seul avis par (user, pro) : remplacement
-  if (user) {
-    db.prepare("DELETE FROM avis WHERE user_id = ? AND pro_id = ?").run(user.id, proId);
-  }
+  db.prepare("DELETE FROM avis WHERE user_id = ? AND pro_id = ?").run(user.id, proId);
 
   const info = db.prepare(
     "INSERT INTO avis (user_id, pro_id, rating, comment, created_at) VALUES (?, ?, ?, ?, ?)"
-  ).run(user?.id ?? null, proId, rating, comment, new Date().toISOString());
+  ).run(user.id, proId, rating, comment, new Date().toISOString());
 
   return NextResponse.json({ id: Number(info.lastInsertRowid) }, { status: 201 });
 }

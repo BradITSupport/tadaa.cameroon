@@ -110,6 +110,27 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "empty.pros": { fr: "Aucun pro trouvé. Essayez « plombier », « ménage » ou « jardinier » 🔧", en: "No pro found. Try \"plumber\", \"cleaning\" or \"gardener\" 🔧" },
   "empty.reviews": { fr: "Aucun avis ne correspond à votre recherche.", en: "No review matches your search." },
   "empty.search": { fr: "Aucun résultat pour « {q} ». Essayez un métier, un plat ou un quartier 📍", en: "No results for \"{q}\". Try a craft, a dish or a neighborhood 📍" },
+  // Mur de connexion
+  "auth.login": { fr: "Connexion", en: "Sign in" },
+  "auth.register": { fr: "Inscription", en: "Sign up" },
+  "auth.back": { fr: "Bon retour 👋", en: "Welcome back 👋" },
+  "auth.join": { fr: "Rejoignez le quartier", en: "Join the neighborhood" },
+  "auth.loginSub": { fr: "Connectez-vous pour finaliser votre action.", en: "Sign in to complete your action." },
+  "auth.registerSub": { fr: "Un compte pour vos missions, réservations et avis.", en: "An account for your missions, bookings and reviews." },
+  "auth.name": { fr: "Nom complet", en: "Full name" },
+  "auth.namePh": { fr: "Awa Mballa", en: "Awa Mballa" },
+  "auth.email": { fr: "Email", en: "Email" },
+  "auth.emailPh": { fr: "awa@exemple.cm", en: "awa@example.cm" },
+  "auth.password": { fr: "Mot de passe", en: "Password" },
+  "auth.passPhNew": { fr: "8 caractères minimum", en: "8 characters minimum" },
+  "auth.passPhOld": { fr: "Votre mot de passe", en: "Your password" },
+  "auth.moment": { fr: "Un instant…", en: "One moment…" },
+  "auth.submitLogin": { fr: "Se connecter", en: "Sign in" },
+  "auth.submitRegister": { fr: "Créer mon compte", en: "Create my account" },
+  "auth.proLink": { fr: "Vous êtes un pro ?", en: "Are you a pro?" },
+  "auth.proLinkGo": { fr: "Créez un compte pro →", en: "Create a pro account →" },
+  "auth.errGeneric": { fr: "Une erreur est survenue.", en: "Something went wrong." },
+  "auth.errNetwork": { fr: "Problème réseau. Réessayez.", en: "Network issue. Try again." },
 };
 
 let lang: Lang = "fr";

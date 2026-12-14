@@ -9,6 +9,7 @@ import {
   type Quartier, type Restaurant, type Review,
 } from "@/lib/data";
 import Stars from "@/components/Stars";
+import AuthModal from "@/components/AuthModal";
 import { useLang, initLang } from "@/lib/i18n";
 
 // ============================================================
@@ -1880,78 +1881,3 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
   );
 }
 
-// ============================================================
-// Mur de connexion : login/register inline après une action
-// ============================================================
-function AuthModal({ mode, setMode, onAuth, onClose }: {
-  mode: "login" | "register";
-  setMode: (m: "login" | "register") => void;
-  onAuth: (u: { name: string; email: string; role?: string; pro_id?: string | null }) => void;
-  onClose: () => void;
-}) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-    try {
-      const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
-      const body: Record<string, string> = { email, password };
-      if (mode === "register") body.name = name;
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = await res.json();
-      if (!res.ok) { setError(data.error ?? "Une erreur est survenue."); return; }
-      onAuth(data.user);
-    } catch {
-      setError("Problème réseau. Réessayez.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="modal-back on" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={mode === "login" ? "Connexion" : "Inscription"}>
-        <button className="modal-close" autoFocus onClick={onClose} aria-label="Fermer">✕</button>
-        <div className="auth-tabs" role="tablist">
-          <button role="tab" aria-selected={mode === "login"} className={mode === "login" ? "on" : ""} onClick={() => { setMode("login"); setError(""); }}>Connexion</button>
-          <button role="tab" aria-selected={mode === "register"} className={mode === "register" ? "on" : ""} onClick={() => { setMode("register"); setError(""); }}>Inscription</button>
-        </div>
-        <h2>{mode === "login" ? "Bon retour 👋" : "Rejoignez le quartier"}</h2>
-        <p className="sub">{mode === "login" ? "Connectez-vous pour finaliser votre action." : "Un compte pour vos missions, réservations et avis."}</p>
-        <form onSubmit={submit} style={{ marginTop: 16 }}>
-          {mode === "register" && (
-            <div className="field">
-              <label htmlFor="auth-name">Nom complet</label>
-              <input id="auth-name" type="text" autoComplete="name" required minLength={2} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Awa Mballa" />
-            </div>
-          )}
-          <div className="field">
-            <label htmlFor="auth-email">Email</label>
-            <input id="auth-email" type="email" autoComplete="email" required maxLength={120} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="awa@exemple.cm" />
-          </div>
-          <div className="field">
-            <label htmlFor="auth-pass">Mot de passe</label>
-            <input id="auth-pass" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 8 : 1} maxLength={100} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === "register" ? "8 caractères minimum" : "Votre mot de passe"} />
-          </div>
-          {error && <p role="alert" style={{ color: "#B3382E", fontWeight: 700, fontSize: 14, margin: "0 0 12px" }}>{error}</p>}
-          <button className="btn btn-primary btn-lg" type="submit" disabled={loading} style={{ width: "100%" }}>
-            {loading ? "Un instant…" : mode === "login" ? "Se connecter" : "Créer mon compte"}
-          </button>
-        </form>
-        {mode === "register" && (
-          <p className="mc-sub" style={{ marginTop: 12 }}>Vous êtes un pro ? <a href="/inscription?role=pro" style={{ color: "var(--terra)", fontWeight: 800 }}>Créez un compte pro →</a></p>
-        )}
-      </div>
-    </div>
-  );
-}

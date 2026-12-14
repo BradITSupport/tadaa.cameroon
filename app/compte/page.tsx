@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ARTISANS, EVENTS, PROS, RESTAURANTS, formatFCFA } from "@/lib/data";
 import Stars from "@/components/Stars";
+import AuthModal, { type AuthUser } from "@/components/AuthModal";
 
 type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null; created_at?: string };
 type Mission = { id: string; code: string; description: string; proId?: string; createdAt: string };
@@ -35,6 +36,8 @@ export default function ComptePage() {
   const [comment, setComment] = useState("");
   const [toast, setToast] = useState("");
   const [hydrated, setHydrated] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = (msg: string) => {
     setToast(msg);
@@ -85,9 +88,8 @@ export default function ComptePage() {
       EVENTS.find((e) => e.id === id) ?? PROS.find((p) => p.id === id),
   })).filter((x) => x.item != null)) as { id: string; item: { name?: string; title?: string; craft?: string; cuisine?: string; job?: string; where?: string; priceLabel?: string; price?: number | string; priceFrom?: number; dishPrice?: number } }[];
 
-  const submitAvis = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!comment.trim()) { showToast("Écrivez un petit mot pour le pro 💬"); return; }
+  const pendingAvis = useRef(false);
+  const publishAvis = () => {
     const pro = PROS.find((p) => p.id === proId)!;
     const item: Avis = { id: Date.now(), proId, proName: pro.name, rating, comment: comment.trim(), createdAt: new Date().toISOString() };
     // Un seul avis par pro : un nouvel avis remplace l'ancien
@@ -102,6 +104,18 @@ export default function ComptePage() {
     }).catch(() => {});
     setComment(""); setRating(5);
     showToast("Merci pour votre avis ! Il aide tout le quartier ❤️");
+  };
+  const submitAvis = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!comment.trim()) { showToast("Écrivez un petit mot pour le pro 💬"); return; }
+    // Un avis est une participation : compte requis
+    if (!user) {
+      pendingAvis.current = true;
+      setAuthMode("login");
+      setAuthOpen(true);
+      return;
+    }
+    publishAvis();
   };
 
   const cancelResa = (id: string, resto: string) => {
@@ -128,7 +142,7 @@ export default function ComptePage() {
           <div className="profile-card">
             <div className="profile-ava">{user ? user.name.charAt(0).toUpperCase() : "A"}</div>
             <div>
-              <h1>{user ? user.name : "Invité·e"}</h1>
+              <h1>{user ? user.name : "Invité·e"} {user?.role === "pro" && <span className="badge" style={{ verticalAlign: "middle", marginLeft: 8 }}>Pro</span>}{user?.role === "admin" && <span className="badge new" style={{ verticalAlign: "middle", marginLeft: 8 }}>Admin</span>}</h1>
               <p className="sub">
                 {user
                   ? `${user.email} · Membre depuis ${new Date(user.created_at ?? Date.now()).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}`
@@ -222,6 +236,11 @@ export default function ComptePage() {
 
         <div className="compte-col">
           <h2>⭐ Laisser un avis</h2>
+          {!user && (
+            <p className="mc-sub" style={{ marginBottom: 12 }}>
+              Les avis sont réservés aux membres : <a href="#" onClick={(e) => { e.preventDefault(); setAuthMode("login"); setAuthOpen(true); }} style={{ color: "var(--terra)", fontWeight: 800 }}>connectez-vous</a> ou <a href="/inscription" style={{ color: "var(--terra)", fontWeight: 800 }}>créez un compte</a> pour publier.
+            </p>
+          )}
           <form className="avis-form mini-card" onSubmit={submitAvis}>
             <div className="field">
               <label htmlFor="avis-pro">Pour quel pro ?</label>
@@ -281,6 +300,19 @@ export default function ComptePage() {
           )}
         </div>
       </div>
+
+      {authOpen && (
+        <AuthModal
+          mode={authMode}
+          setMode={setAuthMode}
+          onClose={() => setAuthOpen(false)}
+          onAuth={(u: AuthUser) => {
+            setUser({ id: "", name: u.name, email: u.email, role: u.role, pro_id: u.pro_id ?? null });
+            setAuthOpen(false);
+            if (pendingAvis.current) { pendingAvis.current = false; publishAvis(); }
+          }}
+        />
+      )}
 
       <div className={`toast ok${toast ? " on" : ""}`} role="status" aria-live="polite">{toast}</div>
     </>
