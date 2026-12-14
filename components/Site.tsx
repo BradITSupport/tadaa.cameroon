@@ -194,6 +194,8 @@ export default function Site() {
   const [newsletter, setNewsletter] = useState("");
   const [dark, setDark] = useState(false);
   const [zone, setZone] = useState<Quartier>("Tous");
+  // Filtre global par univers (barre de catégories style marketplace)
+  const [catFilter, setCatFilter] = useState<"tous" | "artisans" | "cuisine" | "evenements" | "services">("tous");
   const [zoneOpen, setZoneOpen] = useState(false);
   const [notifs, setNotifs] = useState<Notif[]>(SEED_NOTIFS);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -771,8 +773,14 @@ export default function Site() {
 
   const scrollTo = (id: string) => {
     setMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    // La navigation repart sur "tout voir" : une section masquée par le filtre
+    // ne peut pas être la cible d'un ancres (nav, cartes catégories, footer).
+    setCatFilter("tous");
+    // Laisse React démonter/masquer les sections avant de scroller
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
     });
   };
 
@@ -820,6 +828,8 @@ export default function Site() {
 
       <main>
         <Hero onMission={openMission} missionTotal={missionTotal} />
+        <PromoBanner onOpen={(a) => setDetail({ type: "artisan", id: a.id })} />
+        <CatBar catFilter={catFilter} onFilter={setCatFilter} />
 
         <section className="section" id="categories">
           <div className="wrap">
@@ -841,14 +851,22 @@ export default function Site() {
 
         <HowItWorks />
 
-        <ArtisanSection
-          artisans={artisans} crafts={crafts} craft={craft} sortBy={sortBy} loading={loading}
-          favs={favs} onFav={toggleFav} onAdd={addToCart} onOpen={(a) => setDetail({ type: "artisan", id: a.id })}
-          onCraft={setCraft} onSort={setSortBy} empty={!globalEmpty && artisans.length === 0}
-        />
-        <CuisineSection restaurants={restaurants} favs={favs} loading={loading} onFav={toggleFav} onReserve={openResto} onOpen={(r) => setDetail({ type: "resto", id: r.id })} empty={!globalEmpty && restaurants.length === 0} />
-        <EventsSection events={events} favs={favs} rsvps={rsvps} loading={loading} ticketed={ticketed} onFav={toggleFav} onRsvp={handleRsvp} onOpen={(e) => setDetail({ type: "event", id: e.id })} onAgenda={() => setAgendaOpen(true)} empty={!globalEmpty && events.length === 0} />
-        <ServicesSection pros={pros} favs={favs} loading={loading} onFav={toggleFav} onMission={(p) => openMission({ proId: p.id })} onOpen={(p) => setDetail({ type: "pro", id: p.id })} empty={!globalEmpty && pros.length === 0} />
+        {(catFilter === "tous" || catFilter === "artisans") && (
+          <ArtisanSection
+            artisans={artisans} crafts={crafts} craft={craft} sortBy={sortBy} loading={loading}
+            favs={favs} onFav={toggleFav} onAdd={addToCart} onOpen={(a) => setDetail({ type: "artisan", id: a.id })}
+            onCraft={setCraft} onSort={setSortBy} empty={!globalEmpty && artisans.length === 0}
+          />
+        )}
+        {(catFilter === "tous" || catFilter === "cuisine") && (
+          <CuisineSection restaurants={restaurants} favs={favs} loading={loading} onFav={toggleFav} onReserve={openResto} onOpen={(r) => setDetail({ type: "resto", id: r.id })} empty={!globalEmpty && restaurants.length === 0} />
+        )}
+        {(catFilter === "tous" || catFilter === "evenements") && (
+          <EventsSection events={events} favs={favs} rsvps={rsvps} loading={loading} ticketed={ticketed} onFav={toggleFav} onRsvp={handleRsvp} onOpen={(e) => setDetail({ type: "event", id: e.id })} onAgenda={() => setAgendaOpen(true)} empty={!globalEmpty && events.length === 0} />
+        )}
+        {(catFilter === "tous" || catFilter === "services") && (
+          <ServicesSection pros={pros} favs={favs} loading={loading} onFav={toggleFav} onMission={(p) => openMission({ proId: p.id })} onOpen={(p) => setDetail({ type: "pro", id: p.id })} empty={!globalEmpty && pros.length === 0} />
+        )}
 
         <section className="section section-cta" id="mission">
           <div className="wrap cta-card">
@@ -883,6 +901,17 @@ export default function Site() {
           </section>
         )}
       </main>
+
+      {/* Navigation basse mobile */}
+      <nav className="bottom-nav" aria-label="Navigation rapide">
+        <button onClick={() => scrollTo("hero")}><span aria-hidden="true">🏠</span>{t("nav.home")}</button>
+        <button onClick={() => scrollTo("categories")}><span aria-hidden="true">🧺</span>{t("bnav.cat")}</button>
+        <button onClick={() => { setFavOpen(false); setMissionsOpen(false); setCartOpen(true); }}>
+          <span aria-hidden="true">🛒</span>{t("drawer.cart")}
+          {cartCount > 0 && <b className="bn-badge">{cartCount}</b>}
+        </button>
+        <a href="/compte"><span aria-hidden="true">👤</span>{t("menu.account")}</a>
+      </nav>
 
       <Footer onNav={scrollTo} newsletter={newsletter} onNewsletter={setNewsletter} onSubscribe={subscribeNewsletter} />
 
@@ -1445,6 +1474,59 @@ function Hero({ onMission, missionTotal }: { onMission: () => void; missionTotal
   );
 }
 
+// Bannière promo : l'artisan le mieux noté becomes "artisan du mois"
+function PromoBanner({ onOpen }: { onOpen: (a: Artisan) => void }) {
+  const { t } = useLang();
+  const artisan = [...ARTISANS].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews)[0];
+  return (
+    <div className="wrap">
+      <aside className="promo-banner" aria-label={t("promo.eyebrow")}>
+        <div className="promo-visual" style={{ background: artisan.bg }} aria-hidden="true">
+          <span className="promo-emoji">{artisan.emoji}</span>
+        </div>
+        <div className="promo-copy">
+          <span className="promo-eyebrow">{t("promo.eyebrow")}</span>
+          <h2>{artisan.name} <em>· {artisan.craft}</em></h2>
+          <p>{t("promo.rating", { rating: artisan.rating.toFixed(1).replace(".", ","), reviews: String(artisan.reviews) })} — {artisan.desc}</p>
+          <button className="btn btn-primary btn-sm" onClick={() => onOpen(artisan)}>{t("promo.cta")}</button>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+// Barre de catégories collante : filtre les sections catalogue en direct
+const CAT_FILTERS = [
+  { id: "tous", emoji: "✨", key: "zone.all" },
+  { id: "artisans", emoji: "🧺", key: "nav.artisans" },
+  { id: "cuisine", emoji: "🍲", key: "nav.cuisine" },
+  { id: "evenements", emoji: "🎉", key: "nav.events" },
+  { id: "services", emoji: "🔧", key: "nav.services" },
+] as const;
+
+function CatBar({ catFilter, onFilter }: {
+  catFilter: "tous" | "artisans" | "cuisine" | "evenements" | "services";
+  onFilter: (c: typeof catFilter) => void;
+}) {
+  const { t } = useLang();
+  return (
+    <div className="cat-bar">
+      <div className="wrap cat-bar-in" role="group" aria-label={t("catbar.label")}>
+        {CAT_FILTERS.map((c) => (
+          <button
+            key={c.id}
+            className={`cat-pill${catFilter === c.id ? " on" : ""}`}
+            aria-pressed={catFilter === c.id}
+            onClick={() => onFilter(c.id)}
+          >
+            <span aria-hidden="true">{c.emoji}</span> {t(c.key)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ============================================================
 // Sections
 // ============================================================
@@ -1523,6 +1605,12 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
                 <img src={`https://picsum.photos/seed/tadaa-${a.id}/640/480`} alt={a.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                 <span className="emoji-badge" aria-hidden="true">{a.emoji}</span>
                 <Heart on={favs.has(a.id)} onClick={() => onFav(a.id)} />
+                <button
+                  className="quick-add"
+                  onClick={(e) => { e.stopPropagation(); onAdd(a); }}
+                  aria-label={`Ajouter ${a.name} au panier`}
+                  title={t("btn.add")}
+                >+</button>
               </div>
               <div className="card-body">
                 <h3><button className="linklike" onClick={() => onOpen(a)}>{a.name}</button></h3>
@@ -1566,7 +1654,7 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
                 </div>
                 <Heart on={favs.has(r.id)} onClick={() => onFav(r.id)} />
               </div>
-              <div className="rest-dish"><b>{t("menuOfDay")}</b> {r.dish} · {formatFCFA(r.dishPrice)}</div>
+              <div className="rest-dish"><b>{t("menuOfDay")}</b> {r.dish} · <span className="rest-price">{formatFCFA(r.dishPrice)}</span></div>
               <div className="rest-foot">
                 <span className="card-meta"><Stars rating={r.rating} /> {r.rating} ({r.reviews}) · {r.open}{ITEM_ZONE[r.id] ? ` · 📍 ${ITEM_ZONE[r.id]}` : ""}</span>
                 <button className="btn btn-primary btn-sm" onClick={() => onReserve(r)}>{t("btn.reserve")}</button>

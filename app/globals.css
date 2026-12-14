@@ -1188,3 +1188,102 @@ html{scrollbar-width:none;-ms-overflow-style:none}
 @media (min-width:1200px) and (max-width:1399px){
   .wrap{padding:0 32px}
 }
+
+/* ===== Bannière promo (artisan du mois) ===== */
+.promo-banner{
+  display:grid;grid-template-columns:120px 1fr;gap:22px;align-items:center;
+  background:linear-gradient(120deg,var(--cream2),var(--sand));
+  border:2px solid var(--line);border-radius:28px;
+  padding:18px 26px;margin:26px auto 0;max-width:1132px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.promo-banner:before{
+  content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;
+  border-radius:50%;background:radial-gradient(circle,#e9c46a55,transparent 70%);
+}
+.promo-visual{
+  width:120px;height:120px;border-radius:24px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 3px #fff8,0 8px 20px #3d2c291f;
+}
+.promo-emoji{font-size:52px;display:inline-block;animation:promoFloat 3.2s ease-in-out infinite}
+@keyframes promoFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+.promo-copy{position:relative;min-width:0}
+.promo-eyebrow{
+  display:inline-block;background:var(--mustard-soft);color:#8a6a1f;
+  border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;
+}
+.promo-copy h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:4px}
+.promo-copy h2 em{color:var(--terra);font-style:italic}
+.promo-copy p{color:var(--ink-soft);font-size:13.5px;font-weight:700;margin-bottom:12px}
+
+/* ===== Barre de catégories collante ===== */
+.cat-bar{
+  position:sticky;top:72px;z-index:40;margin-top:18px;
+  background:var(--cream);background:color-mix(in srgb,var(--cream) 88%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:10px 0;
+}
+.cat-bar-in{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cat-bar-in::-webkit-scrollbar{display:none}
+.cat-pill{
+  flex:none;display:inline-flex;align-items:center;gap:6px;
+  border:2px solid var(--line);background:var(--card);color:var(--ink-soft);
+  border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:800;
+  transition:all .15s;white-space:nowrap;
+}
+.cat-pill:hover{border-color:var(--mustard);color:var(--ink);transform:translateY(-1px)}
+.cat-pill.on{background:var(--terra);border-color:var(--terra);color:#fff;box-shadow:0 4px 0 var(--terra-dark)}
+
+/* ===== Quick-add grocery sur les cartes ===== */
+.quick-add{
+  position:absolute;right:12px;bottom:12px;z-index:3;
+  width:38px;height:38px;border-radius:50%;border:0;
+  background:var(--mustard);color:var(--ink);
+  font-size:20px;font-weight:800;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px #3d2c2940;
+  transition:transform .15s,background .15s;
+}
+.quick-add:hover{background:var(--mustard-soft);transform:scale(1.12)}
+.quick-add:active{transform:scale(.94)}
+.rest-price{color:var(--terra);font-weight:800}
+
+/* ===== Navigation basse mobile ===== */
+.bottom-nav{
+  display:none;position:fixed;left:0;right:0;bottom:0;z-index:70;
+  background:var(--card);background:color-mix(in srgb,var(--card) 92%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top:1.5px solid var(--line);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  justify-content:space-around;align-items:stretch;gap:4px;
+}
+.bottom-nav button,.bottom-nav a{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:none;border:0;padding:6px 4px;border-radius:14px;
+  font:800 10.5px 'Nunito';color:var(--ink-soft);text-decoration:none;
+  position:relative;transition:color .15s,background .15s;
+}
+.bottom-nav button span,.bottom-nav a span{font-size:19px;line-height:1}
+.bottom-nav button:hover,.bottom-nav a:hover{color:var(--ink);background:var(--cream2)}
+.bottom-nav button.on,.bottom-nav a.on{color:var(--terra)}
+.bn-badge{
+  position:absolute;top:0;right:calc(50% - 24px);
+  background:var(--terra);color:#fff;border-radius:999px;
+  min-width:17px;height:17px;padding:0 4px;font-size:10px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+}
+@media (max-width:960px){
+  .bottom-nav{display:flex}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .cat-bar{position:static;margin-top:14px}
+  .promo-banner{grid-template-columns:96px 1fr;padding:14px 18px;gap:14px}
+  .promo-visual{width:96px;height:96px;border-radius:20px}
+  .promo-emoji{font-size:42px}
+}
+@media (max-width:560px){
+  .promo-banner{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .promo-copy p{max-width:34ch}
+}
+@media (prefers-reduced-motion:reduce){.promo-emoji{animation:none}}

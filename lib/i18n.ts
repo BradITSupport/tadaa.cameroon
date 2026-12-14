@@ -138,6 +138,13 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "menu.logout": { fr: "Se déconnecter", en: "Sign out" },
   "menu.missions": { fr: "Mes missions, réservations…", en: "My missions, bookings…" },
   "menu.create": { fr: "Créer un compte", en: "Create an account" },
+  // Barre de catégories + bannière promo + nav basse
+  "bnav.cat": { fr: "Catégories", en: "Categories" },
+  "catbar.label": { fr: "Filtrer par univers", en: "Filter by universe" },
+  "catbar.all": { fr: "Tout voir", en: "Show all" },
+  "promo.eyebrow": { fr: "✨ Artisan du mois", en: "✨ Artisan of the month" },
+  "promo.cta": { fr: "Voir sa boutique", en: "Visit their shop" },
+  "promo.rating": { fr: "{rating}/5 · {reviews} avis voisins", en: "{rating}/5 · {reviews} neighbor reviews" },
 };
 
 let lang: Lang = "fr";
