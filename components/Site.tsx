@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ARTISANS, CATEGORIES, EVENTS, ITEM_ZONE, MISSION_TYPES, PROS, PRO_CANDIDATURES,
-  QUARTIERS, RESTAURANTS, REVIEWS, SEED_NOTIFS, TICKER_ITEMS, Creneaux,
+  QUARTIERS, RESTAURANTS, REVIEWS, SEED_NOTIFS, TICKER_ITEMS, Creneaux, relTime,
   formatFCFA,
   type Artisan, type Candidature, type EventItem, type Notif, type Pro,
   type Quartier, type Restaurant, type Review,
@@ -95,6 +95,20 @@ function parseOpenHours(open: string): [number, number] {
 function slotHour(slot: string): number {
   const [h, m] = slot.replace("h", ":").split(":");
   return Number(h) + (Number(m) || 0) / 60;
+}
+
+// Piège le focus dans une modale : Tab/Shift+Tab bouclent à l'intérieur
+function trapTab(e: React.KeyboardEvent<HTMLElement>) {
+  if (e.key !== "Tab") return;
+  const root = e.currentTarget;
+  const items = root.querySelectorAll<HTMLElement>(
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  );
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 
 // Convertit un événement en fichier .ics (jour/mois -> date réelle, année courante ou suivante)
@@ -299,7 +313,7 @@ export default function Site() {
   };
 
   const addNotif = (icon: string, title: string, body: string) => {
-    setNotifs((prev) => [{ id: Date.now(), icon, title, body, time: "À l'instant", read: false }, ...prev].slice(0, 20));
+    setNotifs((prev) => [{ id: Date.now(), icon, title, body, time: "À l'instant", read: false, ts: Date.now() }, ...prev].slice(0, 20));
   };
 
   // Mini-confettis maison (canvas)
@@ -503,7 +517,7 @@ export default function Site() {
       client: clients[Math.floor(Math.random() * clients.length)],
       job: jobs[Math.floor(Math.random() * jobs.length)],
       zone: zones[Math.floor(Math.random() * zones.length)],
-      budget: `${(4 + Math.floor(Math.random() * 20)) * 1000} FCFA`,
+      budget: formatFCFA((4 + Math.floor(Math.random() * 20)) * 1000),
       date: "Cette semaine",
       status: "nouvelle",
     };
@@ -700,9 +714,9 @@ export default function Site() {
 
       {/* Wizard mission */}
       {missionOpen && (
-        <div className="modal-back on" onClick={closeModal}>
+        <div className="modal-back on" onClick={closeModal} onKeyDown={trapTab}>
           <div className="modal modal-wide" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Nouvelle mission">
-            <button className="modal-close" onClick={closeModal} aria-label="Fermer">✕</button>
+            <button className="modal-close" autoFocus onClick={closeModal} aria-label="Fermer">✕</button>
             <MissionWizard
               step={wizStep}
               zone={zone}
@@ -720,9 +734,9 @@ export default function Site() {
 
       {/* Réservation resto */}
       {resto && (
-        <div className="modal-back on" onClick={() => setResto(null)}>
+        <div className="modal-back on" onClick={() => setResto(null)} onKeyDown={trapTab}>
           <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Réservation">
-            <button className="modal-close" onClick={() => setResto(null)} aria-label="Fermer">✕</button>
+            <button className="modal-close" autoFocus onClick={() => setResto(null)} aria-label="Fermer">✕</button>
             <h2>Réserver chez {resto.name}</h2>
             <p className="sub">{resto.cuisine} · {resto.open}</p>
             <div className="resto-info">
@@ -796,7 +810,7 @@ export default function Site() {
 
       {/* Modale détail */}
       {detail && (
-        <div className="modal-back on" onClick={closeModal}>
+        <div className="modal-back on" onClick={closeModal} onKeyDown={trapTab}>
           <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
             <DetailModal detail={detail} onClose={closeModal} onReserve={openResto} onMission={(p) => openMission({ proId: p?.id })} onRsvp={toggleRsvp} rsvps={rsvps} onAdd={addToCart} ticketed={ticketed} onTicket={(e) => setTicket({ event: e, method: "Mobile Money" })} onICS={downloadICS} />
           </div>
@@ -857,9 +871,9 @@ export default function Site() {
 
       {/* Agenda */}
       {agendaOpen && (
-        <div className="modal-back on" onClick={() => setAgendaOpen(false)}>
+        <div className="modal-back on" onClick={() => setAgendaOpen(false)} onKeyDown={trapTab}>
           <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Agenda des événements">
-            <button className="modal-close" onClick={() => setAgendaOpen(false)} aria-label="Fermer">✕</button>
+            <button className="modal-close" autoFocus onClick={() => setAgendaOpen(false)} aria-label="Fermer">✕</button>
             <h2>Agenda du quartier 📅</h2>
             <p className="sub">Tous les événements à venir, par date.</p>
             <div className="agenda-list">
@@ -880,9 +894,9 @@ export default function Site() {
 
       {/* Billetterie événement */}
       {ticket && (
-        <div className="modal-back on" onClick={() => setTicket(null)}>
+        <div className="modal-back on" onClick={() => setTicket(null)} onKeyDown={trapTab}>
           <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Acheter un billet">
-            <button className="modal-close" onClick={() => setTicket(null)} aria-label="Fermer">✕</button>
+            <button className="modal-close" autoFocus onClick={() => setTicket(null)} aria-label="Fermer">✕</button>
             <h2>Billet pour « {ticket.event.title} »</h2>
             <p className="sub">{ticket.event.day} {ticket.event.month} · {ticket.event.time} · {ticket.event.where}</p>
             <div className="summary-box">
@@ -993,7 +1007,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
                     <div className="ni-body">
                       <div className="ni-title">{n.title}</div>
                       <div className="ni-text">{n.body}</div>
-                      <div className="ni-time">{n.time}</div>
+                      <div className="ni-time">{n.ts ? relTime(n.ts) : n.time}</div>
                     </div>
                   </div>
                 ))}
@@ -1041,8 +1055,11 @@ function Hero({ onMission }: { onMission: () => void }) {
           </div>
           <div className="hero-stats">
             <div className="hs"><b>{ARTISANS.length + PROS.length}</b><span>talents &amp; pros</span></div>
-            <div className="hs"><b>{EVENTS.length}</b><span>événements / mois</span></div>
-            <div className="hs"><b>4,8/5</b><span>note moyenne</span></div>
+            <div className="hs"><b>{EVENTS.length}</b><span>événements à venir</span></div>
+            <div className="hs"><b>{(() => {
+              const all = [...ARTISANS, ...RESTAURANTS, ...PROS].map((x) => x.rating);
+              return (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1).replace(".", ",");
+            })()}/5</b><span>note moyenne</span></div>
             <div className="hs"><b>{QUARTIERS.length - 1}</b><span>quartiers couverts</span></div>
           </div>
         </div>
@@ -1569,7 +1586,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
 
   return (
     <>
-      <button className="modal-close" onClick={onClose} aria-label="Fermer">✕</button>
+      <button className="modal-close" autoFocus onClick={onClose} aria-label="Fermer">✕</button>
 
       {artisan && (
         <div className="detail-hero" style={{ background: artisan.bg }}>

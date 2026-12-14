@@ -111,7 +111,16 @@ export const ITEM_ZONE: Record<string, Quartier> = {
 };
 
 // ---------- Notifications ----------
-export type Notif = { id: number; icon: string; title: string; body: string; time: string; read: boolean };
+export type Notif = { id: number; icon: string; title: string; body: string; time: string; read: boolean; ts?: number };
+// Heure relative pour les notifs récentes ("il y a 5 min")
+export function relTime(ts: number): string {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return "À l'instant";
+  if (m < 60) return `Il y a ${m} min`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `Il y a ${h} h`;
+  return `Il y a ${Math.floor(h / 24)} j`;
+}
 export const SEED_NOTIFS: Notif[] = [
   { id: 1, icon: "🎉", title: "Soirée cinéma", body: "La séance de samedi est complète à 80 %. Réservez vite !", time: "Il y a 2 h", read: false },
   { id: 2, icon: "🛠️", title: "Candidature reçue", body: "Serge M. (plombier) a répondu à votre mission « fuite douche ».", time: "Il y a 5 h", read: false },

@@ -50,10 +50,11 @@ export default function ComptePage() {
     setHydrated(true);
   }, []);
 
-  const favItems = (favs.map((id) =>
-    ARTISANS.find((a) => a.id === id) ?? RESTAURANTS.find((r) => r.id === id) ??
-    EVENTS.find((e) => e.id === id) ?? PROS.find((p) => p.id === id)
-  ).filter(Boolean)) as { name?: string; title?: string; craft?: string; cuisine?: string; job?: string; where?: string; priceLabel?: string; price?: number | string; priceFrom?: number; dishPrice?: number }[];
+  const favItems = (favs.map((id) => ({
+    id,
+    item: ARTISANS.find((a) => a.id === id) ?? RESTAURANTS.find((r) => r.id === id) ??
+      EVENTS.find((e) => e.id === id) ?? PROS.find((p) => p.id === id),
+  })).filter((x) => x.item != null)) as { id: string; item: { name?: string; title?: string; craft?: string; cuisine?: string; job?: string; where?: string; priceLabel?: string; price?: number | string; priceFrom?: number; dishPrice?: number } }[];
 
   const submitAvis = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +74,13 @@ export default function ComptePage() {
     setResas(next);
     try { localStorage.setItem("yeye-resas", JSON.stringify(next)); } catch {}
     showToast(`Réservation chez ${resto} annulée.`);
+  };
+
+  const removeFav = (id: string) => {
+    const next = favs.filter((f) => f !== id);
+    setFavs(next);
+    try { localStorage.setItem("yeye-favs", JSON.stringify(next)); } catch {}
+    showToast("Retiré des favoris.");
   };
 
   if (!hydrated) return <div className="wrap" style={{ padding: "120px 24px" }}><div className="skel skel-row" /></div>;
@@ -119,16 +127,19 @@ export default function ComptePage() {
 
           <h2 style={{ marginTop: 28 }}>❤️ Mes favoris</h2>
           {favItems.length === 0 && <div className="mini-card"><p className="mc-sub">Touchez le cœur sur vos coups de cœur pour les retrouver ici.</p></div>}
-          {favItems.map((it, i) => {
+          {favItems.map(({ id, item: it }) => {
             const priceTxt = "priceLabel" in it ? it.priceLabel
               : "dishPrice" in it && it.dishPrice != null ? `menu ${formatFCFA(it.dishPrice)}`
               : "price" in it ? (typeof it.price === "number" ? formatFCFA(it.price) : it.price)
               : it.priceFrom != null ? `dès ${formatFCFA(it.priceFrom)}` : null;
             return (
-              <div className="mini-card" key={i}>
+              <div className="mini-card" key={id}>
                 <div className="mc-top">
                   <div><b>{it.name ?? it.title}</b><div className="mc-sub">{it.craft ?? it.cuisine ?? it.job ?? it.where ?? ""}</div></div>
-                  {priceTxt && <span className="price">{priceTxt}</span>}
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    {priceTxt && <span className="price">{priceTxt}</span>}
+                    <button className="icon-btn" onClick={() => removeFav(id)} aria-label="Retirer des favoris" title="Retirer">✕</button>
+                  </div>
                 </div>
               </div>
             );
