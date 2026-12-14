@@ -429,12 +429,12 @@ section{scroll-margin-top:90px}
 
 /* Toast */
 .toast{
-  position:fixed;bottom:26px;left:50%;transform:translate(-50%,80px);z-index:200;
+  position:fixed;top:84px;left:50%;transform:translate(-50%,-70px);opacity:0;z-index:200;
   background:var(--ink);color:var(--cream);font-weight:800;font-size:14.5px;
   padding:14px 24px;border-radius:999px;box-shadow:var(--shadow-lg);
-  transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:90vw;text-align:center;
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;max-width:90vw;text-align:center;
 }
-.toast.on{transform:translate(-50%,0)}
+.toast.on{transform:translate(-50%,0);opacity:1}
 .toast.ok{background:var(--sage)}
 .toast.warn{background:#C98A2D}
 
@@ -773,7 +773,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media (max-width:960px){
   .mobile-nav{display:flex}
   body{padding-bottom:64px}
-  .toast{bottom:80px}
+  .toast{top:74px}
   .header-in{height:64px}
   .section{padding:52px 0}
   .hero{padding:36px 0 0}
@@ -984,7 +984,7 @@ html{scrollbar-width:none;-ms-overflow-style:none}
 
 /* Toast : apparition pop */
 .toast{transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .3s}
-.toast.on{transform:translateX(-50%) translateY(0) scale(1)}
+.toast.on{transform:translate(-50%,0);opacity:1}
 
 @media (prefers-reduced-motion:reduce){
   .hero-svg,.live-badge i{animation:none}
