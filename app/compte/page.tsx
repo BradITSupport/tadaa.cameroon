@@ -1,0 +1,157 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ARTISANS, EVENTS, PROS, RESTAURANTS, formatFCFA, stars } from "@/lib/data";
+
+type Mission = { id: string; code: string; description: string; createdAt: string };
+type Avis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
+
+function load<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try { const raw = window.localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+}
+
+const ADDRESSES = [
+  { label: "Maison", detail: "Rue Joffre, Akwa · Repère : pharmacie du coin", def: true },
+  { label: "Bureau", detail: "Bd de la Liberté, Centre · Étage 3", def: false },
+];
+
+export default function ComptePage() {
+  const [missions, setMissions] = useState<Mission[]>([]);
+  const [favs, setFavs] = useState<string[]>([]);
+  const [avis, setAvis] = useState<Avis[]>([]);
+  const [proId, setProId] = useState(PROS[0].id);
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [toast, setToast] = useState("");
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setMissions(load("yeye-missions", []));
+    setFavs(load("yeye-favs", []));
+    setAvis(load("yeye-avis", []));
+    setHydrated(true);
+  }, []);
+
+  const favItems = favs.map((id) =>
+    ARTISANS.find((a) => a.id === id) ?? RESTAURANTS.find((r) => r.id === id) ??
+    EVENTS.find((e) => e.id === id) ?? PROS.find((p) => p.id === id)
+  ).filter(Boolean);
+
+  const submitAvis = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!comment.trim()) { setToast("Écrivez un petit mot pour le pro 💬"); return; }
+    const pro = PROS.find((p) => p.id === proId)!;
+    const item: Avis = { id: Date.now(), proId, proName: pro.name, rating, comment: comment.trim(), createdAt: new Date().toISOString() };
+    const next = [item, ...avis];
+    setAvis(next);
+    try { localStorage.setItem("yeye-avis", JSON.stringify(next)); } catch {}
+    setComment(""); setRating(5);
+    setToast("Merci pour votre avis ! Il aide tout le quartier ❤️");
+    setTimeout(() => setToast(""), 3500);
+  };
+
+  if (!hydrated) return <div className="wrap" style={{ padding: "120px 24px" }}><div className="skel skel-row" /></div>;
+
+  return (
+    <>
+      <div className="page-hero">
+        <div className="wrap">
+          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Yéyé</a>
+          <div className="profile-card">
+            <div className="profile-ava">A</div>
+            <div>
+              <h1>Awa M.</h1>
+              <p className="sub">Membre depuis décembre 2026 · Quartier Akwa</p>
+              <div className="profile-meta">
+                <span><b>{missions.length}</b> mission{missions.length > 1 ? "s" : ""}</span>
+                <span><b>{favItems.length}</b> favori{favItems.length > 1 ? "s" : ""}</span>
+                <span><b>{avis.length}</b> avis donné{avis.length > 1 ? "s" : ""}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="wrap compte-grid">
+        <div className="compte-col">
+          <h2>📋 Mes missions</h2>
+          {missions.length === 0 && <div className="mini-card"><p className="mc-sub">Aucune mission pour l'instant. <a href="/#mission" style={{ color: "var(--terra)", fontWeight: 800 }}>Lancez votre première mission →</a></p></div>}
+          {missions.map((m) => (
+            <div className="mini-card" key={m.id}>
+              <div className="mc-top">
+                <div><b>{m.description}</b><div className="mc-sub">{m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}</div></div>
+                <span className="code-mini">{m.code}</span>
+              </div>
+            </div>
+          ))}
+
+          <h2 style={{ marginTop: 28 }}>❤️ Mes favoris</h2>
+          {favItems.length === 0 && <div className="mini-card"><p className="mc-sub">Touchez le cœur sur vos coups de cœur pour les retrouver ici.</p></div>}
+          {favItems.map((it: any, i) => (
+            <div className="mini-card" key={i}>
+              <div className="mc-top">
+                <div><b>{it.name ?? it.title}</b><div className="mc-sub">{it.craft ?? it.cuisine ?? it.job ?? it.where ?? ""}</div></div>
+                {"price" in it && <span className="price">{formatFCFA(it.price)}</span>}
+                {"priceLabel" in it && <span className="price">{it.priceLabel}</span>}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="compte-col">
+          <h2>⭐ Laisser un avis</h2>
+          <form className="avis-form mini-card" onSubmit={submitAvis}>
+            <div className="field">
+              <label htmlFor="avis-pro">Pour quel pro ?</label>
+              <select id="avis-pro" value={proId} onChange={(e) => setProId(e.target.value)}>
+                {PROS.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.job}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label>Votre note</label>
+              <div className="stars-input">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button type="button" key={n} className={n <= rating ? "on" : ""} onClick={() => setRating(n)} aria-label={`${n} étoile${n > 1 ? "s" : ""}`}>★</button>
+                ))}
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="avis-text">Votre avis</label>
+              <textarea id="avis-text" placeholder="Ponctualité, travail soigné, gentillesse…" value={comment} onChange={(e) => setComment(e.target.value)} />
+            </div>
+            <button className="btn btn-primary" type="submit">Publier mon avis</button>
+          </form>
+
+          {avis.length > 0 && (
+            <>
+              <h2 style={{ marginTop: 28 }}>Mes avis publiés</h2>
+              {avis.map((a) => (
+                <div className="review-card" key={a.id} style={{ marginBottom: 12 }}>
+                  <div className="review-head">
+                    <div className="review-ava" style={{ background: "linear-gradient(135deg,#E9C46A,#E76F51)" }}>A</div>
+                    <div><b style={{ fontSize: 15 }}>Awa M. → {a.proName}</b><div className="stars" style={{ fontSize: 13 }}>{stars(a.rating)}</div></div>
+                  </div>
+                  <p>&laquo;&nbsp;{a.comment}&nbsp;&raquo;</p>
+                </div>
+              ))}
+            </>
+          )}
+
+          <h2 style={{ marginTop: 28 }}>📍 Mes adresses</h2>
+          {ADDRESSES.map((a) => (
+            <div className="addr-card" key={a.label}>
+              <span className="a-ico">{a.def ? "🏠" : "🏢"}</span>
+              <div style={{ flex: 1 }}>
+                <b>{a.label} {a.def && <span className="def">Par défaut</span>}</b>
+                <span>{a.detail}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className={`toast ok${toast ? " on" : ""}`} role="status" aria-live="polite">{toast}</div>
+    </>
+  );
+}

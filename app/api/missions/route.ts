@@ -1,7 +1,25 @@
 import { NextResponse } from "next/server";
+import fs from "node:fs";
+import path from "node:path";
 
-// Stockage en mémoire pour la démonstration (à remplacer par une BDD en prod)
-const missions: { id: string; code: string; createdAt: string; body: unknown }[] = [];
+type Mission = { id: string; code: string; createdAt: string; body: Record<string, unknown> };
+
+const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_FILE = path.join(DATA_DIR, "missions.json");
+
+function readMissions(): Mission[] {
+  try {
+    if (!fs.existsSync(DATA_FILE)) return [];
+    return JSON.parse(fs.readFileSync(DATA_FILE, "utf8")) as Mission[];
+  } catch {
+    return [];
+  }
+}
+
+function writeMissions(missions: Mission[]) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(DATA_FILE, JSON.stringify(missions, null, 2), "utf8");
+}
 
 function genCode() {
   return String(Math.floor(100000 + Math.random() * 900000));
@@ -20,13 +38,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Décrivez votre besoin en quelques mots." }, { status: 422 });
   }
 
-  const id = `MY-${Date.now().toString(36).toUpperCase()}`;
-  const code = genCode();
-  missions.push({ id, code, createdAt: new Date().toISOString(), body });
+  const mission: Mission = {
+    id: `MY-${Date.now().toString(36).toUpperCase()}`,
+    code: genCode(),
+    createdAt: new Date().toISOString(),
+    body,
+  };
 
-  return NextResponse.json({ id, code, message: "Mission publiée avec succès." }, { status: 201 });
+  const missions = readMissions();
+  missions.push(mission);
+  writeMissions(missions);
+
+  return NextResponse.json(
+    { id: mission.id, code: mission.code, message: "Mission publiée avec succès." },
+    { status: 201 }
+  );
 }
 
 export async function GET() {
-  return NextResponse.json({ count: missions.length, missions: missions.slice(-10).reverse() });
+  const missions = readMissions();
+  return NextResponse.json({ count: missions.length, missions: missions.slice(-20).reverse() });
 }

@@ -1,17 +1,37 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ARTISANS, CATEGORIES, EVENTS, MISSION_TYPES, PROS, RESTAURANTS, REVIEWS,
-  TICKER_ITEMS, Creneaux, formatFCFA, stars,
-  type Artisan, type EventItem, type Pro, type Restaurant, type Review,
+  ARTISANS, CATEGORIES, EVENTS, ITEM_ZONE, MISSION_TYPES, PROS, PRO_CANDIDATURES,
+  QUARTIERS, RESTAURANTS, REVIEWS, SEED_NOTIFS, TICKER_ITEMS, Creneaux,
+  formatFCFA, stars,
+  type Artisan, type Candidature, type EventItem, type Notif, type Pro,
+  type Quartier, type Restaurant, type Review,
 } from "@/lib/data";
+
+// ============================================================
+// Persistance locale
+// ============================================================
+function load<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function save(key: string, value: unknown) {
+  try { window.localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
 
 // ============================================================
 // Types & petits utilitaires
 // ============================================================
-type Toast = { msg: string; kind: "ok" | "warn" } | null;
+type Toast = { msg: string; kind: "ok" | "warn"; action?: { label: string; fn: () => void } } | null;
 type Cart = Record<string, number>;
+type Detail = { type: "artisan" | "pro" | "event" | "resto"; id: string } | null;
+type SavedMission = { id: string; code: string; description: string; createdAt: string };
 
 type MissionForm = {
   type: string;
@@ -25,7 +45,7 @@ type MissionForm = {
 const EMPTY_MISSION: MissionForm = {
   type: "planifie",
   description: "",
-  creneau: "Matin (8h–12h)",
+  creneau: "Matin (8h-12h)",
   proId: "",
   date: "",
   payMethod: "Mobile Money",
@@ -47,8 +67,27 @@ function Heart({ on, onClick }: { on: boolean; onClick: () => void }) {
 // Composant principal
 // ============================================================
 export default function Site() {
-  const [cart, setCart] = useState<Cart>({});
-  const [favs, setFavs] = useState<Set<string>>(new Set());
+  const [cart, setCart] = useState<Cart>(() => load("yeye-cart", {}));
+  const [favs, setFavs] = useState<Set<string>>(() => new Set(load<string[]>("yeye-favs", [])));
+  const [missions, setMissions] = useState<SavedMission[]>(() => load("yeye-missions", []));
+  const [craft, setCraft] = useState<string>("Tous");
+  const [sortBy, setSortBy] = useState<"pertinence" | "prix-asc" | "prix-desc" | "note">("pertinence");
+  const [detail, setDetail] = useState<Detail>(null);
+  const [rsvps, setRsvps] = useState<Set<string>>(() => new Set(load<string[]>("yeye-rsvp", [])));
+  const [missionsOpen, setMissionsOpen] = useState(false);
+  const [newsletter, setNewsletter] = useState("");
+  const [showTop, setShowTop] = useState(false);
+  const [dark, setDark] = useState(false);
+  const [zone, setZone] = useState<Quartier>("Tous");
+  const [zoneOpen, setZoneOpen] = useState(false);
+  const [notifs, setNotifs] = useState<Notif[]>(SEED_NOTIFS);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [proOpen, setProOpen] = useState(false);
+  const [cands, setCands] = useState<Candidature[]>(PRO_CANDIDATURES);
+  const [agendaOpen, setAgendaOpen] = useState(false);
+  const [ticket, setTicket] = useState<{ event: EventItem; method: string } | null>(null);
+  const [ticketed, setTicketed] = useState<Set<string>>(() => new Set(load<string[]>("yeye-tickets", [])));
+  const [loading, setLoading] = useState(true);
   const [cartOpen, setCartOpen] = useState(false);
   const [favOpen, setFavOpen] = useState(false);
   const [missionOpen, setMissionOpen] = useState(false);
@@ -65,10 +104,125 @@ export default function Site() {
   const [menuOpen, setMenuOpen] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showToast = (msg: string, kind: "ok" | "warn" = "ok") => {
-    setToast({ msg, kind });
+  // Persistance
+  useEffect(() => { save("yeye-cart", cart); }, [cart]);
+  useEffect(() => { save("yeye-favs", [...favs]); }, [favs]);
+  useEffect(() => { save("yeye-missions", missions); }, [missions]);
+  useEffect(() => { save("yeye-rsvp", [...rsvps]); }, [rsvps]);
+
+  // Verrouillage du scroll quand une modale est ouverte
+  useEffect(() => {
+    document.body.style.overflow = missionOpen || detail || resto ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [missionOpen, detail, resto]);
+
+  // Animations d'apparition au scroll
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>(".reveal");
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((en) => en.isIntersecting && en.target.classList.add("in")),
+      { threshold: 0.12 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  // Bouton retour en haut
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 600);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Mode sombre : applique le thème et persiste
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    save("yeye-theme", dark ? "dark" : "light");
+  }, [dark]);
+  useEffect(() => {
+    if (load<string>("yeye-theme", "light") === "dark") setDark(true);
+  }, []);
+
+  // Tickets persistés
+  useEffect(() => { save("yeye-tickets", [...ticketed]); }, [ticketed]);
+
+  // Skeleton : faux chargement initial
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 800);
+    return () => clearTimeout(t);
+  }, []);
+
+  // Raccourcis clavier : "/" focus recherche, Échap ferme
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement).tagName;
+      if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) {
+        e.preventDefault();
+        document.getElementById("globalSearch")?.focus();
+      }
+      if (e.key === "Escape") closeAll();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const showToast = (msg: string, kind: "ok" | "warn" = "ok", action?: { label: string; fn: () => void }) => {
+    setToast({ msg, kind, action: action ?? undefined });
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 3200);
+    toastTimer.current = setTimeout(() => setToast(null), action ? 6000 : 3200);
+  };
+
+  const closeAll = () => {
+    setMissionOpen(false);
+    setResto(null);
+    setDetail(null);
+    setCartOpen(false);
+    setFavOpen(false);
+    setMissionsOpen(false);
+    setNotifOpen(false);
+    setProOpen(false);
+    setZoneOpen(false);
+    setAgendaOpen(false);
+    setTicket(null);
+  };
+
+  const addNotif = (icon: string, title: string, body: string) => {
+    setNotifs((prev) => [{ id: Date.now(), icon, title, body, time: "À l'instant", read: false }, ...prev].slice(0, 20));
+  };
+
+  // Mini-confettis maison (canvas)
+  const burst = () => {
+    const canvas = document.createElement("canvas");
+    canvas.className = "confetti-canvas";
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext("2d")!;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ["#E76F51", "#E9C46A", "#588157", "#8FB8DE", "#F2A7B8"];
+    const parts = Array.from({ length: 120 }, () => ({
+      x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+      y: canvas.height * 0.35,
+      vx: (Math.random() - 0.5) * 14,
+      vy: -Math.random() * 14 - 4,
+      s: 6 + Math.random() * 8,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      r: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.3,
+    }));
+    let frames = 0;
+    const tick = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      parts.forEach((p) => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+        ctx.restore();
+      });
+      if (++frames < 140) requestAnimationFrame(tick);
+      else canvas.remove();
+    };
+    tick();
   };
 
   const toggleFav = (id: string) => {
@@ -80,9 +234,26 @@ export default function Site() {
     });
   };
 
+  const toggleRsvp = (id: string) => {
+    setRsvps((prev) => {
+      const next = new Set(prev);
+      const e = EVENTS.find((x) => x.id === id);
+      if (next.has(id)) { next.delete(id); showToast("Participation annulée"); }
+      else { next.add(id); showToast(`C'est noté ! On se voit ${e ? `le ${e.day} ${e.month}` : ""} 🎉`); }
+      return next;
+    });
+  };
+
+  const subscribeNewsletter = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletter.includes("@")) { showToast("Entrez une adresse email valide 📧", "warn"); return; }
+    setNewsletter("");
+    showToast("Bienvenue dans la newsletter ! Une fois par semaine, que du bon.");
+  };
+
   const addToCart = (a: Artisan) => {
     setCart((c) => ({ ...c, [a.id]: (c[a.id] ?? 0) + 1 }));
-    showToast(`${a.name} ajouté au panier 🧺`);
+    showToast(`${a.name} ajouté au panier 🧺`, "ok", { label: "Voir le panier", fn: () => setCartOpen(true) });
   };
 
   const setQty = (id: string, qty: number) =>
@@ -103,10 +274,20 @@ export default function Site() {
   const match = (...fields: (string | undefined)[]) =>
     !q || fields.some((f) => f?.toLowerCase().includes(q));
 
-  const artisans = ARTISANS.filter((a) => match(a.name, a.craft, a.desc));
-  const restaurants = RESTAURANTS.filter((r) => match(r.name, r.cuisine, r.dish));
-  const events = EVENTS.filter((e) => match(e.title, e.where));
-  const pros = PROS.filter((p) => match(p.name, p.job, ...p.services));
+  const inZone = (id: string) => zone === "Tous" || ITEM_ZONE[id] === zone;
+  const crafts = useMemo(() => ["Tous", ...Array.from(new Set(ARTISANS.map((a) => a.craft)))], []);
+
+  const artisans = useMemo(() => {
+    const list = ARTISANS.filter((a) => match(a.name, a.craft, a.desc) && inZone(a.id) && (craft === "Tous" || a.craft === craft));
+    if (sortBy === "prix-asc") return [...list].sort((a, b) => a.price - b.price);
+    if (sortBy === "prix-desc") return [...list].sort((a, b) => b.price - a.price);
+    if (sortBy === "note") return [...list].sort((a, b) => b.rating - a.rating);
+    return list;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, craft, sortBy, zone]);
+  const restaurants = RESTAURANTS.filter((r) => match(r.name, r.cuisine, r.dish) && inZone(r.id));
+  const events = EVENTS.filter((e) => match(e.title, e.where) && inZone(e.id));
+  const pros = PROS.filter((p) => match(p.name, p.job, ...p.services) && inZone(p.id));
   const reviews = REVIEWS.filter((r) => match(r.name, r.text));
 
   const openMission = () => {
@@ -119,7 +300,7 @@ export default function Site() {
   const closeModal = () => {
     setMissionOpen(false);
     setResto(null);
-    document.body.style.overflow = "";
+    setDetail(null);
   };
 
   const submitMission = async () => {
@@ -132,7 +313,13 @@ export default function Site() {
       });
       const data = await res.json();
       setMissionResult(data);
+      setMissions((prev) => [
+        { id: data.id, code: data.code, description: mission.description.slice(0, 80), createdAt: new Date().toISOString() },
+        ...prev,
+      ]);
       setWizStep(3);
+      burst();
+      addNotif("🛠️", "Mission publiée", `Réf. ${data.id} · les pros répondent sous 48 h.`);
     } catch {
       showToast("Oups, problème réseau. Réessayez.", "warn");
     } finally {
@@ -148,7 +335,18 @@ export default function Site() {
     setResto(null);
     setRestoDate("");
     setRestoSlot("");
+    burst();
+    addNotif("🍽️", "Table réservée", `${resto.name} · ${restoDate} à ${restoSlot} pour ${restoGuests} pers.`);
     showToast(`Table réservée chez ${resto.name} pour ${restoGuests} personne${restoGuests > 1 ? "s" : ""} 🎉`);
+  };
+
+  const buyTicket = () => {
+    if (!ticket) return;
+    setTicketed((prev) => new Set(prev).add(ticket.event.id));
+    addNotif("🎟️", "Billet confirmé", `${ticket.event.title} · ${ticket.event.day} ${ticket.event.month} · ${ticket.method}`);
+    burst();
+    showToast(`Billet pour « ${ticket.event.title} » confirmé ! Bonne soirée 🎉`);
+    setTicket(null);
   };
 
   const scrollTo = (id: string) => {
@@ -158,16 +356,31 @@ export default function Site() {
 
   return (
     <>
+      <a className="skip-link" href="#artisans">Aller au contenu</a>
       <Header
         favCount={favs.size}
         cartCount={cartCount}
+        missionCount={missions.length}
         menuOpen={menuOpen}
         query={query}
         onQuery={setQuery}
         onMenu={() => setMenuOpen((v) => !v)}
         onFavs={() => setFavOpen(true)}
         onCart={() => setCartOpen(true)}
+        onMissions={() => setMissionsOpen(true)}
         onNav={scrollTo}
+        dark={dark}
+        onToggleDark={() => setDark((d) => !d)}
+        zone={zone}
+        onZone={setZone}
+        zoneOpen={zoneOpen}
+        setZoneOpen={setZoneOpen}
+        notifs={notifs}
+        notifOpen={notifOpen}
+        setNotifOpen={setNotifOpen}
+        onReadAll={() => setNotifs((prev) => prev.map((n) => ({ ...n, read: true })))}
+        unreadCount={notifs.filter((n) => !n.read).length}
+        onPro={() => setProOpen(true)}
       />
 
       <main>
@@ -181,7 +394,7 @@ export default function Site() {
             </div>
             <div className="cat-grid">
               {CATEGORIES.map((c) => (
-                <a key={c.id} className={`cat-card ${c.cls}`} href={`#${c.id === "events" ? "evenements" : c.id}`}>
+                <a key={c.id} className={`cat-card reveal ${c.cls}`} href={`#${c.id === "events" ? "evenements" : c.id}`}>
                   <span className="cat-emoji">{c.emoji}</span>
                   <h3>{c.title}</h3>
                   <p>{c.desc}</p>
@@ -191,10 +404,16 @@ export default function Site() {
           </div>
         </section>
 
-        <ArtisanSection artisans={artisans} favs={favs} onFav={toggleFav} onAdd={addToCart} empty={!q || artisans.length === 0} />
-        <CuisineSection restaurants={restaurants} favs={favs} onFav={toggleFav} onReserve={setResto} empty={!q || restaurants.length === 0} />
-        <EventsSection events={events} favs={favs} onFav={toggleFav} empty={!q || events.length === 0} />
-        <ServicesSection pros={pros} favs={favs} onFav={toggleFav} onMission={openMission} empty={!q || pros.length === 0} />
+        <HowItWorks />
+
+        <ArtisanSection
+          artisans={artisans} crafts={crafts} craft={craft} sortBy={sortBy} loading={loading}
+          favs={favs} onFav={toggleFav} onAdd={addToCart} onOpen={(a) => setDetail({ type: "artisan", id: a.id })}
+          onCraft={setCraft} onSort={setSortBy} empty={!q || artisans.length === 0}
+        />
+        <CuisineSection restaurants={restaurants} favs={favs} loading={loading} onFav={toggleFav} onReserve={setResto} onOpen={(r) => setDetail({ type: "resto", id: r.id })} empty={!q || restaurants.length === 0} />
+        <EventsSection events={events} favs={favs} rsvps={rsvps} loading={loading} ticketed={ticketed} onFav={toggleFav} onRsvp={toggleRsvp} onOpen={(e) => setDetail({ type: "event", id: e.id })} onAgenda={() => setAgendaOpen(true)} empty={!q || events.length === 0} />
+        <ServicesSection pros={pros} favs={favs} loading={loading} onFav={toggleFav} onMission={openMission} onOpen={(p) => setDetail({ type: "pro", id: p.id })} empty={!q || pros.length === 0} />
 
         <section className="section section-cta" id="mission">
           <div className="wrap cta-card">
@@ -222,7 +441,7 @@ export default function Site() {
         <ReviewsSection reviews={reviews} empty={!q || reviews.length === 0} />
       </main>
 
-      <Footer onNav={scrollTo} />
+      <Footer onNav={scrollTo} newsletter={newsletter} onNewsletter={setNewsletter} onSubscribe={subscribeNewsletter} />
 
       {/* Drawers */}
       <div className={`overlay${cartOpen ? " on" : ""}`} onClick={() => setCartOpen(false)} />
@@ -327,7 +546,7 @@ export default function Site() {
               <div className="rest-ava" style={{ background: resto.bg }}>{resto.emoji}</div>
               <div>
                 <b>Menu du jour</b>
-                <div className="card-meta">{resto.dish} — {formatFCFA(resto.dishPrice)}</div>
+                <div className="card-meta">{resto.dish} · {formatFCFA(resto.dishPrice)}</div>
               </div>
             </div>
             <div className="field">
@@ -353,7 +572,145 @@ export default function Site() {
         </div>
       )}
 
-      <div className={`toast ${toast?.kind ?? ""}${toast ? " on" : ""}`}>{toast?.msg}</div>
+      {/* Mes missions */}
+      <div className={`overlay${missionsOpen ? " on" : ""}`} onClick={() => setMissionsOpen(false)} />
+      <aside className={`drawer${missionsOpen ? " on" : ""}`} aria-label="Mes missions">
+        <div className="drawer-head">
+          <h3>Mes missions 📋</h3>
+          <button className="icon-btn" onClick={() => setMissionsOpen(false)} aria-label="Fermer">✕</button>
+        </div>
+        <div className="drawer-body">
+          {missions.length === 0 && (
+            <div className="empty-state"><span className="big">📋</span>Aucune mission pour l&apos;instant.<br />Lancez votre première mission →</div>
+          )}
+          {missions.map((mi) => (
+            <div className="cart-item" key={mi.id}>
+              <span className="ci-emoji">🛠️</span>
+              <div className="ci-info">
+                <b>{mi.description}</b>
+                <span>{mi.id} · {new Date(mi.createdAt).toLocaleDateString("fr-FR")}</span>
+              </div>
+              <span className="code-mini">{mi.code}</span>
+            </div>
+          ))}
+        </div>
+      </aside>
+
+      {/* Modale détail */}
+      {detail && (
+        <div className="modal-back on" onClick={closeModal}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <DetailModal detail={detail} onClose={closeModal} onReserve={setResto} onMission={openMission} onRsvp={toggleRsvp} rsvps={rsvps} onAdd={addToCart} ticketed={ticketed} onTicket={(e) => setTicket({ event: e, method: "Mobile Money" })} />
+          </div>
+        </div>
+      )}
+
+      {/* Toast */}
+      <div className={`toast ${toast?.kind ?? ""}${toast ? " on" : ""}`} role="status" aria-live="polite">
+        {toast?.msg}
+        {toast?.action && (
+          <button className="toast-action" onClick={() => { toast.action!.fn(); setToast(null); }}>{toast.action.label}</button>
+        )}
+      </div>
+
+      {/* Retour en haut */}
+      <button className={`to-top${showTop ? " on" : ""}`} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Retour en haut">
+        ↑
+      </button>
+
+      {/* Espace pro */}
+      <div className={`overlay${proOpen ? " on" : ""}`} onClick={() => setProOpen(false)} />
+      <aside className={`drawer${proOpen ? " on" : ""}`} aria-label="Espace professionnel">
+        <div className="drawer-head">
+          <h3>Mode pro 🛠️</h3>
+          <button className="icon-btn" onClick={() => setProOpen(false)} aria-label="Fermer">✕</button>
+        </div>
+        <div className="drawer-body">
+          <div className="pro-banner" style={{ marginBottom: 18 }}>
+            <div><b>Serge M. · Plombier</b><br /><span>Profil vérifié ✓ · Abonnement Pro</span></div>
+            <span className="status-chip acceptee">En ligne</span>
+          </div>
+          <div className="pro-stats">
+            <div className="pro-stat"><div className="n">{cands.filter((c) => c.status === "nouvelle").length}</div><div className="l">Nouvelles</div></div>
+            <div className="pro-stat"><div className="n">{cands.filter((c) => c.status === "acceptee").length}</div><div className="l">Acceptées</div></div>
+            <div className="pro-stat"><div className="n">4,9 ★</div><div className="l">Ma note</div></div>
+          </div>
+          <h3 style={{ fontSize: 16, marginBottom: 12 }}>Candidatures du jour</h3>
+          {cands.map((c) => (
+            <div className="cand-card" key={c.id}>
+              <div className="cc-info">
+                <b>{c.client} · {c.job}</b>
+                <span>📍 {c.zone} · {c.budget} · {c.date}</span>
+              </div>
+              <div className="cand-actions">
+                <span className={`status-chip ${c.status}`}>{c.status}</span>
+                {c.status === "nouvelle" && (
+                  <>
+                    <button className="btn btn-primary btn-sm" onClick={() => setCands((p) => p.map((x) => x.id === c.id ? { ...x, status: "acceptee" } : x))}>Accepter</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => setCands((p) => p.map((x) => x.id === c.id ? { ...x, status: "refusee" } : x))}>Refuser</button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </aside>
+
+      {/* Agenda */}
+      {agendaOpen && (
+        <div className="modal-back on" onClick={() => setAgendaOpen(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Agenda des événements">
+            <button className="modal-close" onClick={() => setAgendaOpen(false)} aria-label="Fermer">✕</button>
+            <h2>Agenda du quartier 📅</h2>
+            <p className="sub">Tous les événements à venir, par date.</p>
+            <div className="agenda-list">
+              {[...EVENTS].sort((a, b) => Number(a.day) - Number(b.day)).map((e) => (
+                <div className="agenda-day" key={e.id}>
+                  <div className="agenda-date"><b>{e.day}</b><span>{e.month}</span></div>
+                  <div className="agenda-info">
+                    <b><span className="event-emoji">{e.emoji}</span>{e.title}</b>
+                    <span>{e.time} · 📍 {e.where} · {e.going} intéressés · {e.price ?? "Gratuit"}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Billetterie événement */}
+      {ticket && (
+        <div className="modal-back on" onClick={() => setTicket(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Acheter un billet">
+            <button className="modal-close" onClick={() => setTicket(null)} aria-label="Fermer">✕</button>
+            <h2>Billet pour « {ticket.event.title} »</h2>
+            <p className="sub">{ticket.event.day} {ticket.event.month} · {ticket.event.time} · {ticket.event.where}</p>
+            <div className="summary-box">
+              <div className="line"><span>Prix du billet</span><span>{ticket.event.price}</span></div>
+              <div className="line"><span>Frais de service</span><span>Offerts ✨</span></div>
+              <div className="line total"><span>Total</span><span>{ticket.event.price}</span></div>
+            </div>
+            <div className="field">
+              <label>Moyen de paiement</label>
+              <div className="pay-methods">
+                {["Mobile Money", "Carte bancaire", "Orange Money", "MTN MoMo"].map((pm) => (
+                  <button key={pm} className={`pay-m${ticket.method === pm ? " on" : ""}`} onClick={() => setTicket({ ...ticket, method: pm })}>{pm}</button>
+                ))}
+              </div>
+            </div>
+            <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={buyTicket}>Payer {ticket.event.price} 🎟️</button>
+          </div>
+        </div>
+      )}
+
+      {/* Navigation mobile basse */}
+      <nav className="mobile-nav" aria-label="Navigation mobile">
+        <a href="#hero" onClick={(e) => { e.preventDefault(); scrollTo("hero"); }}><span className="mn-ico">🏠</span>Accueil</a>
+        <a href="#artisans" onClick={(e) => { e.preventDefault(); scrollTo("artisans"); }}><span className="mn-ico">🧺</span>Artisans</a>
+        <a href="#cuisine" onClick={(e) => { e.preventDefault(); scrollTo("cuisine"); }}><span className="mn-ico">🍲</span>Cuisine</a>
+        <a href="#evenements" onClick={(e) => { e.preventDefault(); scrollTo("evenements"); }}><span className="mn-ico">🎉</span>Sorties</a>
+        <a href="/compte"><span className="mn-ico">👤</span>Compte</a>
+      </nav>
     </>
   );
 }
@@ -361,14 +718,20 @@ export default function Site() {
 // ============================================================
 // Header
 // ============================================================
-function Header({ favCount, cartCount, menuOpen, query, onQuery, onMenu, onFavs, onCart, onNav }: {
-  favCount: number; cartCount: number; menuOpen: boolean; query: string;
-  onQuery: (v: string) => void; onMenu: () => void; onFavs: () => void; onCart: () => void; onNav: (id: string) => void;
+function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, onMenu, onFavs, onCart, onMissions, onNav,
+  dark, onToggleDark, zone, onZone, zoneOpen, setZoneOpen, notifs, notifOpen, setNotifOpen, onReadAll, unreadCount, onPro }: {
+  favCount: number; cartCount: number; missionCount: number; menuOpen: boolean; query: string;
+  onQuery: (v: string) => void; onMenu: () => void; onFavs: () => void; onCart: () => void;
+  onMissions: () => void; onNav: (id: string) => void;
+  dark: boolean; onToggleDark: () => void; zone: Quartier; onZone: (z: Quartier) => void;
+  zoneOpen: boolean; setZoneOpen: (v: boolean) => void;
+  notifs: Notif[]; notifOpen: boolean; setNotifOpen: (v: boolean) => void;
+  onReadAll: () => void; unreadCount: number; onPro: () => void;
 }) {
   return (
     <header className="header">
       <div className="wrap header-in">
-        <a className="logo" href="#" onClick={(e) => { e.preventDefault(); onNav("hero"); }} aria-label="Yéyé — accueil">
+        <a className="logo" href="#" onClick={(e) => { e.preventDefault(); onNav("hero"); }} aria-label="Yéyé, accueil">
           <span className="logo-mark">Y</span>
           <span className="logo-word">Yéyé</span>
         </a>
@@ -378,18 +741,62 @@ function Header({ favCount, cartCount, menuOpen, query, onQuery, onMenu, onFavs,
           ))}
         </nav>
         <div className="header-actions">
+          <div className="zone-wrap">
+            <button className="zone-pill" onClick={() => setZoneOpen(!zoneOpen)} aria-haspopup="listbox" aria-expanded={zoneOpen}>
+              📍 {zone}
+            </button>
+            {zoneOpen && (
+              <div className="zone-menu" role="listbox">
+                {QUARTIERS.map((z) => (
+                  <button key={z} role="option" aria-selected={zone === z} className={zone === z ? "on" : ""}
+                    onClick={() => { onZone(z); setZoneOpen(false); }}>{z === "Tous" ? "Tout le quartier" : z}</button>
+                ))}
+              </div>
+            )}
+          </div>
           <label className="search">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-            <input type="search" placeholder="Plombier, foutou, concert…" value={query} onChange={(e) => onQuery(e.target.value)} aria-label="Rechercher" />
+            <input id="globalSearch" type="search" placeholder="Plombier, foutou, concert…  ( / )" value={query} onChange={(e) => onQuery(e.target.value)} aria-label="Rechercher" />
           </label>
+          <button className="icon-btn" onClick={onToggleDark} aria-label={dark ? "Mode clair" : "Mode sombre"} title={dark ? "Mode clair" : "Mode sombre"}>
+            {dark ? "☀️" : "🌙"}
+          </button>
+          <div className="notif-wrap">
+            <button className="icon-btn" onClick={() => setNotifOpen(!notifOpen)} aria-label="Notifications" aria-expanded={notifOpen}>
+              🔔{unreadCount > 0 && <span className="badge-count">{unreadCount}</span>}
+            </button>
+            {notifOpen && (
+              <div className="notif-panel" role="dialog" aria-label="Notifications">
+                <div className="notif-head">
+                  <b>Notifications</b>
+                  <button onClick={onReadAll}>Tout marquer lu</button>
+                </div>
+                {notifs.length === 0 && <div className="notif-empty">Aucune notification 🎈</div>}
+                {notifs.map((n) => (
+                  <div key={n.id} className={`notif-item${n.read ? "" : " unread"}`}>
+                    <span className="ni-icon">{n.icon}</span>
+                    <div className="ni-body">
+                      <div className="ni-title">{n.title}</div>
+                      <div className="ni-text">{n.body}</div>
+                      <div className="ni-time">{n.time}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <button className="icon-btn" onClick={onPro} aria-label="Espace pro" title="Espace pro">🛠️</button>
           <button className="icon-btn" onClick={onCart} aria-label="Mon panier">
             🧺{cartCount > 0 && <span className="badge-count">{cartCount}</span>}
+          </button>
+          <button className="icon-btn" onClick={onMissions} aria-label="Mes missions" title="Mes missions">
+            📋{missionCount > 0 && <span className="badge-count">{missionCount}</span>}
           </button>
           <button className="icon-btn" onClick={onFavs} aria-label="Mes favoris">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9C1 8.5 3 5 6.5 5c2 0 3.5 1 4.5 2.5C12 6 13.5 5 15.5 5 19 5 21 8.5 20.5 12c-1 4.3-8.5 9-8.5 9z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
             {favCount > 0 && <span className="badge-count">{favCount}</span>}
           </button>
-          <button className="avatar" aria-label="Mon profil">A</button>
+          <a className="avatar" href="/compte" aria-label="Mon compte" title="Mon compte">A</a>
           <button className="burger" onClick={onMenu} aria-label="Menu" aria-expanded={menuOpen}><span /><span /><span /></button>
         </div>
       </div>
@@ -407,7 +814,7 @@ function Hero({ onMission }: { onMission: () => void }) {
         <div className="hero-copy">
           <span className="pill">🇨🇲 Fait avec amour, quartier par quartier</span>
           <h1>La bonne vie<br /><em>du quartier</em>,<br />au même endroit.</h1>
-          <p className="lede">Artisans qui fabriquent, cuisinières qui régalent, concerts qui font danser et pros de confiance pour la maison. Yéyé rassemble tout ça — simplement, chaleureusement, sans prise de tête.</p>
+          <p className="lede">Artisans qui fabriquent, cuisinières qui régalent, concerts qui font danser et pros de confiance pour la maison. Yéyé rassemble tout ça, simplement, chaleureusement, sans prise de tête.</p>
           <div className="hero-cta">
             <button className="btn btn-primary" onClick={onMission}>✨ Je lance une mission</button>
             <a className="btn btn-ghost" href="#artisans">Explorer les talents</a>
@@ -489,25 +896,78 @@ function Empty({ text }: { text: string }) {
   return <div className="empty-state" style={{ gridColumn: "1/-1" }}><span className="big">🔍</span>{text}</div>;
 }
 
-function ArtisanSection({ artisans, favs, onFav, onAdd, empty }: {
-  artisans: Artisan[]; favs: Set<string>; onFav: (id: string) => void; onAdd: (a: Artisan) => void; empty: boolean;
+function HowItWorks() {
+  const steps = [
+    { emoji: "💬", title: "Décrivez", desc: "Un besoin, une envie, une envie de sortir ? Dites-le en une phrase." },
+    { emoji: "🤝", title: "Choisissez", desc: "Les pros et talents du quartier vous répondent avec leur prix, clair et final." },
+    { emoji: "🎉", title: "Profitez", desc: "Paiement sécurisé, code de fin de mission, et un avis qui compte vraiment." },
+  ];
+  return (
+    <section className="section" id="comment-ca-marche">
+      <div className="wrap">
+        <div className="sec-head">
+          <h2>Comment ça marche ?</h2>
+          <p>Trois étapes, zéro prise de tête.</p>
+        </div>
+        <div className="steps-grid">
+          {steps.map((s, i) => (
+            <div className="step-card reveal" key={s.title} style={{ transitionDelay: `${i * 120}ms` }}>
+              <span className="step-num">{i + 1}</span>
+              <span className="step-emoji">{s.emoji}</span>
+              <h3>{s.title}</h3>
+              <p>{s.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav, onAdd, onOpen, onCraft, onSort, empty }: {
+  artisans: Artisan[]; crafts: string[]; craft: string; loading: boolean;
+  sortBy: "pertinence" | "prix-asc" | "prix-desc" | "note"; favs: Set<string>;
+  onFav: (id: string) => void; onAdd: (a: Artisan) => void; onOpen: (a: Artisan) => void;
+  onCraft: (c: string) => void; onSort: (s: "pertinence" | "prix-asc" | "prix-desc" | "note") => void; empty: boolean;
 }) {
   return (
     <section className="section section-alt" id="artisans">
       <div className="wrap">
-        <div className="sec-head">
-          <h2>Artisans &amp; créations</h2>
-          <p>Fait main, fait local, fait avec amour.</p>
+        <div className="sec-head row-head">
+          <div>
+            <h2>Artisans &amp; créations</h2>
+            <p>Fait main, fait local, fait avec amour.</p>
+          </div>
+          <div className="chips" role="tablist" aria-label="Filtrer par métier">
+            {crafts.map((c) => (
+              <button key={c} className={`chip${craft === c ? " on" : ""}`} onClick={() => onCraft(c)}>{c}</button>
+            ))}
+          </div>
+        </div>
+        <div className="toolbar">
+          <span className="toolbar-count">{artisans.length} création{artisans.length > 1 ? "s" : ""}</span>
+          <label className="toolbar-sort">
+            Trier :
+            <select value={sortBy} onChange={(e) => onSort(e.target.value as typeof sortBy)}>
+              <option value="pertinence">Pertinence</option>
+              <option value="note">Mieux notés</option>
+              <option value="prix-asc">Prix croissant</option>
+              <option value="prix-desc">Prix décroissant</option>
+            </select>
+          </label>
         </div>
         <div className="card-grid">
-          {artisans.map((a) => (
-            <article className="card" key={a.id}>
-              <div className="card-img" style={{ background: a.bg }}>
-                <span aria-hidden="true">{a.emoji}</span>
+          {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="skel skel-card" />)}
+          {!loading && artisans.map((a) => (
+            <article className="card reveal" key={a.id}>
+              <div className="card-img" style={{ background: a.bg }} role="button" tabIndex={0} onClick={() => onOpen(a)} onKeyDown={(e) => e.key === "Enter" && onOpen(a)} aria-label={`Voir ${a.name}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`https://picsum.photos/seed/yeye-${a.id}/640/480`} alt={a.name} loading="lazy" />
+                <span className="emoji-badge" aria-hidden="true">{a.emoji}</span>
                 <Heart on={favs.has(a.id)} onClick={() => onFav(a.id)} />
               </div>
               <div className="card-body">
-                <h3>{a.name}</h3>
+                <h3><button className="linklike" onClick={() => onOpen(a)}>{a.name}</button></h3>
                 <div className="card-meta">{a.craft} · <span className="stars">{stars(a.rating)}</span> ({a.reviews})</div>
                 <p style={{ fontSize: 13.5, color: "var(--ink-soft)", fontWeight: 700 }}>{a.desc}</p>
                 <div className="card-foot">
@@ -517,16 +977,16 @@ function ArtisanSection({ artisans, favs, onFav, onAdd, empty }: {
               </div>
             </article>
           ))}
-          {empty && <Empty text="Aucun artisan ne correspond à votre recherche." />}
+          {empty && <Empty text="Aucun artisan ne correspond. Essayez « Céramique », « Tissage » ou changez de quartier 📍" />}
         </div>
       </div>
     </section>
   );
 }
 
-function CuisineSection({ restaurants, favs, onFav, onReserve, empty }: {
-  restaurants: Restaurant[]; favs: Set<string>; onFav: (id: string) => void;
-  onReserve: (r: Restaurant) => void; empty: boolean;
+function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, empty }: {
+  restaurants: Restaurant[]; favs: Set<string>; loading: boolean; onFav: (id: string) => void;
+  onReserve: (r: Restaurant) => void; onOpen: (r: Restaurant) => void; empty: boolean;
 }) {
   return (
     <section className="section" id="cuisine">
@@ -536,32 +996,35 @@ function CuisineSection({ restaurants, favs, onFav, onReserve, empty }: {
           <p>Le meilleur de la rue, sans file d&apos;attente.</p>
         </div>
         <div className="rest-grid">
-          {restaurants.map((r) => (
-            <article className="rest-card" key={r.id}>
+          {loading && Array.from({ length: 4 }).map((_, i) => <div key={i} className="skel skel-row" />)}
+          {!loading && restaurants.map((r) => (
+            <article className="rest-card reveal" key={r.id}>
               <div className="rest-head">
-                <div className="rest-ava" style={{ background: r.bg }}>{r.emoji}</div>
+                <div className="rest-ava" style={{ background: r.bg }} role="button" tabIndex={0} onClick={() => onOpen(r)} onKeyDown={(e) => e.key === "Enter" && onOpen(r)} aria-label={`Voir ${r.name}`}>{r.emoji}</div>
                 <div style={{ flex: 1 }}>
-                  <h3>{r.name}</h3>
+                  <h3><button className="linklike" onClick={() => onOpen(r)}>{r.name}</button></h3>
                   <div className="card-meta">{r.cuisine}</div>
                 </div>
                 <Heart on={favs.has(r.id)} onClick={() => onFav(r.id)} />
               </div>
-              <div className="rest-dish"><b>Menu du jour :</b> {r.dish} — {formatFCFA(r.dishPrice)}</div>
+              <div className="rest-dish"><b>Menu du jour :</b> {r.dish} · {formatFCFA(r.dishPrice)}</div>
               <div className="rest-foot">
                 <span className="card-meta"><span className="stars">{stars(r.rating)}</span> {r.rating} ({r.reviews}) · {r.open}</span>
                 <button className="btn btn-primary btn-sm" onClick={() => onReserve(r)}>Réserver</button>
               </div>
             </article>
           ))}
-          {empty && <Empty text="Aucun restaurant ne correspond à votre recherche." />}
+          {empty && <Empty text="Aucun restaurant trouvé. Essayez « sauce », « grillade » ou « patisserie » 🍲" />}
         </div>
       </div>
     </section>
   );
 }
 
-function EventsSection({ events, favs, onFav, empty }: {
-  events: EventItem[]; favs: Set<string>; onFav: (id: string) => void; empty: boolean;
+function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, onOpen, onAgenda, empty }: {
+  events: EventItem[]; favs: Set<string>; rsvps: Set<string>; loading: boolean; ticketed: Set<string>;
+  onFav: (id: string) => void; onRsvp: (id: string) => void; onOpen: (e: EventItem) => void;
+  onAgenda: () => void; empty: boolean;
 }) {
   return (
     <section className="section section-alt" id="evenements">
@@ -571,34 +1034,49 @@ function EventsSection({ events, favs, onFav, empty }: {
             <h2>Événements du quartier</h2>
             <p>Sortir sans chercher. On vous prévient.</p>
           </div>
+          <button className="btn btn-ghost btn-sm" onClick={onAgenda}>📅 Voir l&apos;agenda</button>
         </div>
         <div className="event-scroll">
-          {events.map((e) => (
-            <article className="event-card" key={e.id}>
-              <div className="event-date">
-                <span className="day">{e.day}</span>
-                <span className="mon">{e.month} · {e.time}</span>
-              </div>
-              <div className="event-body">
-                <h3>{e.title}</h3>
-                <div className="event-where">📍 {e.where} · {e.going} intéressés</div>
-              </div>
-              <div className="event-foot">
-                <span className={`event-tag ${e.tagType === "free" ? "free" : e.tagType === "pay" ? "pay" : ""}`}>{e.tag}</span>
-                <span style={{ fontWeight: 800, fontSize: 13 }}>{e.price ?? "Gratuit"}</span>
-                <Heart on={favs.has(e.id)} onClick={() => onFav(e.id)} />
-              </div>
-            </article>
-          ))}
-          {empty && <Empty text="Aucun événement ne correspond à votre recherche." />}
+          {loading && Array.from({ length: 4 }).map((_, i) => <div key={i} className="skel" style={{ flex: "0 0 300px", height: 220, borderRadius: "var(--r-lg)" }} />)}
+          {!loading && events.map((e) => {
+            const going = e.going + (rsvps.has(e.id) ? 1 : 0);
+            const rsvped = rsvps.has(e.id);
+            return (
+              <article className="event-card reveal" key={e.id}>
+                <div className="event-date" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => ev.key === "Enter" && onOpen(e)}>
+                  <span className="day">{e.day}</span>
+                  <span className="mon">{e.month} · {e.time}</span>
+                </div>
+                <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => ev.key === "Enter" && onOpen(e)}>
+                  <h3>{e.title}</h3>
+                  <div className="event-where">📍 {e.where} · {going} intéressés</div>
+                </div>
+                <div className="event-foot">
+                  <span className={`event-tag ${e.tagType === "free" ? "free" : e.tagType === "pay" ? "pay" : ""}`}>{e.tag}</span>
+                  <span style={{ fontWeight: 800, fontSize: 13 }}>{ticketed.has(e.id) ? "🎟️ Billet pris" : (e.price ?? "Gratuit")}</span>
+                  <button
+                    className={`like${rsvped ? " on" : ""}`}
+                    onClick={() => onRsvp(e.id)}
+                    aria-pressed={rsvped}
+                    title={rsvped ? "Annuler ma participation" : "Je participe"}
+                  >
+                    {rsvped ? "✓ Participe" : "Je participe"}
+                  </button>
+                  <Heart on={favs.has(e.id)} onClick={() => onFav(e.id)} />
+                </div>
+              </article>
+            );
+          })}
+          {empty && <Empty text="Aucun événement ici. Élargissez à « Tout le quartier » ou cette semaine 🎉" />}
         </div>
       </div>
     </section>
   );
 }
 
-function ServicesSection({ pros, favs, onFav, onMission, empty }: {
-  pros: Pro[]; favs: Set<string>; onFav: (id: string) => void; onMission: () => void; empty: boolean;
+function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty }: {
+  pros: Pro[]; favs: Set<string>; loading: boolean; onFav: (id: string) => void;
+  onMission: () => void; onOpen: (p: Pro) => void; empty: boolean;
 }) {
   return (
     <section className="section" id="services">
@@ -608,12 +1086,13 @@ function ServicesSection({ pros, favs, onFav, onMission, empty }: {
           <p>Des pros du coin, vérifiés et notés par les voisins.</p>
         </div>
         <div className="pro-grid">
-          {pros.map((p) => (
-            <article className="pro-card" key={p.id}>
+          {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="skel skel-row" />)}
+          {!loading && pros.map((p) => (
+            <article className="pro-card reveal" key={p.id}>
               <div className="pro-top">
-                <div className="pro-ava" style={{ background: p.bg }}>{p.emoji}</div>
+                <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => e.key === "Enter" && onOpen(p)} aria-label={`Voir ${p.name}`}>{p.emoji}</div>
                 <div style={{ flex: 1 }}>
-                  <h3>{p.name}</h3>
+                  <h3><button className="linklike" onClick={() => onOpen(p)}>{p.name}</button></h3>
                   <div className="card-meta">{p.job} · <span className="stars">{stars(p.rating)}</span> ({p.reviews})</div>
                 </div>
                 <Heart on={favs.has(p.id)} onClick={() => onFav(p.id)} />
@@ -629,7 +1108,7 @@ function ServicesSection({ pros, favs, onFav, onMission, empty }: {
               </div>
             </article>
           ))}
-          {empty && <Empty text="Aucun pro ne correspond à votre recherche." />}
+          {empty && <Empty text="Aucun pro trouvé. Essayez « plombier », « ménage » ou « jardinier » 🔧" />}
         </div>
       </div>
     </section>
@@ -646,7 +1125,7 @@ function ReviewsSection({ reviews, empty }: { reviews: Review[]; empty: boolean 
         </div>
         <div className="review-grid">
           {reviews.map((r, i) => (
-            <article className="review-card" key={i}>
+            <article className="review-card reveal" key={i} style={{ transitionDelay: `${i * 90}ms` }}>
               <div className="review-head">
                 <div className="review-ava" style={{ background: r.bg }}>{r.name.charAt(0)}</div>
                 <div>
@@ -668,7 +1147,10 @@ function ReviewsSection({ reviews, empty }: { reviews: Review[]; empty: boolean 
 // ============================================================
 // Footer
 // ============================================================
-function Footer({ onNav }: { onNav: (id: string) => void }) {
+function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
+  onNav: (id: string) => void; newsletter: string;
+  onNewsletter: (v: string) => void; onSubscribe: (e: React.FormEvent) => void;
+}) {
   const cols: [string, [string, string][]][] = [
     ["Artisans", [["Céramique", "artisans"], ["Tissage", "artisans"], ["Savon & cosmétiques", "artisans"], ["Couture", "artisans"]]],
     ["Cuisine", [["Menu du jour", "cuisine"], ["Plats faits maison", "cuisine"], ["Pâtisseries", "cuisine"], ["Réserver une table", "cuisine"]]],
@@ -694,8 +1176,20 @@ function Footer({ onNav }: { onNav: (id: string) => void }) {
         ))}
       </div>
       <div className="wrap footer-bottom">
-        <span>© 2026 Yéyé — Fait avec ❤️ dans notre quartier</span>
-        <span className="footer-links"><a href="#">Mentions légales</a><a href="#">Confidentialité</a><a href="#">Nous contacter</a></span>
+        <span>© 2026 Yéyé · Fait avec ❤️ dans notre quartier</span>
+        <span className="footer-links"><a href="/blog">Le blog</a><a href="#">Mentions légales</a><a href="#">Confidentialité</a><a href="#">Nous contacter</a></span>
+      </div>
+      <div className="wrap footer-news">
+        <form onSubmit={onSubscribe} className="news-form">
+          <div>
+            <b>La newsletter du quartier</b>
+            <span>Les bons plans du week-end, une fois par semaine. Zéro spam.</span>
+          </div>
+          <div className="news-row">
+            <input type="email" placeholder="votre@email.com" value={newsletter} onChange={(e) => onNewsletter(e.target.value)} aria-label="Email pour la newsletter" />
+            <button className="btn btn-primary" type="submit">S'inscrire</button>
+          </div>
+        </form>
       </div>
     </footer>
   );
@@ -737,7 +1231,7 @@ function MissionWizard({ step, mission, result, submitting, setMission, setStep,
       {step === 0 && (
         <>
           <h2>Quel besoin ?</h2>
-          <p className="sub">Étape 1/3 — Décrivez votre mission en quelques mots.</p>
+          <p className="sub">Étape 1/3 · Décrivez votre mission en quelques mots.</p>
           <div className="mission-type" style={{ marginBottom: 20 }}>
             {MISSION_TYPES.map((t) => (
               <button key={t.id} className={`mtype${m.type === t.id ? " on" : ""}`} onClick={() => set({ type: t.id })}>
@@ -767,7 +1261,7 @@ function MissionWizard({ step, mission, result, submitting, setMission, setStep,
       {step === 1 && (
         <>
           <h2>Choisissez votre pro</h2>
-          <p className="sub">Étape 2/3 — Les pros vérifiés de votre zone proposent leur prix.</p>
+          <p className="sub">Étape 2/3 · Les pros vérifiés de votre zone proposent leur prix.</p>
           <div className="field">
             <label htmlFor="w-date">Date souhaitée</label>
             <input id="w-date" type="date" value={m.date} onChange={(e) => set({ date: e.target.value })} min={new Date().toISOString().slice(0, 10)} />
@@ -777,7 +1271,7 @@ function MissionWizard({ step, mission, result, submitting, setMission, setStep,
               onKeyDown={(e) => e.key === "Enter" && set({ proId: p.id })}>
               <div className="pro-ava" style={{ background: p.bg }}>{p.emoji}</div>
               <div className="pc-info">
-                <b>{p.name} — {p.job}</b>
+                <b>{p.name} · {p.job}</b>
                 <span><span className="stars">{stars(p.rating)}</span> {p.rating} · dès {formatFCFA(p.priceFrom)}</span>
               </div>
               {m.proId === p.id && <span style={{ color: "var(--sage)", fontWeight: 800 }}>✓</span>}
@@ -793,7 +1287,7 @@ function MissionWizard({ step, mission, result, submitting, setMission, setStep,
       {step === 2 && (
         <>
           <h2>Récapitulatif</h2>
-          <p className="sub">Étape 3/3 — Le prix final est affiché avant tout engagement.</p>
+          <p className="sub">Étape 3/3 · Le prix final est affiché avant tout engagement.</p>
           <div className="summary-box">
             <div className="line"><span>Mission</span><span style={{ textAlign: "right", maxWidth: 260 }}>{m.description.slice(0, 60)}{m.description.length > 60 ? "…" : ""}</span></div>
             <div className="line"><span>Type</span><span>{MISSION_TYPES.find((t) => t.id === m.type)?.title}</span></div>
@@ -815,9 +1309,136 @@ function MissionWizard({ step, mission, result, submitting, setMission, setStep,
           <div className="wiz-nav">
             <button className="btn btn-ghost" onClick={() => setStep(1)}>← Retour</button>
             <button className="btn btn-primary btn-lg" disabled={submitting} onClick={onSubmit}>
-              {submitting ? "Réservation en cours…" : "Réserver — 15 000 FCFA"}
+              {submitting ? "Réservation en cours…" : "Réserver (15 000 FCFA)"}
             </button>
           </div>
+        </>
+      )}
+    </>
+  );
+}
+
+// ============================================================
+// Modale de détail (artisan, pro, événement, restaurant)
+// ============================================================
+function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onAdd, ticketed, onTicket }: {
+  detail: NonNullable<Detail>; onClose: () => void;
+  onReserve: (r: Restaurant) => void; onMission: () => void;
+  onRsvp: (id: string) => void; rsvps: Set<string>; onAdd: (a: Artisan) => void;
+  ticketed: Set<string>; onTicket: (e: EventItem) => void;
+}) {
+  const artisan = detail.type === "artisan" ? ARTISANS.find((a) => a.id === detail.id) : undefined;
+  const pro = detail.type === "pro" ? PROS.find((p) => p.id === detail.id) : undefined;
+  const event = detail.type === "event" ? EVENTS.find((e) => e.id === detail.id) : undefined;
+  const resto = detail.type === "resto" ? RESTAURANTS.find((r) => r.id === detail.id) : undefined;
+
+  if (!artisan && !pro && !event && !resto) return null;
+
+  return (
+    <>
+      <button className="modal-close" onClick={onClose} aria-label="Fermer">✕</button>
+
+      {artisan && (
+        <div className="detail-hero" style={{ background: artisan.bg }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`https://picsum.photos/seed/yeye-${artisan.id}/800/400`} alt="" />
+          <span className="emoji-badge" style={{ position: "absolute", bottom: 14, right: 14 }}>{artisan.emoji}</span>
+        </div>
+      )}
+      {pro && (
+        <div className="detail-hero" style={{ background: pro.bg }}>
+          <div className="pro-ava lg" style={{ background: "rgba(255,255,255,.25)" }}>{pro.emoji}</div>
+        </div>
+      )}
+      {event && (
+        <div className="detail-hero" style={{ background: event.bg }}>
+          <div className="detail-date">
+            <b>{event.day}</b>
+            <span>{event.month}</span>
+          </div>
+        </div>
+      )}
+      {resto && (
+        <div className="detail-hero" style={{ background: resto.bg }}>
+          <span className="detail-emoji">{resto.emoji}</span>
+        </div>
+      )}
+
+      {artisan && (
+        <>
+          <h2>{artisan.name}</h2>
+          <p className="sub">{artisan.craft} · <span className="stars">{stars(artisan.rating)}</span> {artisan.rating} ({artisan.reviews} avis)</p>
+          <p style={{ marginBottom: 18 }}>{artisan.desc}. Chaque pièce est unique et faite à la commande dans notre quartier. Livraison offerte dès 10 000 FCFA.</p>
+          <div className="summary-box">
+            <div className="line"><span>À partir de</span><span>{artisan.priceLabel}</span></div>
+            <div className="line"><span>Fabrication</span><span>Fait main · 3 à 7 jours</span></div>
+            <div className="line"><span>Livraison</span><span>Offerte dès 10 000 FCFA</span></div>
+          </div>
+          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => onAdd(artisan)}>Ajouter au panier 🧺</button>
+        </>
+      )}
+
+      {pro && (
+        <>
+          <h2>{pro.name}</h2>
+          <p className="sub">{pro.job} · <span className="stars">{stars(pro.rating)}</span> {pro.rating} ({pro.reviews} avis) · {pro.years} ans d'expérience</p>
+          <div className="pro-badges" style={{ marginBottom: 14 }}>
+            {pro.badges.map((b) => <span key={b} className="badge">{b}</span>)}
+          </div>
+          <p style={{ fontWeight: 800, fontSize: 14, marginBottom: 10 }}>Prestations :</p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
+            {pro.services.map((s) => <span key={s} className="chip on" style={{ cursor: "default" }}>{s}</span>)}
+          </div>
+          <div className="summary-box">
+            <div className="line"><span>Tarif indicatif</span><span>dès {formatFCFA(pro.priceFrom)}</span></div>
+            <div className="line"><span>Zone</span><span>Rayon 15 km</span></div>
+            <div className="line"><span>Dossier</span><span>Vérifié ✓ (identité, assurance)</span></div>
+          </div>
+          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => { onClose(); onMission(); }}>Demander une mission →</button>
+        </>
+      )}
+
+      {event && (
+        <>
+          <h2>{event.title}</h2>
+          <p className="sub">{event.day} {event.month} · {event.time} · 📍 {event.where}</p>
+          <p style={{ marginBottom: 18 }}>{event.going + (rsvps.has(event.id) ? 1 : 0)} personnes intéressées. Ambiance garantie, apportez bonne humeur et éventuellement un couvert.</p>
+          <div className="summary-box">
+            <div className="line"><span>Tarif</span><span>{event.price ?? "Gratuit"}</span></div>
+            <div className="line"><span>Catégorie</span><span>{event.tag}</span></div>
+            <div className="line"><span>Accès</span><span>Ouvert à tous</span></div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {event.tagType === "pay" && (
+              ticketed.has(event.id) ? (
+                <div className="summary-box" style={{ textAlign: "center", fontWeight: 800, color: "var(--sage)" }}>🎟️ Billet confirmé, à bientôt !</div>
+              ) : (
+                <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => { onTicket(event); onClose(); }}>
+                  Réserver ma place · {event.price}
+                </button>
+              )
+            )}
+            <button
+              className={`btn ${rsvps.has(event.id) ? "btn-ghost" : "btn-primary"} btn-lg`}
+              style={{ width: "100%" }}
+              onClick={() => onRsvp(event.id)}
+            >
+              {rsvps.has(event.id) ? "✓ Vous participez · annuler" : "Je participe 🎉"}
+            </button>
+          </div>
+        </>
+      )}
+
+      {resto && (
+        <>
+          <h2>{resto.name}</h2>
+          <p className="sub">{resto.cuisine} · <span className="stars">{stars(resto.rating)}</span> {resto.rating} ({resto.reviews} avis) · {resto.open}</p>
+          <div className="rest-dish" style={{ margin: "0 0 18px" }}><b>Menu du jour :</b> {resto.dish} · {formatFCFA(resto.dishPrice)}</div>
+          <div className="summary-box">
+            <div className="line"><span>Réservation</span><span>Gratuite, sans engagement</span></div>
+            <div className="line"><span>Adresse</span><span>Quartier centre, à côté de la pharmacie</span></div>
+          </div>
+          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => { onReserve(resto); onClose(); }}>Réserver une table →</button>
         </>
       )}
     </>

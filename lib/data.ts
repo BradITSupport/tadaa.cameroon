@@ -1,5 +1,5 @@
 // ============================================================
-// Yéyé — Données du quartier (vitrine + démonstration)
+// Yéyé : Données du quartier (vitrine + démonstration)
 // ============================================================
 
 export type Category = { id: string; emoji: string; title: string; desc: string; cls: string; href: string };
@@ -11,12 +11,12 @@ export const CATEGORIES: Category[] = [
 ];
 
 export const TICKER_ITEMS = [
-  'Marché artisanal sam. 8h — Place du marché',
-  'Concert rumba — Chez Mama, vendredi 20h',
-  'Atelier tissage — Inscriptions ouvertes',
-  'Pluie prévue dimanche — pensez au pressing',
+  'Marché artisanal sam. 8h · Place du marché',
+  'Concert rumba · Chez Mama, vendredi 20h',
+  'Atelier tissage · Inscriptions ouvertes',
+  'Pluie prévue dimanche · pensez au pressing',
   'Nouveau : traiteur pour événements privés',
-  'Tournoi de foot du quartier — dimanche 16h',
+  'Tournoi de foot du quartier · dimanche 16h',
 ];
 
 // ---------- Artisans ----------
@@ -39,10 +39,10 @@ export type Restaurant = {
   emoji: string; bg: string; dish: string; dishPrice: number; open: string;
 };
 export const RESTAURANTS: Restaurant[] = [
-  { id: 'r1', name: 'Chez Mama', cuisine: 'Camerounaise · style', rating: 4.8, reviews: 342, emoji: '🍛', bg: 'linear-gradient(135deg,#F7DC9A,#F4A261)', dish: 'Ndolé + poulet DG', dishPrice: 3500, open: '11h–22h' },
-  { id: 'r2', name: 'Le Biniou', cuisine: 'Braisés & grillades', rating: 4.6, reviews: 189, emoji: '🍗', bg: 'linear-gradient(135deg,#FBE3EA,#E76F51)', dish: 'Poulet braisé + plantain', dishPrice: 4000, open: '18h–minuit' },
-  { id: 'r3', name: 'Awa Saveurs', cuisine: 'Plats faits maison', rating: 4.9, reviews: 156, emoji: '🥘', bg: 'linear-gradient(135deg,#DCEBDD,#588157)', dish: 'Eru + miondo du jour', dishPrice: 3000, open: '7h–15h' },
-  { id: 'r4', name: 'Pâtisserie Soleil', cuisine: 'Pâtisseries & jus', rating: 4.7, reviews: 203, emoji: '🧁', bg: 'linear-gradient(135deg,#DCEAF7,#8FB8DE)', dish: 'Beignets + jus de gingembre', dishPrice: 1500, open: '6h–19h' },
+  { id: 'r1', name: 'Chez Mama', cuisine: 'Camerounaise · style', rating: 4.8, reviews: 342, emoji: '🍛', bg: 'linear-gradient(135deg,#F7DC9A,#F4A261)', dish: 'Ndolé + poulet DG', dishPrice: 3500, open: '11h-22h' },
+  { id: 'r2', name: 'Le Biniou', cuisine: 'Braisés & grillades', rating: 4.6, reviews: 189, emoji: '🍗', bg: 'linear-gradient(135deg,#FBE3EA,#E76F51)', dish: 'Poulet braisé + plantain', dishPrice: 4000, open: '18h-minuit' },
+  { id: 'r3', name: 'Awa Saveurs', cuisine: 'Plats faits maison', rating: 4.9, reviews: 156, emoji: '🥘', bg: 'linear-gradient(135deg,#DCEBDD,#588157)', dish: 'Eru + miondo du jour', dishPrice: 3000, open: '7h-15h' },
+  { id: 'r4', name: 'Pâtisserie Soleil', cuisine: 'Pâtisseries & jus', rating: 4.7, reviews: 203, emoji: '🧁', bg: 'linear-gradient(135deg,#DCEAF7,#8FB8DE)', dish: 'Beignets + jus de gingembre', dishPrice: 1500, open: '6h-19h' },
 ];
 
 // ---------- Événements ----------
@@ -52,12 +52,12 @@ export type EventItem = {
   price?: string; going: number;
 };
 export const EVENTS: EventItem[] = [
-  { id: 'e1', title: 'Concert rumba live', emoji: '🎸', bg: 'linear-gradient(135deg,#FBE3EA,#E76F51)', day: '19', month: 'Déc', time: '20h–23h', where: 'Chez Mama, salle arrière', tag: 'Concert', tagType: 'pay', price: '2 000 FCFA', going: 84 },
-  { id: 'e2', title: 'Marché artisanal du dimanche', emoji: '🧺', bg: 'linear-gradient(135deg,#F7DC9A,#F4A261)', day: '21', month: 'Déc', time: '8h–14h', where: 'Place du marché', tag: 'Gratuit', tagType: 'free', going: 210 },
-  { id: 'e3', title: 'Atelier tissage pour enfants', emoji: '🧵', bg: 'linear-gradient(135deg,#DCEBDD,#7A9E7E)', day: '23', month: 'Déc', time: '10h–12h', where: 'Mains de Fils', tag: 'Atelier', tagType: 'event', price: '1 000 FCFA', going: 32 },
-  { id: 'e4', title: 'Tournoi de foot du quartier', emoji: '⚽', bg: 'linear-gradient(135deg,#DCEAF7,#8FB8DE)', day: '28', month: 'Déc', time: '16h–19h', where: 'Terrain municipal', tag: 'Gratuit', tagType: 'free', going: 156 },
-  { id: 'e5', title: 'Soirée cinema en plein air', emoji: '🎬', bg: 'linear-gradient(135deg,#F5E3CE,#C97B4A)', day: '2', month: 'Jan', time: '19h–22h', where: 'Cours de la mairie', tag: 'Gratuit', tagType: 'free', going: 98 },
-  { id: 'e6', title: 'Cueillette de mangues', emoji: '🥭', bg: 'linear-gradient(135deg,#DCEBDD,#F4A261)', day: '5', month: 'Jan', time: '7h–11h', where: 'Verger de M. Etoundi', tag: 'Sortie', tagType: 'event', price: '500 FCFA', going: 47 },
+  { id: 'e1', title: 'Concert rumba live', emoji: '🎸', bg: 'linear-gradient(135deg,#FBE3EA,#E76F51)', day: '19', month: 'Déc', time: '20h-23h', where: 'Chez Mama, salle arrière', tag: 'Concert', tagType: 'pay', price: '2 000 FCFA', going: 84 },
+  { id: 'e2', title: 'Marché artisanal du dimanche', emoji: '🧺', bg: 'linear-gradient(135deg,#F7DC9A,#F4A261)', day: '21', month: 'Déc', time: '8h-14h', where: 'Place du marché', tag: 'Gratuit', tagType: 'free', going: 210 },
+  { id: 'e3', title: 'Atelier tissage pour enfants', emoji: '🧵', bg: 'linear-gradient(135deg,#DCEBDD,#7A9E7E)', day: '23', month: 'Déc', time: '10h-12h', where: 'Mains de Fils', tag: 'Atelier', tagType: 'event', price: '1 000 FCFA', going: 32 },
+  { id: 'e4', title: 'Tournoi de foot du quartier', emoji: '⚽', bg: 'linear-gradient(135deg,#DCEAF7,#8FB8DE)', day: '28', month: 'Déc', time: '16h-19h', where: 'Terrain municipal', tag: 'Gratuit', tagType: 'free', going: 156 },
+  { id: 'e5', title: 'Soirée cinema en plein air', emoji: '🎬', bg: 'linear-gradient(135deg,#F5E3CE,#C97B4A)', day: '2', month: 'Jan', time: '19h-22h', where: 'Cours de la mairie', tag: 'Gratuit', tagType: 'free', going: 98 },
+  { id: 'e6', title: 'Cueillette de mangues', emoji: '🥭', bg: 'linear-gradient(135deg,#DCEBDD,#F4A261)', day: '5', month: 'Jan', time: '7h-11h', where: 'Verger de M. Etoundi', tag: 'Sortie', tagType: 'event', price: '500 FCFA', going: 47 },
 ];
 
 // ---------- Pros à domicile ----------
@@ -92,7 +92,7 @@ export const MISSION_TYPES = [
   { id: 'regulier', emoji: '🔁', title: 'Récurrent', desc: 'Chaque semaine ou chaque mois' },
 ] as const;
 
-export const Creneaux = ['Matin (8h–12h)', 'Après-midi (12h–17h)', 'Soir (17h–20h)', 'Week-end', 'Soirée / week-end majoré'];
+export const Creneaux = ['Matin (8h-12h)', 'Après-midi (12h-17h)', 'Soir (17h-20h)', 'Week-end', 'Soirée / week-end majoré'];
 
 export function formatFCFA(n: number): string {
   return n.toLocaleString('fr-FR') + ' FCFA';
@@ -102,3 +102,31 @@ export function stars(rating: number): string {
   const full = Math.round(rating);
   return '★'.repeat(full) + '☆'.repeat(5 - full);
 }
+
+// ---------- Quartiers ----------
+export const QUARTIERS = ["Tous", "Centre", "Akwa", "Bonanjo", "Bali", "Makepe"] as const;
+export type Quartier = (typeof QUARTIERS)[number];
+
+// Zone de chaque élément (clé = id)
+export const ITEM_ZONE: Record<string, Quartier> = {
+  a1: "Akwa", a2: "Makepe", a3: "Centre", a4: "Bali", a5: "Bonanjo", a6: "Centre",
+  r1: "Akwa", r2: "Bonanjo", r3: "Makepe", r4: "Centre",
+  e1: "Akwa", e2: "Centre", e3: "Makepe", e4: "Bali", e5: "Centre", e6: "Bonanjo",
+  p1: "Centre", p2: "Akwa", p3: "Bonanjo", p4: "Bali", p5: "Makepe", p6: "Centre",
+};
+
+// ---------- Notifications ----------
+export type Notif = { id: number; icon: string; title: string; body: string; time: string; read: boolean };
+export const SEED_NOTIFS: Notif[] = [
+  { id: 1, icon: "🎉", title: "Soirée cinéma", body: "La séance de samedi est complète à 80 %. Réservez vite !", time: "Il y a 2 h", read: false },
+  { id: 2, icon: "🛠️", title: "Candidature reçue", body: "Serge M. (plombier) a répondu à votre mission « fuite douche ».", time: "Il y a 5 h", read: false },
+  { id: 3, icon: "🧺", title: "Commande artisan", body: "Atelier Koki confirme la livraison de vos céramiques demain.", time: "Hier", read: true },
+];
+
+// ---------- Mode pro : candidatures simulées ----------
+export type Candidature = { id: number; client: string; job: string; zone: string; budget: string; date: string; status: "nouvelle" | "acceptee" | "refusee" };
+export const PRO_CANDIDATURES: Candidature[] = [
+  { id: 1, client: "Nadège P.", job: "Fuite sous l'évier", zone: "Centre", budget: "12 000 FCFA", date: "Demain 10h", status: "nouvelle" },
+  { id: 2, client: "Alain T.", job: "Installation chauffe-eau", zone: "Akwa", budget: "25 000 FCFA", date: "Samedi 14h", status: "acceptee" },
+  { id: 3, client: "Sandrine L.", job: "Robinet qui goutte", zone: "Makepe", budget: "5 000 FCFA", date: "Lundi 9h", status: "nouvelle" },
+];

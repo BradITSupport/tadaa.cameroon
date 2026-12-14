@@ -1,0 +1,22 @@
+{
+  "name": "Yéyé · La bonne vie du quartier",
+  "short_name": "Yéyé",
+  "description": "Artisans, cuisine, événements et services à domicile du quartier.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF8F0",
+  "theme_color": "#E76F51",
+  "categories": ["lifestyle", "food", "shopping", "social"],
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Lancer une mission", "url": "/#mission", "description": "Décrire un besoin et trouver un pro" },
+    { "name": "Événements", "url": "/#evenements", "description": "Sortir ce week-end" },
+    { "name": "Mon compte", "url": "/compte", "description": "Mes missions et favoris" }
+  ]
+}

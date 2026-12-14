@@ -1,10 +1,20 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import RegisterSW from "@/components/RegisterSW";
+
+export const viewport: Viewport = {
+  themeColor: "#E76F51",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
-  title: "Yéyé — La bonne vie du quartier",
+  title: "Yéyé · La bonne vie du quartier",
   description:
     "Artisans, restaurants, événements et services à domicile : tout le quartier réuni sur une seule plateforme conviviale.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Yéyé" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -18,7 +28,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <RegisterSW />
+      </body>
     </html>
   );
 }
