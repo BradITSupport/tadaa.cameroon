@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { PROS, formatFCFA } from "@/lib/data";
 import Stars from "@/components/Stars";
+import MessagesPanel from "@/components/MessagesPanel";
 
 type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null };
+type Conv = { missionId: string; code: string; proId: string | null; status: string | null; msgCount: number; unread: number; lastBody: string | null; lastAt: string | null; proName: string; peerName: string };
 type Mission = {
   id: string; code: string; description: string; type?: string; creneau?: string;
   date?: string; payMethod?: string; estimation?: number | null; status?: string; clientName?: string | null; createdAt: string;
@@ -25,6 +27,14 @@ export default function ProPage() {
   const [avis, setAvis] = useState<Avis[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const [convs, setConvs] = useState<Conv[]>([]);
+  const [chat, setChat] = useState<{ id: string; code: string; peer: string } | null>(null);
+
+  const refreshConvs = () => {
+    fetch("/api/messages?conversations=1").then((r) => r.json()).then((d) => {
+      if (Array.isArray(d?.conversations)) setConvs(d.conversations as Conv[]);
+    }).catch(() => {});
+  };
 
   const setStatus = async (id: string, status: string) => {
     setBusy(id);
@@ -51,6 +61,7 @@ export default function ProPage() {
         fetch("/api/avis").then((r) => r.json()).then((d3) => {
           setAvis((Array.isArray(d3?.avis) ? d3.avis : []).filter((a: Avis) => a.proId === u.pro_id));
         }).catch(() => {});
+        refreshConvs();
       }
     }).catch(() => {}).finally(() => setLoading(false));
   }, []);
@@ -107,6 +118,27 @@ export default function ProPage() {
 
       <div className="wrap compte-grid">
         <div className="compte-col">
+          {convs.length > 0 && (
+            <>
+              <h2>💬 Messages clients</h2>
+              {convs.map((c) => (
+                <button
+                  key={c.missionId}
+                  className="mini-card"
+                  style={{ width: "100%", textAlign: "left", cursor: "pointer", border: "none", font: "inherit", marginBottom: 10 }}
+                  onClick={() => setChat({ id: c.missionId, code: c.code, peer: c.peerName })}
+                >
+                  <div className="mc-top">
+                    <div>
+                      <b>{c.peerName}</b>
+                      <div className="mc-sub">Mission {c.code} · {c.lastBody ?? "…"}</div>
+                    </div>
+                    {c.unread > 0 && <span className="badge new">{c.unread}</span>}
+                  </div>
+                </button>
+              ))}
+            </>
+          )}
           <h2>🛠️ Missions reçues</h2>
           {missions.length === 0 && (
             <div className="mini-card"><p className="mc-sub">Aucune mission pour l'instant. Les clients du quartier vous trouveront via votre profil.</p></div>
@@ -126,9 +158,14 @@ export default function ProPage() {
                   <div style={{ textAlign: "right", flex: "none" }}>
                     {m.estimation != null && <div className="price">{formatFCFA(m.estimation)}</div>}
                     <span className={`status-chip ${st.cls}`} style={{ marginTop: 4, display: "inline-block" }}>{st.label}</span>
-                    <div style={{ marginTop: 6 }}>
+                    <div style={{ marginTop: 6, display: "flex", gap: 6, alignItems: "center" }}>
                       <button className="code-mini" title="Copier le code de fin"
                         onClick={() => { navigator.clipboard?.writeText(m.code).catch(() => {}); }}>{m.code}</button>
+                      {!["annulee", "refusee"].includes(m.status ?? "ouverte") && (
+                        <button className="icon-btn" title={`Contacter ${m.clientName ?? "le client"}`}
+                          aria-label="Contacter le client"
+                          onClick={() => setChat({ id: m.id, code: m.code, peer: m.clientName ?? "Le client" })}>💬</button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -180,6 +217,15 @@ export default function ProPage() {
           <a className="btn btn-ghost btn-sm" style={{ marginTop: 16 }} href="/compte">← Mon compte membre</a>
         </div>
       </div>
+
+      {chat && (
+        <MessagesPanel
+          missionId={chat.id}
+          missionCode={chat.code}
+          peerName={chat.peer}
+          onClose={() => { setChat(null); refreshConvs(); }}
+        />
+      )}
     </>
   );
 }

@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { ARTISANS, EVENTS, PROS, RESTAURANTS, formatFCFA } from "@/lib/data";
 import Stars from "@/components/Stars";
 import AuthModal, { type AuthUser } from "@/components/AuthModal";
+import MessagesPanel from "@/components/MessagesPanel";
 
 type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null; created_at?: string };
 type Mission = { id: string; code: string; description: string; proId?: string; status?: string; createdAt: string };
 type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
 type Avis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
+type Conv = { missionId: string; code: string; proId: string | null; status: string | null; msgCount: number; unread: number; lastBody: string | null; lastAt: string | null; proName: string; peerName: string };
 
 function load<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -38,6 +40,8 @@ export default function ComptePage() {
   const [hydrated, setHydrated] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [convs, setConvs] = useState<Conv[]>([]);
+  const [chat, setChat] = useState<{ id: string; code: string; peer: string } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = (msg: string) => {
     setToast(msg);
@@ -95,6 +99,7 @@ export default function ComptePage() {
             createdAt: m.createdAt ?? m.created_at ?? new Date().toISOString(),
           })));
         }).catch(() => {});
+        refreshConvs();
       } else {
         setMissions(loadArr<Mission>("tadaa-missions"));
       }
@@ -108,6 +113,12 @@ export default function ComptePage() {
     item: ARTISANS.find((a) => a.id === id) ?? RESTAURANTS.find((r) => r.id === id) ??
       EVENTS.find((e) => e.id === id) ?? PROS.find((p) => p.id === id),
   })).filter((x) => x.item != null)) as { id: string; item: { name?: string; title?: string; craft?: string; cuisine?: string; job?: string; where?: string; priceLabel?: string; price?: number | string; priceFrom?: number; dishPrice?: number } }[];
+
+  const refreshConvs = () => {
+    fetch("/api/messages?conversations=1").then((r) => r.json()).then((d) => {
+      if (Array.isArray(d?.conversations)) setConvs(d.conversations as Conv[]);
+    }).catch(() => {});
+  };
 
   const pendingAvis = useRef(false);
   const publishAvis = () => {
@@ -212,6 +223,27 @@ export default function ComptePage() {
 
       <div className="wrap compte-grid">
         <div className="compte-col">
+          {convs.length > 0 && (
+            <>
+              <h2>💬 Messages</h2>
+              {convs.map((c) => (
+                <button
+                  key={c.missionId}
+                  className="mini-card"
+                  style={{ width: "100%", textAlign: "left", cursor: "pointer", border: "none", font: "inherit", marginBottom: 10 }}
+                  onClick={() => setChat({ id: c.missionId, code: c.code, peer: c.peerName })}
+                >
+                  <div className="mc-top">
+                    <div>
+                      <b>{c.peerName}</b>
+                      <div className="mc-sub">Mission {c.code} · {c.lastBody ?? "…"}</div>
+                    </div>
+                    {c.unread > 0 && <span className="badge new">{c.unread}</span>}
+                  </div>
+                </button>
+              ))}
+            </>
+          )}
           <h2>📋 Mes missions</h2>
           {missions.length === 0 && <div className="mini-card"><p className="mc-sub">Aucune mission pour l'instant. <a href="/#mission" style={{ color: "var(--terra)", fontWeight: 800 }}>Lancez votre première mission →</a></p></div>}
           {missions.map((m) => {
@@ -225,14 +257,24 @@ export default function ComptePage() {
                     {m.status && <span className={`status-chip ${st.cls}`} style={{ marginTop: 6, display: "inline-block" }}>{st.label}</span>}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-                    <button
-                      className="code-mini"
-                      title="Copier le code de fin"
-                      onClick={() => {
-                        navigator.clipboard?.writeText(m.code).catch(() => {});
-                        showToast(`Code ${m.code} copié 📋`);
-                      }}
-                    >{m.code}</button>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <button
+                        className="code-mini"
+                        title="Copier le code de fin"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(m.code).catch(() => {});
+                          showToast(`Code ${m.code} copié 📋`);
+                        }}
+                      >{m.code}</button>
+                      {m.proId && !["annulee", "refusee"].includes(m.status ?? "") && (
+                        <button
+                          className="icon-btn"
+                          title={`Contacter ${PROS.find((p) => p.id === m.proId)?.name ?? "le pro"}`}
+                          aria-label="Contacter le pro"
+                          onClick={() => setChat({ id: m.id, code: m.code, peer: PROS.find((p) => p.id === m.proId)?.name ?? "Le pro" })}
+                        >💬</button>
+                      )}
+                    </div>
                     {m.status === "acceptee" && (
                       <button className="btn btn-ghost btn-sm" onClick={() => setMissionStatus(m.id, "terminee")}>Terminée ✓</button>
                     )}
@@ -378,6 +420,15 @@ export default function ComptePage() {
             setAuthOpen(false);
             if (pendingAvis.current) { pendingAvis.current = false; publishAvis(); }
           }}
+        />
+      )}
+
+      {chat && (
+        <MessagesPanel
+          missionId={chat.id}
+          missionCode={chat.code}
+          peerName={chat.peer}
+          onClose={() => { setChat(null); refreshConvs(); }}
         />
       )}
 
