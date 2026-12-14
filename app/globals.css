@@ -1045,3 +1045,67 @@ body::after{
 }
 @keyframes newPulse{0%,100%{box-shadow:0 0 0 0 rgba(231,111,81,.45)}50%{box-shadow:0 0 0 6px rgba(231,111,81,0)}}
 @media (prefers-reduced-motion:reduce){.new-tag{animation:none}}
+
+/* ============================================================
+   Correctifs responsive v4 : header mobile, débordements
+   ============================================================ */
+
+/* Actions secondaires déplacées dans le menu burger (<=960px) */
+.nav-actions{display:none}
+@media (max-width:960px){
+  .nav.open .nav-actions{
+    display:flex;flex-direction:column;gap:4px;margin-top:10px;
+    padding-top:12px;border-top:2px dashed var(--line);
+  }
+  .nav-actions button,.nav-actions a{
+    display:flex;align-items:center;gap:10px;padding:12px 14px;
+    border-radius:12px;border:0;background:none;cursor:pointer;
+    font:800 15px 'Nunito',sans-serif;color:var(--ink);text-align:left;
+  }
+  .nav-actions button:hover,.nav-actions a:hover{background:var(--cream2)}
+  .icon-btn.m-hide{display:none}
+  /* Header allégé : zone + recherche + thème + langue + notifs + avatar + burger */
+  .zone-pill{min-height:40px;padding:0 12px;font-size:13px}
+  .header-actions{gap:6px}
+  .icon-btn{width:40px;height:40px}
+  .avatar{width:40px;height:40px;font-size:14px}
+}
+
+/* Carte : le pied peut passer sur deux lignes sur mobile */
+.card-foot{flex-wrap:wrap;gap:8px}
+
+/* Wizard : les deux boutons tiennent sur une ligne même à 320px */
+.wiz-nav .btn{flex:1 1 0;min-width:0}
+
+/* Newsletter : ne déborde plus sous 300px */
+.news-row{min-width:min(280px,100%)}
+
+/* Steps : s'adapte au lieu de sauter en une seule colonne */
+@media (max-width:960px){
+  .steps-grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+}
+
+/* Moyens de paiement : jamais moins de ~130px par option */
+.pay-methods{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+
+/* Mini-cartes : le contenu peut passer sous les boutons */
+.mini-card .mc-top{flex-wrap:wrap}
+.mini-card .mc-top>div{min-width:0}
+
+/* Profil : l'avatar et le texte s'empilent proprement */
+@media (max-width:560px){
+  .profile-card{padding:20px;gap:16px}
+  .profile-ava{width:64px;height:64px;font-size:26px}
+  .profile-card h1{font-size:24px}
+  .compte-grid{padding:24px 0 64px}
+  .page-hero{padding:48px 0 28px}
+}
+
+/* Modale : garde-fou très petit écran */
+@media (max-width:380px){
+  .modal-back{padding:12px}
+  .modal{padding:18px 14px;border-radius:18px}
+  .hero h1{font-size:34px}
+  .cat-card{padding:20px 18px;min-height:160px}
+  .cat-card .cat-emoji{font-size:32px}
+}

@@ -1139,6 +1139,13 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
           {[[t("nav.home"), "hero"], [t("nav.artisans"), "artisans"], [t("nav.cuisine"), "cuisine"], [t("nav.events"), "evenements"], [t("nav.services"), "services"]].map(([label, id]) => (
             <a key={id} href="#" className="nav-link" onClick={(e) => { e.preventDefault(); onNav(id); }}>{label}</a>
           ))}
+          <div className="nav-actions">
+            <button onClick={() => { onCart(); onMenu(); }}>🧺 {t("drawer.cart")}{cartCount > 0 ? ` (${cartCount})` : ""}</button>
+            <button onClick={() => { onMissions(); onMenu(); }}>📋 {t("drawer.missions")}{missionCount > 0 ? ` (${missionCount})` : ""}</button>
+            <button onClick={() => { onFavs(); onMenu(); }}>❤️ {t("drawer.favs")}{favCount > 0 ? ` (${favCount})` : ""}</button>
+            <button onClick={() => { onPro(); onMenu(); }}>🛠️ Espace pro</button>
+            <a href="/compte" onClick={onMenu}>👤 Mon compte</a>
+          </div>
         </nav>
         <div className="header-actions">
           <div className="zone-wrap">
@@ -1194,14 +1201,14 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
               </div>
             )}
           </div>
-          <button className="icon-btn" onClick={onPro} aria-label="Espace pro" title="Espace pro">🛠️</button>
-          <button className="icon-btn" onClick={onCart} aria-label="Mon panier">
+          <button className="icon-btn m-hide" onClick={onPro} aria-label="Espace pro" title="Espace pro">🛠️</button>
+          <button className="icon-btn m-hide" onClick={onCart} aria-label="Mon panier">
             🧺{cartCount > 0 && <span className="badge-count" key={cartCount}>{cartCount}</span>}
           </button>
-          <button className="icon-btn" onClick={onMissions} aria-label="Mes missions" title="Mes missions">
+          <button className="icon-btn m-hide" onClick={onMissions} aria-label="Mes missions" title="Mes missions">
             📋{missionCount > 0 && <span className="badge-count" key={missionCount}>{missionCount}</span>}
           </button>
-          <button className="icon-btn" onClick={onFavs} aria-label="Mes favoris">
+          <button className="icon-btn m-hide" onClick={onFavs} aria-label="Mes favoris">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9C1 8.5 3 5 6.5 5c2 0 3.5 1 4.5 2.5C12 6 13.5 5 15.5 5 19 5 21 8.5 20.5 12c-1 4.3-8.5 9-8.5 9z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
             {favCount > 0 && <span className="badge-count" key={favCount}>{favCount}</span>}
           </button>
