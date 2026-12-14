@@ -101,6 +101,10 @@ const DICT: Record<string, { fr: string; en: string }> = {
   // États vides
   "empty.artisans": { fr: "Aucun artisan ne correspond. Essayez « Céramique », « Tissage » ou changez de quartier 📍", en: "No artisan matches. Try \"Ceramics\", \"Weaving\" or change neighborhood 📍" },
   "empty.restos": { fr: "Aucun restaurant trouvé. Essayez « sauce », « grillade » ou « pâtisserie » 🍲", en: "No restaurant found. Try \"sauce\", \"grill\" or \"pastry\" 🍲" },
+  "evf.all": { fr: "Tous", en: "All" },
+  "evf.weekend": { fr: "Ce week-end", en: "This weekend" },
+  "evf.free": { fr: "Gratuit", en: "Free" },
+  "evf.none": { fr: "Aucun événement pour ce filtre. Essayez « Tous » 🎉", en: "No events for this filter. Try \"All\" 🎉" },
   "empty.events": { fr: "Aucun événement ici. Élargissez à « Tout le quartier » ou changez de recherche 🎉", en: "No events here. Broaden to \"Whole neighborhood\" or change your search 🎉" },
   "empty.pros": { fr: "Aucun pro trouvé. Essayez « plombier », « ménage » ou « jardinier » 🔧", en: "No pro found. Try \"plumber\", \"cleaning\" or \"gardener\" 🔧" },
   "empty.reviews": { fr: "Aucun avis ne correspond à votre recherche.", en: "No review matches your search." },

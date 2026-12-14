@@ -112,14 +112,34 @@ function trapTab(e: React.KeyboardEvent<HTMLElement>) {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 
-// Convertit un événement en fichier .ics (jour/mois -> date réelle, année courante ou suivante)
-function eventICS(e: EventItem): string {
+// Date réelle d'un événement (jour/mois -> Date, année courante ou suivante)
+function eventDate(e: EventItem): Date {
   const now = new Date();
   const mn = MONTH_RANK[e.month] ?? now.getMonth() + 1;
-  let year = now.getFullYear();
-  if (mn < now.getMonth() + 1) year++;
-  const day = String(Number(e.day)).padStart(2, "0");
-  const month = String(mn).padStart(2, "0");
+  const year = mn < now.getMonth() + 1 ? now.getFullYear() + 1 : now.getFullYear();
+  return new Date(year, mn - 1, Number(e.day));
+}
+
+// Samedi et dimanche du week-end à venir (ou en cours)
+function weekendRange(): [Date, Date] {
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const dow = now.getDay(); // 0 = dimanche
+  const sat = new Date(now);
+  sat.setDate(sat.getDate() - ((dow + 1) % 7)); // samedi de ce week-end
+  const sun = new Date(sat);
+  sun.setDate(sun.getDate() + 1);
+  if (sun < now) { sat.setDate(sat.getDate() + 7); sun.setDate(sun.getDate() + 7); }
+  return [sat, sun];
+}
+
+// Convertit un événement en fichier .ics
+function eventICS(e: EventItem): string {
+  const d = eventDate(e);
+  const year = d.getFullYear();
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const now = new Date();
   const tm = e.time.match(/(\d+)h(?:\s*-\s*(\d+)h)?/);
   const startH = tm ? Number(tm[1]) : 9;
   const endH = tm && tm[2] ? Number(tm[2]) : startH + 2;
@@ -1042,7 +1062,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
           >{lang === "fr" ? "EN" : "FR"}</button>
           <div className="notif-wrap">
             <button className="icon-btn" onClick={() => { setNotifOpen(!notifOpen); setZoneOpen(false); }} aria-label="Notifications" aria-expanded={notifOpen}>
-              🔔{unreadCount > 0 && <span className="badge-count">{unreadCount}</span>}
+              🔔{unreadCount > 0 && <span className="badge-count" key={unreadCount}>{unreadCount}</span>}
             </button>
             {notifOpen && (
               <div className="notif-panel" role="dialog" aria-label="Notifications">
@@ -1069,14 +1089,14 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
           </div>
           <button className="icon-btn" onClick={onPro} aria-label="Espace pro" title="Espace pro">🛠️</button>
           <button className="icon-btn" onClick={onCart} aria-label="Mon panier">
-            🧺{cartCount > 0 && <span className="badge-count">{cartCount}</span>}
+            🧺{cartCount > 0 && <span className="badge-count" key={cartCount}>{cartCount}</span>}
           </button>
           <button className="icon-btn" onClick={onMissions} aria-label="Mes missions" title="Mes missions">
-            📋{missionCount > 0 && <span className="badge-count">{missionCount}</span>}
+            📋{missionCount > 0 && <span className="badge-count" key={missionCount}>{missionCount}</span>}
           </button>
           <button className="icon-btn" onClick={onFavs} aria-label="Mes favoris">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9C1 8.5 3 5 6.5 5c2 0 3.5 1 4.5 2.5C12 6 13.5 5 15.5 5 19 5 21 8.5 20.5 12c-1 4.3-8.5 9-8.5 9z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
-            {favCount > 0 && <span className="badge-count">{favCount}</span>}
+            {favCount > 0 && <span className="badge-count" key={favCount}>{favCount}</span>}
           </button>
           {user ? (
             <a className="avatar" href="/compte" aria-label={`Mon compte : ${user.name}`} title={user.name}>{user.name.charAt(0).toUpperCase()}</a>
@@ -1327,6 +1347,21 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
   onAgenda: () => void; empty: boolean;
 }) {
   const { t } = useLang();
+  const [evFilter, setEvFilter] = useState<"tous" | "weekend" | "gratuit">("tous");
+  // Les dates réelles sont calculées côté client (new Date() interdit au prerender)
+  const [weekendIds, setWeekendIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    const [sat, sun] = weekendRange();
+    setWeekendIds(new Set(EVENTS.filter((e) => {
+      const d = eventDate(e);
+      return d >= sat && d <= sun;
+    }).map((e) => e.id)));
+  }, []);
+  const filtered = events.filter((e) => {
+    if (evFilter === "gratuit") return e.tagType === "free" || !e.price;
+    if (evFilter === "weekend") return weekendIds.has(e.id);
+    return true;
+  });
   return (
     <section className="section section-alt" id="evenements">
       <div className="wrap">
@@ -1337,9 +1372,14 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
           </div>
           <button className="btn btn-ghost btn-sm" onClick={onAgenda}>{t("sec.events.agenda")}</button>
         </div>
+        <div className="chips" role="group" aria-label="Filtrer les événements" style={{ marginBottom: 18 }}>
+          {([["tous", t("evf.all")], ["weekend", t("evf.weekend")], ["gratuit", t("evf.free")]] as const).map(([k, label]) => (
+            <button key={k} className={`chip${evFilter === k ? " on" : ""}`} aria-pressed={evFilter === k} onClick={() => setEvFilter(k)}>{label}</button>
+          ))}
+        </div>
         <div className="event-scroll">
           {loading && Array.from({ length: 4 }).map((_, i) => <div key={i} className="skel" style={{ flex: "0 0 300px", height: 220, borderRadius: "var(--r-lg)" }} />)}
-          {!loading && events.map((e) => {
+          {!loading && filtered.map((e) => {
             const going = e.going + (rsvps.has(e.id) ? 1 : 0);
             const rsvped = rsvps.has(e.id);
             return (
@@ -1368,7 +1408,8 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
               </article>
             );
           })}
-          {!loading && empty && <Empty text={t("empty.events")} />}
+          {!loading && empty && filtered.length === 0 && <Empty text={t("empty.events")} />}
+          {!loading && !empty && filtered.length === 0 && <Empty text={t("evf.none")} />}
         </div>
       </div>
     </section>

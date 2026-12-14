@@ -345,7 +345,7 @@ section{scroll-margin-top:90px}
 .modal{
   background:var(--cream);border-radius:var(--r-lg);width:100%;max-width:560px;
   max-height:90vh;overflow-y:auto;padding:32px;position:relative;
-  transform:translateY(20px) scale(.98);transition:transform .25s;
+  transform:translateY(24px) scale(.96) rotate(.6deg);transition:transform .35s cubic-bezier(.34,1.45,.64,1);
   box-shadow:var(--shadow-lg);
 }
 .modal-back.on .modal{transform:none}
@@ -1000,3 +1000,7 @@ body::after{
 .fav:hover{transform:scale(1.15)}
 .fav.on{color:#E14B6B}
 [data-theme="dark"] .fav{background:rgba(255,255,255,.12)}
+
+/* Badge : pop à chaque changement de compteur */
+.badge-count{animation:badgePop .35s cubic-bezier(.34,1.8,.64,1)}
+@keyframes badgePop{0%{transform:scale(.4)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
