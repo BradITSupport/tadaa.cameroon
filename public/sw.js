@@ -1,6 +1,6 @@
 /* Yéyé Service Worker : cache-first pour les assets, network-first pour le reste */
-const CACHE = "yeye-v1";
-const ASSETS = ["/", "/manifest.webmanifest", "/icon.svg"];
+const CACHE = "yeye-v3";
+const ASSETS = ["/", "/compte", "/blog", "/manifest.webmanifest", "/icon.svg", "/icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -41,7 +41,7 @@ self.addEventListener("fetch", (e) => {
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }
         return res;
-      }).catch(() => cached);
+      }).catch(() => cached || caches.match("/"));
     })
   );
 });

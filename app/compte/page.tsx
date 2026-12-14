@@ -33,17 +33,18 @@ export default function ComptePage() {
     setHydrated(true);
   }, []);
 
-  const favItems = favs.map((id) =>
+  const favItems = (favs.map((id) =>
     ARTISANS.find((a) => a.id === id) ?? RESTAURANTS.find((r) => r.id === id) ??
     EVENTS.find((e) => e.id === id) ?? PROS.find((p) => p.id === id)
-  ).filter(Boolean);
+  ).filter(Boolean)) as { name?: string; title?: string; craft?: string; cuisine?: string; job?: string; where?: string; priceLabel?: string; price?: number | string; priceFrom?: number }[];
 
   const submitAvis = (e: React.FormEvent) => {
     e.preventDefault();
     if (!comment.trim()) { setToast("Écrivez un petit mot pour le pro 💬"); return; }
     const pro = PROS.find((p) => p.id === proId)!;
     const item: Avis = { id: Date.now(), proId, proName: pro.name, rating, comment: comment.trim(), createdAt: new Date().toISOString() };
-    const next = [item, ...avis];
+    // Un seul avis par pro : un nouvel avis remplace l'ancien
+    const next = [item, ...avis.filter((a) => a.proId !== proId)];
     setAvis(next);
     try { localStorage.setItem("yeye-avis", JSON.stringify(next)); } catch {}
     setComment(""); setRating(5);
@@ -81,17 +82,25 @@ export default function ComptePage() {
             <div className="mini-card" key={m.id}>
               <div className="mc-top">
                 <div><b>{m.description}</b><div className="mc-sub">{m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}</div></div>
-                <span className="code-mini">{m.code}</span>
+                <button
+                  className="code-mini"
+                  title="Copier le code de fin"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(m.code).catch(() => {});
+                    setToast(`Code ${m.code} copié 📋`);
+                    setTimeout(() => setToast(""), 2000);
+                  }}
+                >{m.code}</button>
               </div>
             </div>
           ))}
 
           <h2 style={{ marginTop: 28 }}>❤️ Mes favoris</h2>
           {favItems.length === 0 && <div className="mini-card"><p className="mc-sub">Touchez le cœur sur vos coups de cœur pour les retrouver ici.</p></div>}
-          {favItems.map((it: any, i) => {
+          {favItems.map((it, i) => {
             const priceTxt = "priceLabel" in it ? it.priceLabel
               : "price" in it ? (typeof it.price === "number" ? formatFCFA(it.price) : it.price)
-              : "priceFrom" in it ? `dès ${formatFCFA(it.priceFrom)}` : null;
+              : it.priceFrom != null ? `dès ${formatFCFA(it.priceFrom)}` : null;
             return (
               <div className="mini-card" key={i}>
                 <div className="mc-top">

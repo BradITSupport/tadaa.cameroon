@@ -64,6 +64,18 @@ function monthRank(month: string): number {
   return r < nowM ? r + 12 : r;
 }
 
+// Coefficient de prix : créneau × type de mission
+function missionPricing(m: MissionForm): { coefCreneau: number; typeCoef: number; coef: number; total: number } {
+  const coefCreneau = m.creneau.includes("majoré") ? 1.5
+    : m.creneau === "Week-end" ? 1.15
+    : m.creneau.startsWith("Soir") ? 1.25 : 1;
+  const typeCoef = { urgent: 1.4, planifie: 1, ponctuel: 1, regulier: 0.85 }[m.type] ?? 1;
+  const coef = coefCreneau * typeCoef;
+  return { coefCreneau, typeCoef, coef, total: Math.round(15000 * coef) };
+}
+
+const TYPE_LABELS: Record<string, string> = { urgent: "Urgence ×1,40", planifie: "Planifié ×1,00", ponctuel: "Ponctuel ×1,00", regulier: "Récurrent ×0,85" };
+
 function todayStr(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -344,7 +356,7 @@ export default function Site() {
       const res = await fetch("/api/missions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(mission),
+        body: JSON.stringify({ ...mission, estimation: missionPricing(mission).total }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur serveur");
@@ -515,7 +527,13 @@ export default function Site() {
           <button
             className="btn btn-primary btn-lg"
             disabled={cartItems.length === 0}
-            onClick={() => { setCart({}); setCartOpen(false); showToast("Commande envoyée aux artisans ✨ On vous tient au courant !"); }}
+            onClick={() => {
+              setCart({});
+              setCartOpen(false);
+              burst();
+              addNotif("🧺", "Commande envoyée", `${cartCount} création${cartCount > 1 ? "s" : ""} · ${formatFCFA(cartTotal)} · les artisans confirment sous 24 h.`);
+              showToast("Commande envoyée aux artisans ✨ On vous tient au courant !");
+            }}
           >
             Commander ({cartCount})
           </button>
@@ -636,6 +654,11 @@ export default function Site() {
               >{mi.code}</button>
             </div>
           ))}
+          {missions.length > 0 && (
+            <div className="mini-card" style={{ marginTop: 10 }}>
+              <p className="mc-sub">Mission terminée ? <a href="/compte" style={{ color: "var(--terra)", fontWeight: 800 }}>Laissez votre avis au pro →</a></p>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -1238,7 +1261,7 @@ function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
       </div>
       <div className="wrap footer-bottom">
         <span>© 2026 Yéyé · Fait avec ❤️ dans notre quartier</span>
-        <span className="footer-links"><a href="/blog">Le blog</a><a href="#">Mentions légales</a><a href="#">Confidentialité</a><a href="#">Nous contacter</a></span>
+        <span className="footer-links"><a href="/blog">Le blog</a><a href="/legal">Mentions légales</a><a href="/legal#confidentialite">Confidentialité</a><a href="/legal#contact">Nous contacter</a></span>
       </div>
       <div className="wrap footer-news">
         <form onSubmit={onSubscribe} className="news-form">
@@ -1267,12 +1290,7 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
   const m = mission;
   const set = (patch: Partial<MissionForm>) => setMission({ ...m, ...patch });
 
-  // Coefficient selon le créneau (grille de référence)
-  const coef = m.creneau.includes("majoré") ? 1.5
-    : m.creneau === "Week-end" ? 1.15
-    : m.creneau.startsWith("Soir") ? 1.25 : 1;
-  const BASE = 15000;
-  const total = Math.round(BASE * coef);
+  const { coefCreneau, coef, total } = missionPricing(m);
 
   if (step === 3 && result) {
     return (
@@ -1369,8 +1387,9 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
             <div className="line"><span>Créneau</span><span>{m.creneau}</span></div>
             <div className="line"><span>Pro choisi</span><span>{PROS.find((p) => p.id === m.proId)?.name}</span></div>
             <div className="line"><span>Date</span><span>{m.date || "Dès que possible"}</span></div>
-            <div className="line"><span>Main-d'œuvre estimée</span><span>{formatFCFA(BASE)}</span></div>
-            <div className="line"><span>Coefficient créneau ({m.creneau})</span><span>× {coef.toFixed(2).replace(".", ",")}</span></div>
+            <div className="line"><span>Main-d'œuvre estimée</span><span>{formatFCFA(15000)}</span></div>
+            <div className="line"><span>Coefficient créneau ({m.creneau})</span><span>× {coefCreneau.toFixed(2).replace(".", ",")}</span></div>
+            <div className="line"><span>Type de mission</span><span>{TYPE_LABELS[m.type] ?? m.type}</span></div>
             <div className="line total"><span>Total à réserver</span><span>{formatFCFA(total)}</span></div>
           </div>
           <div className="field">
