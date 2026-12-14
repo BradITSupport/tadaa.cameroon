@@ -398,6 +398,19 @@ export default function Site() {
     return () => cleanups.forEach((fn) => fn());
   }, []);
 
+  // Raccourci "/" : focus la recherche depuis n'importe quelle section
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement;
+      if (t.closest("input,textarea,select,[contenteditable]")) return;
+      const inp = document.querySelector<HTMLInputElement>(".search input");
+      if (inp) { e.preventDefault(); inp.focus(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   // Mode sombre : applique le thème et persiste
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";

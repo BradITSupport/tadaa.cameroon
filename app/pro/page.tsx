@@ -152,7 +152,7 @@ export default function ProPage() {
                     <b>{m.description}</b>
                     <div className="mc-sub">
                       {m.clientName ?? "Un client"} · {m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}
-                      {m.creneau ? ` · ${m.creneau}` : ""}{m.date ? ` · ${m.date}` : ""}
+                      {m.creneau ? ` · ${m.creneau}` : ""}{m.date ? ` · ${m.date}` : ""}{m.payMethod ? ` · ${m.payMethod}` : ""}
                     </div>
                   </div>
                   <div style={{ textAlign: "right", flex: "none" }}>

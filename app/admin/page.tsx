@@ -22,6 +22,25 @@ export default function AdminPage() {
   const [state, setState] = useState<"loading" | "ok" | "denied" | "guest">("loading");
   const [roleDraft, setRoleDraft] = useState<Record<string, { role: string; proId: string }>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [bTitle, setBTitle] = useState("");
+  const [bBody, setBBody] = useState("");
+  const [bLink, setBLink] = useState("");
+  const [bBusy, setBBusy] = useState(false);
+  const [bMsg, setBMsg] = useState("");
+
+  const sendBroadcast = async () => {
+    setBBusy(true); setBMsg("");
+    try {
+      const res = await fetch("/api/admin/broadcast", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: bTitle, body: bBody, link: bLink || undefined }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok) { setBMsg(`Envoyée à ${j.sent} membre(s) ✓`); setBTitle(""); setBBody(""); setBLink(""); }
+      else setBMsg(j.error ?? "Envoi impossible.");
+    } finally { setBBusy(false); }
+  };
 
   const setUserRole = async (id: string) => {
     const d = roleDraft[id];
@@ -154,7 +173,30 @@ export default function AdminPage() {
         </div>
 
         <div className="compte-col">
-          <h2>📧 Inscrits newsletter ({data.subs.length}){" "}
+          <h2>📣 Annonce globale</h2>
+          <div className="mini-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <input
+              value={bTitle} onChange={(e) => setBTitle(e.target.value)} maxLength={120}
+              placeholder="Titre de l'annonce…" aria-label="Titre de l'annonce"
+              style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "700 14px 'Nunito'", background: "var(--cream)", color: "var(--ink)" }}
+            />
+            <textarea
+              value={bBody} onChange={(e) => setBBody(e.target.value)} maxLength={500} rows={3}
+              placeholder="Message pour tous les membres…" aria-label="Message de l'annonce"
+              style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 14px 'Nunito'", background: "var(--cream)", color: "var(--ink)", resize: "vertical" }}
+            />
+            <input
+              value={bLink} onChange={(e) => setBLink(e.target.value)} maxLength={60}
+              placeholder="Lien interne (ex : /#evenements) — optionnel" aria-label="Lien de l'annonce"
+              style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 13px 'Nunito'", background: "var(--cream)", color: "var(--ink)" }}
+            />
+            <button className="btn btn-primary btn-sm" disabled={bBusy || bTitle.trim().length < 3 || bBody.trim().length < 5} onClick={sendBroadcast}>
+              {bBusy ? "Envoi…" : "📣 Envoyer à tous les membres"}
+            </button>
+            {bMsg && <p className="mc-sub" style={{ color: "var(--sage)", fontWeight: 800 }}>{bMsg}</p>}
+          </div>
+
+          <h2 style={{ marginTop: 24 }}>📧 Inscrits newsletter ({data.subs.length}){" "}
             {data.subs.length > 0 && (
               <button
                 className="btn btn-ghost btn-sm"

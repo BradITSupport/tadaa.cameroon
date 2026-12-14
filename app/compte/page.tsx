@@ -7,7 +7,7 @@ import AuthModal, { type AuthUser } from "@/components/AuthModal";
 import MessagesPanel from "@/components/MessagesPanel";
 
 type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null; created_at?: string };
-type Mission = { id: string; code: string; description: string; proId?: string; status?: string; createdAt: string };
+type Mission = { id: string; code: string; description: string; proId?: string; status?: string; createdAt: string; payMethod?: string | null; estimation?: number | null };
 type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
 type Avis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
 type Conv = { missionId: string; code: string; proId: string | null; status: string | null; msgCount: number; unread: number; lastBody: string | null; lastAt: string | null; proName: string; peerName: string };
@@ -94,8 +94,9 @@ export default function ComptePage() {
         }).catch(() => {});
         fetch("/api/missions?mine=1").then((r) => r.json()).then((d2) => {
           const rows = Array.isArray(d2?.missions) ? d2.missions : [];
-          setMissions(rows.map((m: { id: string; code: string; description?: string; proId?: string; status?: string; createdAt?: string; created_at?: string }) => ({
+          setMissions(rows.map((m: { id: string; code: string; description?: string; proId?: string; status?: string; createdAt?: string; created_at?: string; payMethod?: string | null; estimation?: number | null }) => ({
             id: m.id, code: m.code, description: m.description ?? "", proId: m.proId, status: m.status,
+            payMethod: m.payMethod, estimation: m.estimation,
             createdAt: m.createdAt ?? m.created_at ?? new Date().toISOString(),
           })));
         }).catch(() => {});
@@ -254,6 +255,11 @@ export default function ComptePage() {
                   <div>
                     <b>{m.description}</b>
                     <div className="mc-sub">{m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}{m.proId ? ` · ${PROS.find((p) => p.id === m.proId)?.name ?? "Pro"}` : ""}</div>
+                    {(m.estimation != null || m.payMethod) && (
+                      <div className="mc-sub" style={{ color: "var(--sage)", fontWeight: 800 }}>
+                        {m.estimation != null ? formatFCFA(m.estimation) : ""}{m.estimation != null && m.payMethod ? " · " : ""}{m.payMethod ?? ""}
+                      </div>
+                    )}
                     {m.status && <span className={`status-chip ${st.cls}`} style={{ marginTop: 6, display: "inline-block" }}>{st.label}</span>}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
