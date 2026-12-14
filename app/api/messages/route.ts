@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { getDb, type MissionRow, type User } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { notifyUsers } from "@/lib/notify";
-import { PROS } from "@/lib/data";
+import { catalogItem } from "@/lib/catalog";
+import type { Pro } from "@/lib/data";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 
 type MsgRow = {
@@ -23,7 +24,7 @@ function loadMission(db: ReturnType<typeof getDb>, missionId: string) {
 }
 
 const proName = (proId: string | null) =>
-  PROS.find((p) => p.id === proId)?.name ?? proId ?? "Pro";
+  (proId ? catalogItem<Pro>("pro", proId)?.name : null) ?? proId ?? "Pro";
 
 // GET /api/messages?mission=ID  -> fil + messages (marque comme lus)
 // GET /api/messages/conversations -> fils avec activité pour l'utilisateur

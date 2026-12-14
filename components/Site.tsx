@@ -229,6 +229,7 @@ export default function Site() {
   const [query, setQuery] = useState("");
   const [toast, setToast] = useState<Toast>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [, setCatTick] = useState(0);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const notifPoll = useRef<ReturnType<typeof setInterval> | null>(null);
   useEffect(() => () => {
@@ -325,6 +326,22 @@ export default function Site() {
     }).catch(() => {});
     fetch("/api/missions").then((r) => r.json()).then((d) => {
       if (typeof d?.count === "number") setMissionTotal(d.count);
+    }).catch(() => {});
+  }, []);
+
+  // Catalogue dynamique : le contenu vient de la base (géré par l'admin).
+  // Les tableaux de lib/data.ts sont mutés en place puis on force un re-render.
+  useEffect(() => {
+    fetch("/api/catalog").then((r) => r.json()).then((d) => {
+      const apply = (arr: { id: string }[], items: unknown) => {
+        if (!Array.isArray(items)) return;
+        arr.splice(0, arr.length, ...(items as { id: string }[]));
+      };
+      apply(ARTISANS, d?.artisans);
+      apply(RESTAURANTS, d?.restaurants);
+      apply(EVENTS, d?.events);
+      apply(PROS, d?.pros);
+      setCatTick((v) => v + 1);
     }).catch(() => {});
   }, []);
 

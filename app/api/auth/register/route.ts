@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createUser, findUserByEmail } from "@/lib/auth";
-import { PROS } from "@/lib/data";
+import { catalogIds } from "@/lib/catalog";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   }
 
   const role = body.role === "pro" ? "pro" : "user";
-  const proId = role === "pro" && typeof body.proId === "string" && PROS.some(p => p.id === body.proId)
+  const proId = role === "pro" && typeof body.proId === "string" && catalogIds("pro").has(body.proId)
     ? (body.proId as string) : null;
 
   const user = createUser(name, email, password, role, proId);

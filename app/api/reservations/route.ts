@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-import { RESTAURANTS } from "@/lib/data";
+import { getCatalog } from "@/lib/catalog";
 import { rateLimit } from "@/lib/ratelimit";
 
 const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   const slot = str(body.slot, 40);
   const guests = typeof body.guests === "number" && Number.isInteger(body.guests) ? body.guests : 0;
   // Le restaurant doit exister dans le catalogue (le client envoie le nom)
-  if (!RESTAURANTS.some((r) => r.name === resto) || !date || !slot || guests < 1 || guests > 20) {
+  if (!getCatalog().restaurants.some((r) => r.name === resto) || !date || !slot || guests < 1 || guests > 20) {
     return NextResponse.json({ error: "Réservation incomplète." }, { status: 422 });
   }
   // 20 réservations / heure par utilisateur

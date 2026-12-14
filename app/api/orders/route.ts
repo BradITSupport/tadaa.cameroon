@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-import { ARTISANS } from "@/lib/data";
+import { catalogItem } from "@/lib/catalog";
+import type { Artisan } from "@/lib/data";
 
 type OrderRow = { id: string; user_id: string; items: string; total: number; status: string; created_at: string };
 
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
   for (const it of raw) {
     const id = typeof it?.id === "string" ? it.id : "";
     const qty = typeof it?.qty === "number" && Number.isFinite(it.qty) ? Math.round(it.qty) : 0;
-    const artisan = ARTISANS.find((a) => a.id === id);
+    const artisan = catalogItem<Artisan>("artisan", id);
     if (!artisan || qty < 1 || qty > 99) return NextResponse.json({ error: "Article invalide dans le panier." }, { status: 422 });
     items.push({ id, name: artisan.name, price: artisan.price, qty });
     total += artisan.price * qty;

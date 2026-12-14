@@ -503,6 +503,20 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "nf.title": { fr: "Page introuvable", en: "Page not found" },
   "nf.sub": { fr: "Ce quartier n'existe pas… ou plus. Retournez à l'accueil pour retrouver vos marques.", en: "This neighborhood doesn't exist… anymore. Head back home to find your way." },
   "nf.back": { fr: "Retour à Tadaa", en: "Back to Tadaa" },
+
+  // Admin — catalogue
+  "adm.catalog": { fr: "🗂️ Catalogue", en: "🗂️ Catalog" },
+  "adm.catKind": { fr: "Type", en: "Type" },
+  "adm.catItems": { fr: "{n} élément(s)", en: "{n} item(s)" },
+  "adm.catEdit": { fr: "Modifier", en: "Edit" },
+  "adm.catDel": { fr: "Supprimer", en: "Delete" },
+  "adm.catJsonPh": { fr: "JSON de l'élément (champ \"id\" requis)…", en: "Item JSON (\"id\" field required)…" },
+  "adm.catSave": { fr: "💾 Enregistrer dans le catalogue", en: "💾 Save to catalog" },
+  "adm.catNew": { fr: "＋ Nouvel élément", en: "＋ New item" },
+  "adm.catOk": { fr: "Catalogue mis à jour ✓", en: "Catalog updated ✓" },
+  "adm.catErr": { fr: "JSON invalide ou id manquant.", en: "Invalid JSON or missing id." },
+  "adm.catDelConfirm": { fr: "Supprimer cet élément du catalogue ?", en: "Delete this catalog item?" },
+  "adm.catDeleted": { fr: "Élément supprimé.", en: "Item deleted." },
 };
 
 let lang: Lang = "fr";

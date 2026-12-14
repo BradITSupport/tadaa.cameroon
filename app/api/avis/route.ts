@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb, type AvisRow } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-import { PROS } from "@/lib/data";
+import { catalogIds } from "@/lib/catalog";
 import { rateLimit } from "@/lib/ratelimit";
 
 export async function POST(req: Request) {
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Connectez-vous pour publier un avis." }, { status: 401 });
   // Le pro doit exister dans le catalogue
-  if (!PROS.some((p) => p.id === proId)) {
+  if (!catalogIds("pro").has(proId)) {
     return NextResponse.json({ error: "Pro inconnu." }, { status: 422 });
   }
   // 10 avis / heure par utilisateur

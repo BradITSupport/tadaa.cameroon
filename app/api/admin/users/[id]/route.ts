@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb, type User } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-import { PROS } from "@/lib/data";
+import { catalogIds } from "@/lib/catalog";
 
 const ROLES = ["user", "pro", "admin"] as const;
 
@@ -33,7 +33,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   let proId: string | null = null;
   if (role === "pro") {
     const wanted = typeof body.proId === "string" ? body.proId : target.pro_id;
-    proId = wanted && PROS.some((p) => p.id === wanted) ? wanted : null;
+    proId = wanted && catalogIds("pro").has(wanted) ? wanted : null;
   }
 
   db.prepare("UPDATE users SET role = ?, pro_id = ? WHERE id = ?").run(role, proId, id);

@@ -28,6 +28,11 @@ export default function AdminPage() {
   const [bLink, setBLink] = useState("");
   const [bBusy, setBBusy] = useState(false);
   const [bMsg, setBMsg] = useState("");
+  const [catKind, setCatKind] = useState<"artisan" | "resto" | "event" | "pro">("artisan");
+  const [catItems, setCatItems] = useState<{ id: string; data: Record<string, unknown> }[]>([]);
+  const [catJson, setCatJson] = useState("");
+  const [catMsg, setCatMsg] = useState("");
+  const [catBusy, setCatBusy] = useState(false);
 
   const sendBroadcast = async () => {
     setBBusy(true); setBMsg("");
@@ -62,6 +67,54 @@ export default function AdminPage() {
       }
     } finally {
       setBusy(null);
+    }
+  };
+
+  useEffect(() => {
+    fetch("/api/admin/catalog").then((r) => r.json()).then((d) => {
+      if (Array.isArray(d?.items)) {
+        setCatItems(d.items
+          .filter((r: { kind?: string }) => r.kind === catKind)
+          .map((r: { id: string; data: string }) => {
+            try { return { id: r.id, data: JSON.parse(r.data) as Record<string, unknown> }; }
+            catch { return { id: r.id, data: {} }; }
+          }));
+      }
+    }).catch(() => {});
+  }, [catKind, state]);
+
+  const saveCatalogItem = async () => {
+    setCatBusy(true); setCatMsg("");
+    try {
+      let parsed: Record<string, unknown>;
+      try { parsed = JSON.parse(catJson); } catch { setCatMsg(t("adm.catErr")); return; }
+      const id = typeof parsed.id === "string" ? parsed.id : "";
+      if (!id) { setCatMsg(t("adm.catErr")); return; }
+      const res = await fetch("/api/admin/catalog", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: catKind, id, data: parsed }),
+      });
+      setCatMsg(res.ok ? t("adm.catOk") : t("adm.catErr"));
+      if (res.ok) {
+        setCatJson("");
+        const d = await fetch("/api/admin/catalog").then((r) => r.json());
+        setCatItems((d?.items ?? [])
+          .filter((r: { kind?: string }) => r.kind === catKind)
+          .map((r: { id: string; data: string }) => {
+            try { return { id: r.id, data: JSON.parse(r.data) as Record<string, unknown> }; }
+            catch { return { id: r.id, data: {} }; }
+          }));
+      }
+    } finally { setCatBusy(false); }
+  };
+
+  const deleteCatalogItem = async (id: string) => {
+    if (!window.confirm(t("adm.catDelConfirm"))) return;
+    const res = await fetch(`/api/admin/catalog?kind=${catKind}&id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (res.ok) {
+      setCatItems((prev) => prev.filter((x) => x.id !== id));
+      setCatMsg(t("adm.catDeleted"));
     }
   };
 
@@ -197,6 +250,48 @@ export default function AdminPage() {
               {bBusy ? t("adm.bSending") : t("adm.bSend")}
             </button>
             {bMsg && <p className="mc-sub" style={{ color: "var(--sage)", fontWeight: 800 }}>{bMsg}</p>}
+          </div>
+
+          <h2 style={{ marginTop: 24 }}>{t("adm.catalog")}</h2>
+          <div className="mini-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <span className="mc-sub" style={{ fontWeight: 800 }}>{t("adm.catKind")} :</span>
+              {(["artisan", "resto", "event", "pro"] as const).map((k) => (
+                <button
+                  key={k}
+                  className={`btn btn-sm ${catKind === k ? "btn-primary" : "btn-ghost"}`}
+                  onClick={() => { setCatKind(k); setCatJson(""); setCatMsg(""); }}
+                >{k === "artisan" ? "Artisans" : k === "resto" ? "Cuisine" : k === "event" ? "Événements" : "Pros"}</button>
+              ))}
+              <span className="mc-sub">{t("adm.catItems", { n: String(catItems.length) })}</span>
+            </div>
+            <div style={{ maxHeight: 220, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6 }}>
+              {catItems.map((it) => {
+                const label = String(it.data.name ?? it.data.title ?? it.id);
+                const sub = String(it.data.craft ?? it.data.cuisine ?? it.data.job ?? it.data.tag ?? "");
+                return (
+                  <div key={it.id} className="mc-top" style={{ gap: 8 }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <b style={{ fontSize: 13 }}>{label}</b>
+                      <div className="mc-sub" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.id}{sub ? ` · ${sub}` : ""}</div>
+                    </div>
+                    <button className="icon-btn" title={t("adm.catEdit")} onClick={() => setCatJson(JSON.stringify(it.data, null, 2))}>✏️</button>
+                    <button className="icon-btn" title={t("adm.catDel")} onClick={() => deleteCatalogItem(it.id)}>🗑️</button>
+                  </div>
+                );
+              })}
+            </div>
+            <textarea
+              value={catJson} onChange={(e) => setCatJson(e.target.value)} rows={5}
+              placeholder={catJson ? "" : t("adm.catJsonPh")}
+              style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 12px 'Nunito', monospace", background: "var(--cream)", color: "var(--ink)", resize: "vertical" }}
+            />
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <button className="btn btn-primary btn-sm" disabled={catBusy || !catJson.trim()} onClick={saveCatalogItem}>
+                {catBusy ? "…" : catJson.trim() ? t("adm.catSave") : t("adm.catNew")}
+              </button>
+              {catMsg && <span className="mc-sub" style={{ color: "var(--sage)", fontWeight: 800 }}>{catMsg}</span>}
+            </div>
           </div>
 
           <h2 style={{ marginTop: 24 }}>{t("adm.newsletter")} ({data.subs.length}){" "}

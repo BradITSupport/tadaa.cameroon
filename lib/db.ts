@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { randomBytes, scryptSync } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { ARTISANS, RESTAURANTS, EVENTS, PROS } from "./data";
 
 // Base SQLite locale : data/tadaa.db (créée au premier accès)
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -110,6 +111,12 @@ export function getDb(): DatabaseSync {
       read INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS catalog (
+      kind TEXT NOT NULL,
+      id TEXT NOT NULL,
+      data TEXT NOT NULL,
+      PRIMARY KEY (kind, id)
+    );
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_missions_user ON missions(user_id);
     CREATE INDEX IF NOT EXISTS idx_avis_pro ON avis(pro_id);
@@ -128,7 +135,21 @@ export function getDb(): DatabaseSync {
     try { db.exec(ddl); } catch { /* colonne déjà présente */ }
   }
   seedAdmin(db);
+  seedCatalog(db);
   return db;
+}
+
+// Catalogue métier en base : seedé une fois depuis lib/data.ts,
+// ensuite géré par l'admin via /api/admin/catalog.
+function seedCatalog(db: DatabaseSync) {
+  const count = db.prepare("SELECT COUNT(*) AS n FROM catalog").get() as { n: number };
+  if (count.n > 0) return;
+  const ins = db.prepare("INSERT OR IGNORE INTO catalog (kind, id, data) VALUES (?, ?, ?)");
+  for (const [kind, items] of [
+    ["artisan", ARTISANS], ["resto", RESTAURANTS], ["event", EVENTS], ["pro", PROS],
+  ] as const) {
+    for (const it of items) ins.run(kind, it.id, JSON.stringify(it));
+  }
 }
 
 function seedAdmin(db: DatabaseSync) {

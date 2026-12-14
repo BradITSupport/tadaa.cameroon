@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-import { EVENTS } from "@/lib/data";
+import { catalogItem } from "@/lib/catalog";
+import type { EventItem } from "@/lib/data";
 import { rateLimit } from "@/lib/ratelimit";
 
 export async function GET() {
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
   }
   const eventId = typeof body.eventId === "string" ? body.eventId.slice(0, 40) : "";
   // Les données du billet viennent du catalogue serveur, jamais du client
-  const ev = EVENTS.find((e) => e.id === eventId);
+  const ev = catalogItem<EventItem>("event", eventId);
   if (!ev) {
     return NextResponse.json({ error: "Événement introuvable." }, { status: 422 });
   }
