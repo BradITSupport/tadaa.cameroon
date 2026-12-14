@@ -27,10 +27,11 @@ export default function LegalPage() {
         <div className="mini-card" id="confidentialite">
           <h2 style={{ fontSize: 20, marginBottom: 10 }}>Confidentialité</h2>
           <p className="mc-sub" style={{ fontSize: 14, lineHeight: 1.7 }}>
-            Vos favoris, panier, missions, billets et préférences de quartier sont conservés
-            uniquement dans le stockage local de votre navigateur (localStorage). Rien n'est
-            envoyé à un serveur tiers. La newsletter est une démonstration : aucune adresse
-            email n'est réellement collectée.
+            Vos favoris, panier, missions, billets, avis et préférences de quartier sont conservés
+            dans le stockage local de votre navigateur (localStorage). Les missions publiées via le
+            formulaire sont transmises à notre API de démonstration et conservées dans un fichier
+            local au serveur. La newsletter est une démonstration : les adresses restent dans votre
+            navigateur et ne sont jamais envoyées ni revendues.
           </p>
         </div>
         <div className="mini-card" id="contact">

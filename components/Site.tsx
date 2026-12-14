@@ -102,6 +102,7 @@ function Heart({ on, onClick }: { on: boolean; onClick: () => void }) {
       className={`fav${on ? " on" : ""}`}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); onClick(); }}
       aria-label={on ? "Retirer des favoris" : "Ajouter aux favoris"}
+      aria-pressed={on}
     >
       {on ? "❤️" : "🤍"}
     </button>
@@ -319,7 +320,9 @@ export default function Site() {
 
   const subscribeNewsletter = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsletter.includes("@")) { showToast("Entrez une adresse email valide 📧", "warn"); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newsletter.trim())) { showToast("Entrez une adresse email valide 📧", "warn"); return; }
+    const subs = load<string[]>("yeye-subs", []);
+    if (!subs.includes(newsletter.trim().toLowerCase())) save("yeye-subs", [...subs, newsletter.trim().toLowerCase()]);
     setNewsletter("");
     showToast("Bienvenue dans la newsletter ! Une fois par semaine, que du bon.");
   };
@@ -1036,7 +1039,7 @@ function Empty({ text }: { text: string }) {
 
 function HowItWorks() {
   const steps = [
-    { emoji: "💬", title: "Décrivez", desc: "Un besoin, une envie, une envie de sortir ? Dites-le en une phrase." },
+    { emoji: "💬", title: "Décrivez", desc: "Un besoin, une envie de créer, une envie de sortir ? Dites-le en une phrase." },
     { emoji: "🤝", title: "Choisissez", desc: "Les pros et talents du quartier vous répondent avec leur prix, clair et final." },
     { emoji: "🎉", title: "Profitez", desc: "Paiement sécurisé, code de fin de mission, et un avis qui compte vraiment." },
   ];
@@ -1076,9 +1079,9 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
             <h2>Artisans &amp; créations</h2>
             <p>Fait main, fait local, fait avec amour.</p>
           </div>
-          <div className="chips" role="tablist" aria-label="Filtrer par métier">
+          <div className="chips" role="group" aria-label="Filtrer par métier">
             {crafts.map((c) => (
-              <button key={c} className={`chip${craft === c ? " on" : ""}`} onClick={() => onCraft(c)}>{c}</button>
+              <button key={c} className={`chip${craft === c ? " on" : ""}`} aria-pressed={craft === c} onClick={() => onCraft(c)}>{c}</button>
             ))}
           </div>
         </div>
@@ -1106,7 +1109,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
               </div>
               <div className="card-body">
                 <h3><button className="linklike" onClick={() => onOpen(a)}>{a.name}</button></h3>
-                <div className="card-meta">{a.craft} · <Stars rating={a.rating} /> ({a.reviews}) · 📍 {ITEM_ZONE[a.id]}</div>
+                <div className="card-meta">{a.craft} · <Stars rating={a.rating} /> ({a.reviews}){ITEM_ZONE[a.id] ? ` · 📍 ${ITEM_ZONE[a.id]}` : ""}</div>
                 <p style={{ fontSize: 13.5, color: "var(--ink-soft)", fontWeight: 700 }}>{a.desc}</p>
                 <div className="card-foot">
                   <span className="price">{a.priceLabel}</span>
@@ -1147,7 +1150,7 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
               </div>
               <div className="rest-dish"><b>Menu du jour :</b> {r.dish} · {formatFCFA(r.dishPrice)}</div>
               <div className="rest-foot">
-                <span className="card-meta"><Stars rating={r.rating} /> {r.rating} ({r.reviews}) · {r.open} · 📍 {ITEM_ZONE[r.id]}</span>
+                <span className="card-meta"><Stars rating={r.rating} /> {r.rating} ({r.reviews}) · {r.open}{ITEM_ZONE[r.id] ? ` · 📍 ${ITEM_ZONE[r.id]}` : ""}</span>
                 <button className="btn btn-primary btn-sm" onClick={() => onReserve(r)}>Réserver</button>
               </div>
             </article>
@@ -1187,7 +1190,7 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
                 </div>
                 <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&& onOpen(e)}>
                   <h3>{e.title}</h3>
-                  <div className="event-where">📍 {e.where} · {ITEM_ZONE[e.id]} · {going} intéressés</div>
+                  <div className="event-where">📍 {e.where}{ITEM_ZONE[e.id] ? ` · ${ITEM_ZONE[e.id]}` : ""} · {going} intéressés</div>
                 </div>
                 <div className="event-foot">
                   <span className={`event-tag ${e.tagType === "free" ? "free" : e.tagType === "pay" ? "pay" : ""}`}>{e.tag}</span>
@@ -1205,7 +1208,7 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
               </article>
             );
           })}
-          {!loading && empty && <Empty text="Aucun événement ici. Élargissez à « Tout le quartier » ou cette semaine 🎉" />}
+          {!loading && empty && <Empty text="Aucun événement ici. Élargissez à « Tout le quartier » ou changez de recherche 🎉" />}
         </div>
       </div>
     </section>
@@ -1231,7 +1234,7 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
                 <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&& onOpen(p)} aria-label={`Voir ${p.name}`}>{p.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(p)}>{p.name}</button></h3>
-                  <div className="card-meta">{p.job} · <Stars rating={p.rating} /> ({p.reviews}) · 📍 {ITEM_ZONE[p.id]}</div>
+                  <div className="card-meta">{p.job} · <Stars rating={p.rating} /> ({p.reviews}){ITEM_ZONE[p.id] ? ` · 📍 ${ITEM_ZONE[p.id]}` : ""}</div>
                 </div>
                 <Heart on={favs.has(p.id)} onClick={() => onFav(p.id)} />
               </div>

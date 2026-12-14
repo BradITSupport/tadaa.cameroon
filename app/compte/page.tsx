@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ARTISANS, EVENTS, PROS, RESTAURANTS, formatFCFA } from "@/lib/data";
 import Stars from "@/components/Stars";
 
@@ -29,6 +29,13 @@ export default function ComptePage() {
   const [comment, setComment] = useState("");
   const [toast, setToast] = useState("");
   const [hydrated, setHydrated] = useState(false);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showToast = (msg: string) => {
+    setToast(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 3000);
+  };
+  useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
   useEffect(() => {
     setMissions(load("yeye-missions", []));
@@ -46,7 +53,7 @@ export default function ComptePage() {
 
   const submitAvis = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!comment.trim()) { setToast("Écrivez un petit mot pour le pro 💬"); return; }
+    if (!comment.trim()) { showToast("Écrivez un petit mot pour le pro 💬"); return; }
     const pro = PROS.find((p) => p.id === proId)!;
     const item: Avis = { id: Date.now(), proId, proName: pro.name, rating, comment: comment.trim(), createdAt: new Date().toISOString() };
     // Un seul avis par pro : un nouvel avis remplace l'ancien
@@ -54,8 +61,14 @@ export default function ComptePage() {
     setAvis(next);
     try { localStorage.setItem("yeye-avis", JSON.stringify(next)); } catch {}
     setComment(""); setRating(5);
-    setToast("Merci pour votre avis ! Il aide tout le quartier ❤️");
-    setTimeout(() => setToast(""), 3500);
+    showToast("Merci pour votre avis ! Il aide tout le quartier ❤️");
+  };
+
+  const cancelResa = (id: string, resto: string) => {
+    const next = resas.filter((r) => r.id !== id);
+    setResas(next);
+    try { localStorage.setItem("yeye-resas", JSON.stringify(next)); } catch {}
+    showToast(`Réservation chez ${resto} annulée.`);
   };
 
   if (!hydrated) return <div className="wrap" style={{ padding: "120px 24px" }}><div className="skel skel-row" /></div>;
@@ -93,8 +106,7 @@ export default function ComptePage() {
                   title="Copier le code de fin"
                   onClick={() => {
                     navigator.clipboard?.writeText(m.code).catch(() => {});
-                    setToast(`Code ${m.code} copié 📋`);
-                    setTimeout(() => setToast(""), 2000);
+                    showToast(`Code ${m.code} copié 📋`);
                   }}
                 >{m.code}</button>
               </div>
@@ -124,7 +136,7 @@ export default function ComptePage() {
             <div className="mini-card" key={r.id}>
               <div className="mc-top">
                 <div><b>{r.resto}</b><div className="mc-sub">{r.date} · {r.slot} · {r.guests} pers. · {r.id}</div></div>
-                <span className="badge">Confirmée ✓</span>
+                <button className="icon-btn" onClick={() => cancelResa(r.id, r.resto)} aria-label={`Annuler la réservation chez ${r.resto}`} title="Annuler">✕</button>
               </div>
             </div>
           ))}
