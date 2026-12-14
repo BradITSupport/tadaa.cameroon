@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { PROS, formatFCFA } from "@/lib/data";
+import { dt } from "@/lib/i18n-data";
+import { useLang } from "@/lib/i18n";
 import Stars from "@/components/Stars";
 import MessagesPanel from "@/components/MessagesPanel";
 
@@ -12,16 +14,17 @@ type Mission = {
   date?: string; payMethod?: string; estimation?: number | null; status?: string; clientName?: string | null; createdAt: string;
 };
 
-const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
-  ouverte: { label: "En attente", cls: "" },
-  acceptee: { label: "Acceptée ✓", cls: "acceptee" },
-  refusee: { label: "Refusée", cls: "refusee" },
-  terminee: { label: "Terminée", cls: "acceptee" },
-  annulee: { label: "Annulée", cls: "refusee" },
+const STATUS_LABEL: Record<string, { key: string; cls: string }> = {
+  ouverte: { key: "pp.stEnAttente", cls: "" },
+  acceptee: { key: "pp.stAcceptee", cls: "acceptee" },
+  refusee: { key: "pp.stRefusee", cls: "refusee" },
+  terminee: { key: "pp.stTerminee", cls: "acceptee" },
+  annulee: { key: "pp.stAnnulee", cls: "refusee" },
 };
 type Avis = { id: number; proId: string; rating: number; comment: string; userName?: string; createdAt: string };
 
 export default function ProPage() {
+  const { t, lang } = useLang();
   const [user, setUser] = useState<User | null>(null);
   const [missions, setMissions] = useState<Mission[]>([]);
   const [avis, setAvis] = useState<Avis[]>([]);
@@ -73,16 +76,16 @@ export default function ProPage() {
     return (
       <section className="page-hero">
         <div className="wrap" style={{ maxWidth: 520, textAlign: "center" }}>
-          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
-          <h1>Espace <em>pro</em></h1>
-          <p>{user ? "Votre compte est un compte membre. L'espace pro est réservé aux artisans et prestataires vérifiés." : "Connectez-vous avec un compte pro pour gérer vos missions, votre note et vos avis."}</p>
+          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>{t("pp.back")}</a>
+          <h1>{t("pp.title")}</h1>
+          <p>{user ? t("pp.gateMember") : t("pp.gateGuest")}</p>
           <div style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 24, flexWrap: "wrap" }}>
             {user ? (
-              <a className="btn btn-primary btn-lg" href="/inscription?role=pro">Créer un compte pro</a>
+              <a className="btn btn-primary btn-lg" href="/inscription?role=pro">{t("pp.createPro")}</a>
             ) : (
               <>
-                <a className="btn btn-primary btn-lg" href="/connexion">Se connecter</a>
-                <a className="btn btn-ghost btn-lg" href="/inscription?role=pro">Devenir pro</a>
+                <a className="btn btn-primary btn-lg" href="/connexion">{t("pp.login")}</a>
+                <a className="btn btn-ghost btn-lg" href="/inscription?role=pro">{t("pp.become")}</a>
               </>
             )}
           </div>
@@ -100,16 +103,16 @@ export default function ProPage() {
     <>
       <div className="page-hero">
         <div className="wrap">
-          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
+          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>{t("pp.back")}</a>
           <div className="profile-card">
             <div className="profile-ava" style={pro ? { background: pro.bg } : undefined}>{pro?.emoji ?? "🛠️"}</div>
             <div>
-              <h1>{pro?.name ?? user.name} · {pro?.job ?? "Pro"}</h1>
-              <p className="sub">{user.email} · Profil vérifié ✓ · {pro ? `${pro.years} ans d'expérience` : "Abonnement Pro"}</p>
+              <h1>{pro?.name ?? user.name} · {pro ? dt(pro.job, lang) : "Pro"}</h1>
+              <p className="sub">{user.email} · {t("pp.verifiedSub")} · {pro ? t("pp.yearsExp", { n: String(pro.years) }) : t("pp.proPlan")}</p>
               <div className="profile-meta">
-                <span><b>{missions.length}</b> mission{missions.length > 1 ? "s" : ""}</span>
-                <span><b>{avis.length}</b> avis reçu{avis.length > 1 ? "s" : ""}</span>
-                {avgRating != null && <span><b>{avgRating.toFixed(1)} ★</b> note moyenne</span>}
+                <span><b>{missions.length}</b> {t("pp.missionsCount")}</span>
+                <span><b>{avis.length}</b> {t("pp.avisCount")}</span>
+                {avgRating != null && <span><b>{avgRating.toFixed(1)} ★</b> {t("pp.avgRating")}</span>}
               </div>
             </div>
           </div>
@@ -120,7 +123,7 @@ export default function ProPage() {
         <div className="compte-col">
           {convs.length > 0 && (
             <>
-              <h2>💬 Messages clients</h2>
+              <h2>{t("pp.clientMsgs")}</h2>
               {convs.map((c) => (
                 <button
                   key={c.missionId}
@@ -139,9 +142,9 @@ export default function ProPage() {
               ))}
             </>
           )}
-          <h2>🛠️ Missions reçues</h2>
+          <h2>{t("pp.missions")}</h2>
           {missions.length === 0 && (
-            <div className="mini-card"><p className="mc-sub">Aucune mission pour l'instant. Les clients du quartier vous trouveront via votre profil.</p></div>
+            <div className="mini-card"><p className="mc-sub">{t("pp.missionsEmpty")}</p></div>
           )}
           {missions.map((m) => {
             const st = STATUS_LABEL[m.status ?? "ouverte"] ?? STATUS_LABEL.ouverte;
@@ -151,70 +154,70 @@ export default function ProPage() {
                   <div>
                     <b>{m.description}</b>
                     <div className="mc-sub">
-                      {m.clientName ?? "Un client"} · {m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}
-                      {m.creneau ? ` · ${m.creneau}` : ""}{m.date ? ` · ${m.date}` : ""}{m.payMethod ? ` · ${m.payMethod}` : ""}
+                      {m.clientName ?? t("pp.aClient")} · {m.id} · {new Date(m.createdAt).toLocaleDateString(lang === "en" ? "en-US" : "fr-FR")}
+                      {m.creneau ? ` · ${dt(m.creneau, lang)}` : ""}{m.date ? ` · ${m.date}` : ""}{m.payMethod ? ` · ${dt(m.payMethod, lang)}` : ""}
                     </div>
                   </div>
                   <div style={{ textAlign: "right", flex: "none" }}>
-                    {m.estimation != null && <div className="price">{formatFCFA(m.estimation)}</div>}
-                    <span className={`status-chip ${st.cls}`} style={{ marginTop: 4, display: "inline-block" }}>{st.label}</span>
+                    {m.estimation != null && <div className="price">{formatFCFA(m.estimation, lang)}</div>}
+                    <span className={`status-chip ${st.cls}`} style={{ marginTop: 4, display: "inline-block" }}>{t(st.key)}</span>
                     <div style={{ marginTop: 6, display: "flex", gap: 6, alignItems: "center" }}>
-                      <button className="code-mini" title="Copier le code de fin"
+                      <button className="code-mini" title={t("miss.copyTitle")}
                         onClick={() => { navigator.clipboard?.writeText(m.code).catch(() => {}); }}>{m.code}</button>
                       {!["annulee", "refusee"].includes(m.status ?? "ouverte") && (
-                        <button className="icon-btn" title={`Contacter ${m.clientName ?? "le client"}`}
-                          aria-label="Contacter le client"
-                          onClick={() => setChat({ id: m.id, code: m.code, peer: m.clientName ?? "Le client" })}>💬</button>
+                        <button className="icon-btn" title={t("pp.contactClient", { name: m.clientName ?? t("pp.theClient") })}
+                          aria-label={t("pp.contactClient", { name: t("pp.theClient") })}
+                          onClick={() => setChat({ id: m.id, code: m.code, peer: m.clientName ?? t("pp.theClient") })}>💬</button>
                       )}
                     </div>
                   </div>
                 </div>
                 {(m.status ?? "ouverte") === "ouverte" && (
                   <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                    <button className="btn btn-primary btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "acceptee")}>✓ Accepter</button>
-                    <button className="btn btn-ghost btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "refusee")}>Refuser</button>
+                    <button className="btn btn-primary btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "acceptee")}>{t("pp.accept")}</button>
+                    <button className="btn btn-ghost btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "refusee")}>{t("pp.refuse")}</button>
                   </div>
                 )}
                 {m.status === "acceptee" && (
                   <div style={{ marginTop: 10 }}>
-                    <button className="btn btn-ghost btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "terminee")}>Mission terminée ✓</button>
+                    <button className="btn btn-ghost btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "terminee")}>{t("pp.doneMission")}</button>
                   </div>
                 )}
               </div>
             );
           })}
 
-          <h2 style={{ marginTop: 28 }}>💰 Revenu estimé</h2>
+          <h2 style={{ marginTop: 28 }}>{t("pp.revenue")}</h2>
           <div className="mini-card">
             <div className="mc-top">
-              <div><b>{formatFCFA(totalEst)}</b><div className="mc-sub">Total des estimations de vos {activeMissions.length} mission{activeMissions.length > 1 ? "s" : ""} en cours ou terminées</div></div>
-              <span className="badge">En FCFA</span>
+              <div><b>{formatFCFA(totalEst, lang)}</b><div className="mc-sub">{t("pp.revenueSub", { n: String(activeMissions.length) })}</div></div>
+              <span className="badge">{t("pp.fCFA")}</span>
             </div>
           </div>
         </div>
 
         <div className="compte-col">
-          <h2>⭐ Avis reçus</h2>
-          {avis.length === 0 && <div className="mini-card"><p className="mc-sub">Les avis de vos clients apparaîtront ici après chaque mission.</p></div>}
+          <h2>{t("pp.avisReceived")}</h2>
+          {avis.length === 0 && <div className="mini-card"><p className="mc-sub">{t("pp.avisEmpty")}</p></div>}
           {avis.map((a) => (
             <div className="review-card" key={a.id} style={{ marginBottom: 12 }}>
               <div className="review-head">
                 <div className="review-ava" style={{ background: "linear-gradient(135deg,#E9C46A,#E76F51)" }}>{(a.userName ?? "?").charAt(0).toUpperCase()}</div>
-                <div><b style={{ fontSize: 15 }}>{a.userName ?? "Un client"}</b><Stars rating={a.rating} style={{ fontSize: 13, display: "block", marginTop: 2 }} /></div>
+                <div><b style={{ fontSize: 15 }}>{a.userName ?? t("pp.aClient")}</b><Stars rating={a.rating} style={{ fontSize: 13, display: "block", marginTop: 2 }} /></div>
               </div>
               <p>&laquo;&nbsp;{a.comment}&nbsp;&raquo;</p>
-              <div className="mc-sub" style={{ marginTop: 6 }}>{new Date(a.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div>
+              <div className="mc-sub" style={{ marginTop: 6 }}>{new Date(a.createdAt).toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div>
             </div>
           ))}
 
-          <h2 style={{ marginTop: 28 }}>⚙️ Réglages pro</h2>
+          <h2 style={{ marginTop: 28 }}>{t("pp.settings")}</h2>
           <div className="mini-card">
-            <div className="mc-top"><div><b>Visibilité quartier</b><div className="mc-sub">Akwa · Bonanjo · Bali · Makepe · Centre</div></div><span className="badge">Actif</span></div>
+            <div className="mc-top"><div><b>{t("pp.visibility")}</b><div className="mc-sub">Akwa · Bonanjo · Bali · Makepe · Centre</div></div><span className="badge">{t("pp.active")}</span></div>
           </div>
           <div className="mini-card">
-            <div className="mc-top"><div><b>Abonnement Pro</b><div className="mc-sub">Candidatures qualifiées · Badge vérifié</div></div><span className="price">Actif ✓</span></div>
+            <div className="mc-top"><div><b>{t("pp.proPlan")}</b><div className="mc-sub">{t("pp.subDesc")}</div></div><span className="price">{t("pp.subActive")}</span></div>
           </div>
-          <a className="btn btn-ghost btn-sm" style={{ marginTop: 16 }} href="/compte">← Mon compte membre</a>
+          <a className="btn btn-ghost btn-sm" style={{ marginTop: 16 }} href="/compte">{t("pp.backToMember")}</a>
         </div>
       </div>
 

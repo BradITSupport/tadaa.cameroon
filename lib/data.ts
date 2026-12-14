@@ -94,8 +94,8 @@ export const MISSION_TYPES = [
 
 export const Creneaux = ['Matin (8h-12h)', 'Après-midi (12h-17h)', 'Soir (17h-20h)', 'Week-end', 'Soirée / week-end majoré'];
 
-export function formatFCFA(n: number): string {
-  return n.toLocaleString('fr-FR') + ' FCFA';
+export function formatFCFA(n: number, lang: "fr" | "en" = "fr"): string {
+  return n.toLocaleString(lang === "en" ? "en-US" : "fr-FR") + ' FCFA';
 }
 
 // ---------- Quartiers ----------
@@ -112,14 +112,17 @@ export const ITEM_ZONE: Record<string, Quartier> = {
 
 // ---------- Notifications ----------
 export type Notif = { id: number; icon: string; title: string; body: string; time: string; read: boolean; ts?: number; link?: string };
-// Heure relative pour les notifs récentes ("il y a 5 min")
-export function relTime(ts: number): string {
+// Heure relative pour les notifs récentes ("il y a 5 min" / "5 min ago")
+const REL_FR = { now: "À l'instant", min: (m: number) => `Il y a ${m} min`, h: (h: number) => `Il y a ${h} h`, d: (d: number) => `Il y a ${d} j` };
+const REL_EN = { now: "Just now", min: (m: number) => `${m} min ago`, h: (h: number) => `${h} h ago`, d: (d: number) => `${d} d ago` };
+export function relTime(ts: number, lang: "fr" | "en" = "fr"): string {
+  const R = lang === "en" ? REL_EN : REL_FR;
   const m = Math.floor((Date.now() - ts) / 60000);
-  if (m < 1) return "À l'instant";
-  if (m < 60) return `Il y a ${m} min`;
+  if (m < 1) return R.now;
+  if (m < 60) return R.min(m);
   const h = Math.floor(m / 60);
-  if (h < 24) return `Il y a ${h} h`;
-  return `Il y a ${Math.floor(h / 24)} j`;
+  if (h < 24) return R.h(h);
+  return R.d(Math.floor(h / 24));
 }
 export const SEED_NOTIFS: Notif[] = [
   { id: 1, icon: "🎉", title: "Soirée cinéma", body: "La séance de samedi est complète à 80 %. Réservez vite !", time: "Il y a 2 h", read: false },

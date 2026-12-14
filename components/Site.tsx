@@ -11,6 +11,7 @@ import {
 import Stars from "@/components/Stars";
 import AuthModal from "@/components/AuthModal";
 import { useLang, initLang } from "@/lib/i18n";
+import { dt, dtAll } from "@/lib/i18n-data";
 
 // ============================================================
 // Persistance locale
@@ -84,7 +85,7 @@ function missionPricing(m: MissionForm): { coefCreneau: number; typeCoef: number
   return { coefCreneau, typeCoef, coef, total: Math.round(15000 * coef) };
 }
 
-const TYPE_LABELS: Record<string, string> = { urgent: "Urgence ×1,40", planifie: "Planifié ×1,00", ponctuel: "Ponctuel ×1,00", regulier: "Récurrent ×0,85" };
+
 
 // Ex. "11h-22h", "18h-minuit", "7h-15h" → plage [debut, fin] en heures
 function parseOpenHours(open: string): [number, number] {
@@ -165,11 +166,12 @@ function todayStr(): string {
 }
 
 function Heart({ on, onClick }: { on: boolean; onClick: () => void }) {
+  const { t } = useLang();
   return (
     <button
       className={`fav${on ? " on" : ""}`}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); onClick(); }}
-      aria-label={on ? "Retirer des favoris" : "Ajouter aux favoris"}
+      aria-label={on ? t("fav.remove") : t("fav.add")}
       aria-pressed={on}
     >
       {on ? "❤️" : "🤍"}
@@ -181,7 +183,7 @@ function Heart({ on, onClick }: { on: boolean; onClick: () => void }) {
 // Composant principal
 // ============================================================
 export default function Site() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [cart, setCart] = useState<Cart>({});
   const [favs, setFavs] = useState<Set<string>>(new Set());
   const [missions, setMissions] = useState<SavedMission[]>([]);
@@ -609,8 +611,8 @@ export default function Site() {
   // (locaux + publiés via l'API ; dédupliqués par pro + commentaire)
   const seenAvis = new Set(localAvis.map((a) => `${a.proId}|${a.comment}`));
   const userReviews: Review[] = [...localAvis, ...serverAvis.filter((a) => !seenAvis.has(`${a.proId}|${a.comment}`))].map((a) => ({
-    name: user ? user.name : "Vous (Awa M.)", text: a.comment, rating: a.rating,
-    context: `Avis pour ${a.proName} · ${new Date(a.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`,
+    name: user ? user.name : t("rev.you"), text: a.comment, rating: a.rating,
+    context: t("rev.forPro", { name: dt(a.proName, lang) }) + ` · ${new Date(a.createdAt).toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "numeric", month: "short" })}`,
     bg: "linear-gradient(135deg,#E9C46A,#E76F51)",
   }));
   const reviews = [...userReviews, ...REVIEWS].filter((r) => match(r.name, r.text));
@@ -644,7 +646,7 @@ export default function Site() {
         body: JSON.stringify({ ...mission, estimation: missionPricing(mission).total }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur serveur");
+      if (!res.ok) throw new Error(data.error || t("err.server"));
       setMissionResult(data);
       setMissions((prev) => [
         { id: data.id, code: data.code, description: mission.description.slice(0, 80), proId: mission.proId || undefined, createdAt: new Date().toISOString() },
@@ -652,9 +654,9 @@ export default function Site() {
       ]);
       setWizStep(3);
       burst();
-      addNotif("🛠️", "Mission publiée", `N° ${data.id} · les pros répondent sous 48 h.`);
+      addNotif("🛠️", t("notif.mission.title"), t("notif.mission.sub", { id: String(data.id) }));
     } catch (err) {
-      showToast(err instanceof Error && err.message !== "Failed to fetch" ? err.message : "Oups, problème réseau. Réessayez.", "warn");
+      showToast(err instanceof Error && err.message !== "Failed to fetch" ? err.message : t("err.network"), "warn");
     } finally {
       setSubmitting(false);
     }
@@ -669,7 +671,7 @@ export default function Site() {
 
   const reserveResto = () => {
     if (!resto || !restoDate || !restoSlot) {
-      showToast("Choisissez une date et un horaire 📅", "warn");
+      showToast(t("resv.pickDate"), "warn");
       return;
     }
     setResto(null);
@@ -688,8 +690,8 @@ export default function Site() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: resaId, resto: resto.name, date: restoDate, slot: restoSlot, guests: restoGuests }),
     }).catch(() => {});
-    addNotif("🍽️", "Table réservée", `${resto.name} · ${restoDate} à ${restoSlot} pour ${restoGuests} pers.`);
-    showToast(`Table réservée chez ${resto.name} pour ${restoGuests} personne${restoGuests > 1 ? "s" : ""} 🎉`);
+    addNotif("🍽️", t("notif.resa.title"), t("notif.resa.sub", { resto: resto.name, date: restoDate, slot: restoSlot, guests: `${restoGuests} ${restoGuests > 1 ? t("common.people") : t("common.person")}` }));
+    showToast(t("resv.done", { name: resto.name }));
   };
 
   const placeOrder = () => {
@@ -714,8 +716,8 @@ export default function Site() {
     setCart({});
     setCartOpen(false);
     burst();
-    addNotif("🧺", "Commande envoyée", `${cartCount} création${cartCount > 1 ? "s" : ""} · ${formatFCFA(cartTotal)} · les artisans confirment sous 24 h.`);
-    showToast("Commande envoyée aux artisans ✨ On vous tient au courant !");
+    addNotif("🧺", t("notif.order.title"), t("notif.order.sub", { count: String(cartCount), total: formatFCFA(cartTotal, lang) }));
+    showToast(t("toast.orderSent"));
   };
 
   // RSVP : on ne demande le compte qu'à l'inscription, pas à l'annulation
@@ -734,7 +736,7 @@ export default function Site() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast(`📅 « ${e.title} » ajouté à votre agenda`);
+    showToast(t("toast.ics", { title: dt(e.title, lang) }));
   };
 
   // Démo mode pro : simule l'arrivée d'une candidature entrante
@@ -747,13 +749,13 @@ export default function Site() {
       client: clients[Math.floor(Math.random() * clients.length)],
       job: jobs[Math.floor(Math.random() * jobs.length)],
       zone: zones[Math.floor(Math.random() * zones.length)],
-      budget: formatFCFA((4 + Math.floor(Math.random() * 20)) * 1000),
-      date: "Cette semaine",
+      budget: formatFCFA((4 + Math.floor(Math.random() * 20)) * 1000, lang),
+      date: dt("Cette semaine", lang),
       status: "nouvelle",
     };
     setCands((prev) => [c, ...prev]);
-    addNotif("🛠️", "Nouvelle candidature", `${c.client} · ${c.job} · ${c.zone}.`);
-    showToast("Nouvelle candidature reçue ! 🎉");
+    addNotif("🛠️", t("notif.cand.title"), t("notif.cand.sub", { client: c.client, job: dt(c.job, lang), zone: dt(c.zone, lang) }));
+    showToast(t("toast.cand"));
   };
 
   const buyTicket = () => {
@@ -765,9 +767,9 @@ export default function Site() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ eventId: ticket.event.id }),
     }).catch(() => {});
-    addNotif("🎟️", "Billet confirmé", `${ticket.event.title} · ${ticket.event.day} ${ticket.event.month} · ${ticket.method}`);
+    addNotif("🎟️", t("notif.ticket.title"), t("notif.ticket.sub", { title: dt(ticket.event.title, lang), day: ticket.event.day, month: dt(ticket.event.month, lang), method: dt(ticket.method, lang) }));
     burst();
-    showToast(`Billet pour « ${ticket.event.title} » confirmé ! Bonne soirée 🎉`);
+    showToast(t("toast.ticket", { title: dt(ticket.event.title, lang) }));
     setTicket(null);
   };
 
@@ -786,7 +788,7 @@ export default function Site() {
 
   return (
     <>
-      <a className="skip-link" href="#artisans">Aller au contenu</a>
+      <a className="skip-link" href="#artisans">{t("common.skip")}</a>
       <Header
         favCount={favs.size}
         cartCount={cartCount}
@@ -841,8 +843,8 @@ export default function Site() {
               {CATEGORIES.map((c) => (
                 <a key={c.id} className={`cat-card reveal ${c.cls}`} href={`#${c.id === "events" ? "evenements" : c.id}`}>
                   <span className="cat-emoji">{c.emoji}</span>
-                  <h3>{c.title}</h3>
-                  <p>{c.desc}</p>
+                  <h3>{dt(c.title, lang)}</h3>
+                  <p>{dt(c.desc, lang)}</p>
                 </a>
               ))}
             </div>
@@ -903,7 +905,7 @@ export default function Site() {
       </main>
 
       {/* Navigation basse mobile */}
-      <nav className="bottom-nav" aria-label="Navigation rapide">
+      <nav className="bottom-nav" aria-label={t("aria.navQuick")}>
         <button onClick={() => scrollTo("hero")}><span aria-hidden="true">🏠</span>{t("nav.home")}</button>
         <button onClick={() => scrollTo("categories")}><span aria-hidden="true">🧺</span>{t("bnav.cat")}</button>
         <button onClick={() => { setFavOpen(false); setMissionsOpen(false); setCartOpen(true); }}>
@@ -917,10 +919,10 @@ export default function Site() {
 
       {/* Drawers */}
       <div className={`overlay${cartOpen ? " on" : ""}`} onClick={() => setCartOpen(false)} />
-      <aside className={`drawer${cartOpen ? " on" : ""}`} aria-label="Mon panier">
+      <aside className={`drawer${cartOpen ? " on" : ""}`} aria-label={t("drawer.cart")}>
         <div className="drawer-head">
           <h3>{t("drawer.cart")}</h3>
-          <button className="icon-btn" onClick={() => setCartOpen(false)} aria-label="Fermer">✕</button>
+          <button className="icon-btn" onClick={() => setCartOpen(false)} aria-label={t("common.close")}>✕</button>
         </div>
         <div className="drawer-body">
           {cartItems.length === 0 && (
@@ -931,19 +933,19 @@ export default function Site() {
               <span className="ci-emoji">{artisan.emoji}</span>
               <div className="ci-info">
                 <b>{artisan.name}</b>
-                <span>{artisan.craft} · {formatFCFA(artisan.price)}</span>
+                <span>{dt(artisan.craft, lang)} · {formatFCFA(artisan.price, lang)}</span>
               </div>
               <div className="qty">
-                <button onClick={() => setQty(artisan.id, qty - 1)} aria-label="Moins">−</button>
+                <button onClick={() => setQty(artisan.id, qty - 1)} aria-label={t("common.less")}>−</button>
                 <span>{qty}</span>
-                <button onClick={() => setQty(artisan.id, qty + 1)} aria-label="Plus">+</button>
+                <button onClick={() => setQty(artisan.id, qty + 1)} aria-label={t("common.more")}>+</button>
               </div>
             </div>
           ))}
         </div>
         <div className="drawer-foot">
           <div className="summary-box">
-            <div className="line"><span>{t("total")}</span><span>{formatFCFA(cartTotal)}</span></div>
+            <div className="line"><span>{t("total")}</span><span>{formatFCFA(cartTotal, lang)}</span></div>
             <div className="line"><span>{t("delivery")}</span><span>{t("freeGift")}</span></div>
           </div>
           <button
@@ -958,10 +960,10 @@ export default function Site() {
 
       {/* Favoris */}
       <div className={`overlay${favOpen ? " on" : ""}`} onClick={() => setFavOpen(false)} />
-      <aside className={`drawer${favOpen ? " on" : ""}`} aria-label="Mes favoris">
+      <aside className={`drawer${favOpen ? " on" : ""}`} aria-label={t("drawer.favs")}>
         <div className="drawer-head">
           <h3>{t("drawer.favs")}</h3>
-          <button className="icon-btn" onClick={() => setFavOpen(false)} aria-label="Fermer">✕</button>
+          <button className="icon-btn" onClick={() => setFavOpen(false)} aria-label={t("common.close")}>✕</button>
         </div>
         <div className="drawer-body">
           {favs.size === 0 && (
@@ -975,13 +977,12 @@ export default function Site() {
             const item = a ?? r ?? e ?? p;
             if (!item) return null;
             const emoji = "emoji" in item ? item.emoji : "⚡";
-            const title = "name" in item ? item.name : "title" in item ? item.title : "";
-            const sub = a ? a.craft : r ? r.cuisine : e ? `${e.day} ${e.month} · ${e.where}` : p ? p.job : "";
+            const sub = a ? dt(a.craft, lang) : r ? dt(r.cuisine, lang) : e ? `${e.day} ${dt(e.month, lang)} · ${dt(e.where, lang)}` : p ? dt(p.job, lang) : "";
             return (
               <div className="cart-item" key={id}>
                 <span className="ci-emoji">{emoji}</span>
-                <div className="ci-info"><b>{title}</b><span>{sub}</span></div>
-                <button className="icon-btn" onClick={() => toggleFav(id)} aria-label="Retirer">✕</button>
+                <div className="ci-info"><b>{"title" in item ? dt(item.title, lang) : item.name}</b><span>{sub}</span></div>
+                <button className="icon-btn" onClick={() => toggleFav(id)} aria-label={t("common.remove")}>✕</button>
               </div>
             );
           })}
@@ -991,8 +992,8 @@ export default function Site() {
       {/* Wizard mission */}
       {missionOpen && (
         <div className="modal-back on" onClick={closeModal} onKeyDown={trapTab}>
-          <div className="modal modal-wide" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Nouvelle mission">
-            <button className="modal-close" autoFocus onClick={closeModal} aria-label="Fermer">✕</button>
+          <div className="modal modal-wide" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t("wiz.need")}>
+            <button className="modal-close" autoFocus onClick={closeModal} aria-label={t("common.close")}>✕</button>
             <MissionWizard
               step={wizStep}
               zone={zone}
@@ -1011,29 +1012,29 @@ export default function Site() {
       {/* Réservation resto */}
       {resto && (
         <div className="modal-back on" onClick={() => setResto(null)} onKeyDown={trapTab}>
-          <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Réservation">
-            <button className="modal-close" autoFocus onClick={() => setResto(null)} aria-label="Fermer">✕</button>
-            <h2>Réserver chez {resto.name}</h2>
-            <p className="sub">{resto.cuisine} · {resto.open}</p>
+          <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t("resv.aria")}>
+            <button className="modal-close" autoFocus onClick={() => setResto(null)} aria-label={t("common.close")}>✕</button>
+            <h2>{t("resv.title", { name: resto.name })}</h2>
+            <p className="sub">{dt(resto.cuisine, lang)} · {resto.open}</p>
             <div className="resto-info">
               <div className="rest-ava" style={{ background: resto.bg }}>{resto.emoji}</div>
               <div>
-                <b>Menu du jour</b>
-                <div className="card-meta">{resto.dish} · {formatFCFA(resto.dishPrice)}</div>
+                <b>{t("footer.menuOfDay")}</b>
+                <div className="card-meta">{dt(resto.dish, lang)} · {formatFCFA(resto.dishPrice, lang)}</div>
               </div>
             </div>
             <div className="field">
-              <label htmlFor="rd">Date</label>
+              <label htmlFor="rd">{t("resv.date")}</label>
               <input id="rd" type="date" value={restoDate} onChange={(e) => setRestoDate(e.target.value)} min={todayStr()} />
             </div>
             <div className="field">
-              <label>Horaire</label>
+              <label>{t("resv.time")}</label>
               <div className="slot-grid">
                 {(() => {
                   const [openH, closeH] = parseOpenHours(resto.open);
                   const slots = ["12h", "12h30", "13h", "13h30", "19h", "19h30", "20h", "21h"]
                     .filter((s) => { const h = slotHour(s); return h >= openH && h <= closeH; });
-                  if (!slots.length) return <p className="mc-sub">Aucun créneau pour ces horaires ({resto.open}).</p>;
+                  if (!slots.length) return <p className="mc-sub">{t("resv.noSlot", { open: resto.open })}</p>;
                   return slots.map((s) => (
                     <button key={s} className={`slot${restoSlot === s ? " on" : ""}`} onClick={() => setRestoSlot(s)}>{s}</button>
                   ));
@@ -1041,44 +1042,44 @@ export default function Site() {
               </div>
             </div>
             <div className="field">
-              <label htmlFor="rg">Convives</label>
+              <label htmlFor="rg">{t("resv.guests")}</label>
               <select id="rg" value={restoGuests} onChange={(e) => setRestoGuests(Number(e.target.value))}>
-                {[1, 2, 3, 4, 5, 6, 8].map((n) => <option key={n} value={n}>{n} personne{n > 1 ? "s" : ""}</option>)}
+                {[1, 2, 3, 4, 5, 6, 8].map((n) => <option key={n} value={n}>{n} {n > 1 ? t("common.people") : t("common.person")}</option>)}
               </select>
             </div>
-            <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => guardAuth(reserveResto)}>Confirmer la table 🎉</button>
+            <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => guardAuth(reserveResto)}>{t("resv.confirm")}</button>
           </div>
         </div>
       )}
 
       {/* Mes missions */}
       <div className={`overlay${missionsOpen ? " on" : ""}`} onClick={() => setMissionsOpen(false)} />
-      <aside className={`drawer${missionsOpen ? " on" : ""}`} aria-label="Mes missions">
+      <aside className={`drawer${missionsOpen ? " on" : ""}`} aria-label={t("aria.myMissions")}>
         <div className="drawer-head">
           <h3>{t("drawer.missions")}</h3>
-          <button className="icon-btn" onClick={() => setMissionsOpen(false)} aria-label="Fermer">✕</button>
+          <button className="icon-btn" onClick={() => setMissionsOpen(false)} aria-label={t("common.close")}>✕</button>
         </div>
         <div className="drawer-body">
           {missions.length === 0 && (
-            <div className="empty-state"><span className="big">📋</span>Aucune mission pour l&apos;instant.<br />Lancez votre première mission →</div>
+            <div className="empty-state"><span className="big">📋</span>{t("miss.emptyA")}<br />{t("miss.emptyB")}</div>
           )}
           {missions.map((mi) => (
             <div className="cart-item" key={mi.id}>
               <span className="ci-emoji">🛠️</span>
               <div className="ci-info">
                 <b>{mi.description}</b>
-                <span>{mi.id} · {new Date(mi.createdAt).toLocaleDateString("fr-FR")}{mi.proId ? ` · ${PROS.find((p) => p.id === mi.proId)?.name ?? "Pro"}` : ""}</span>
+                <span>{mi.id} · {new Date(mi.createdAt).toLocaleDateString(lang === "en" ? "en-US" : "fr-FR")}{mi.proId ? ` · ${PROS.find((p) => p.id === mi.proId)?.name ?? "Pro"}` : ""}</span>
               </div>
               <button
                 className="code-mini"
-                title="Copier le code de fin"
-                onClick={() => { navigator.clipboard?.writeText(mi.code).catch(() => {}); showToast(`Code ${mi.code} copié 📋`); }}
+                title={t("miss.copyTitle")}
+                onClick={() => { navigator.clipboard?.writeText(mi.code).catch(() => {}); showToast(t("miss.copied", { code: mi.code })); }}
               >{mi.code}</button>
             </div>
           ))}
           {missions.length > 0 && (
             <div className="mini-card" style={{ marginTop: 10 }}>
-              <p className="mc-sub">Mission terminée ? <a href="/compte" style={{ color: "var(--terra)", fontWeight: 800 }}>Laissez votre avis au pro →</a></p>
+              <p className="mc-sub">{t("miss.reviewQ")} <a href="/compte" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("miss.reviewLink")}</a></p>
             </div>
           )}
         </div>
@@ -1103,79 +1104,79 @@ export default function Site() {
 
       {/* Espace pro */}
       <div className={`overlay${proOpen ? " on" : ""}`} onClick={() => setProOpen(false)} />
-      <aside className={`drawer${proOpen ? " on" : ""}`} aria-label="Espace professionnel">
+      <aside className={`drawer${proOpen ? " on" : ""}`} aria-label={t("pro.title")}>
         <div className="drawer-head">
-          <h3>Mode pro 🛠️</h3>
-          <button className="icon-btn" onClick={() => setProOpen(false)} aria-label="Fermer">✕</button>
+          <h3>{t("pro.title")}</h3>
+          <button className="icon-btn" onClick={() => setProOpen(false)} aria-label={t("common.close")}>✕</button>
         </div>
         <div className="drawer-body">
           {user?.role === "pro" ? (
             <>
               <div className="pro-banner" style={{ marginBottom: 18 }}>
                 <div>
-                  <b>{PROS.find((p) => p.id === user.proId)?.name ?? user.name} · {PROS.find((p) => p.id === user.proId)?.job ?? "Pro"}</b><br />
-                  <span>Profil vérifié ✓ · Abonnement Pro</span>
+                  <b>{PROS.find((p) => p.id === user.proId)?.name ?? user.name} · {dt(PROS.find((p) => p.id === user.proId)?.job ?? "Pro", lang)}</b><br />
+                  <span>{t("pro.verified")}</span>
                 </div>
-                <span className="status-chip acceptee">En ligne</span>
+                <span className="status-chip acceptee">{t("pro.online")}</span>
               </div>
               <div className="pro-stats">
-                <div className="pro-stat"><div className="n">{missions.length}</div><div className="l">Mes missions</div></div>
-                <div className="pro-stat"><div className="n">4,9 ★</div><div className="l">Ma note</div></div>
-                <div className="pro-stat"><div className="n"><a href="/pro" style={{ color: "inherit" }}>Tableau de bord →</a></div><div className="l">Espace pro</div></div>
+                <div className="pro-stat"><div className="n">{missions.length}</div><div className="l">{t("pro.myMissions")}</div></div>
+                <div className="pro-stat"><div className="n">4,9 ★</div><div className="l">{t("pro.myRating")}</div></div>
+                <div className="pro-stat"><div className="n"><a href="/pro" style={{ color: "inherit" }}>{t("pro.dashboard")}</a></div><div className="l">{t("menu.proSpace")}</div></div>
               </div>
             </>
           ) : (
             <div className="pro-banner" style={{ marginBottom: 18, flexDirection: "column", alignItems: "flex-start", gap: 10 }}>
               <div>
-                <b>Vous êtes un pro du quartier ?</b><br />
-                <span>Créez votre compte pro : missions qualifiées, avis vérifiés, zéro démarchage.</span>
+                <b>{t("pro.ctaTitle")}</b><br />
+                <span>{t("pro.ctaSub")}</span>
               </div>
-              <a className="btn btn-primary btn-sm" href="/inscription?role=pro">Devenir pro →</a>
+              <a className="btn btn-primary btn-sm" href="/inscription?role=pro">{t("pro.become")}</a>
             </div>
           )}
           <div className="pro-stats">
-            <div className="pro-stat"><div className="n">{cands.filter((c) => c.status === "nouvelle").length}</div><div className="l">Nouvelles</div></div>
-            <div className="pro-stat"><div className="n">{cands.filter((c) => c.status === "acceptee").length}</div><div className="l">Acceptées</div></div>
-            <div className="pro-stat"><div className="n">4,9 ★</div><div className="l">Ma note</div></div>
+            <div className="pro-stat"><div className="n">{cands.filter((c) => c.status === "nouvelle").length}</div><div className="l">{t("pro.new")}</div></div>
+            <div className="pro-stat"><div className="n">{cands.filter((c) => c.status === "acceptee").length}</div><div className="l">{t("pro.accepted")}</div></div>
+            <div className="pro-stat"><div className="n">4,9 ★</div><div className="l">{t("pro.myRating")}</div></div>
           </div>
-          <h3 style={{ fontSize: 16, marginBottom: 12 }}>Candidatures du jour</h3>
+          <h3 style={{ fontSize: 16, marginBottom: 12 }}>{t("pro.cands")}</h3>
           {cands.map((c) => (
             <div className="cand-card" key={c.id}>
               <div className="cc-info">
-                <b>{c.client} · {c.job}</b>
-                <span>📍 {c.zone} · {c.budget} · {c.date}</span>
+                <b>{c.client} · {dt(c.job, lang)}</b>
+                <span>📍 {dt(c.zone, lang)} · {c.budget} · {dt(c.date, lang)}</span>
               </div>
               <div className="cand-actions">
-                <span className={`status-chip ${c.status}`}>{c.status}</span>
+                <span className={`status-chip ${c.status}`}>{t(`pro.status${c.status === "nouvelle" ? "New" : c.status === "acceptee" ? "Acc" : "Ref"}`)}</span>
                 {c.status === "nouvelle" && (
                   <>
-                    <button className="btn btn-primary btn-sm" onClick={() => setCands((p) => p.map((x) => x.id === c.id ? { ...x, status: "acceptee" } : x))}>Accepter</button>
-                    <button className="btn btn-ghost btn-sm" onClick={() => setCands((p) => p.map((x) => x.id === c.id ? { ...x, status: "refusee" } : x))}>Refuser</button>
+                    <button className="btn btn-primary btn-sm" onClick={() => setCands((p) => p.map((x) => x.id === c.id ? { ...x, status: "acceptee" } : x))}>{t("pro.accept")}</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => setCands((p) => p.map((x) => x.id === c.id ? { ...x, status: "refusee" } : x))}>{t("pro.decline")}</button>
                   </>
                 )}
               </div>
             </div>
           ))}
-          <button className="btn btn-ghost btn-sm" style={{ marginTop: 8 }} onClick={simulateCand}>📥 Simuler une candidature</button>
+          <button className="btn btn-ghost btn-sm" style={{ marginTop: 8 }} onClick={simulateCand}>{t("pro.simulate")}</button>
         </div>
       </aside>
 
       {/* Agenda */}
       {agendaOpen && (
         <div className="modal-back on" onClick={() => setAgendaOpen(false)} onKeyDown={trapTab}>
-          <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Agenda des événements">
-            <button className="modal-close" autoFocus onClick={() => setAgendaOpen(false)} aria-label="Fermer">✕</button>
-            <h2>Agenda du quartier 📅</h2>
-            <p className="sub">Tous les événements à venir, par date.</p>
+          <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t("agenda.title")}>
+            <button className="modal-close" autoFocus onClick={() => setAgendaOpen(false)} aria-label={t("common.close")}>✕</button>
+            <h2>{t("agenda.title")}</h2>
+            <p className="sub">{t("agenda.sub")}</p>
             <div className="agenda-list">
               {[...events].sort((a, b) => monthRank(a.month) - monthRank(b.month) || Number(a.day) - Number(b.day)).map((e) => (
                 <div className="agenda-day" key={e.id}>
-                  <div className="agenda-date"><b>{e.day}</b><span>{e.month}</span></div>
+                  <div className="agenda-date"><b>{e.day}</b><span>{dt(e.month, lang)}</span></div>
                   <div className="agenda-info">
-                    <b><span className="event-emoji">{e.emoji}</span>{e.title}</b>
-                    <span>{e.time} · 📍 {e.where} · {e.going} intéressés · {e.price ?? "Gratuit"}</span>
+                    <b><span className="event-emoji">{e.emoji}</span>{dt(e.title, lang)}</b>
+                    <span>{e.time} · 📍 {dt(e.where, lang)} · {t("agenda.going", { n: String(e.going) })} · {e.price ?? t("det.free")}</span>
                   </div>
-                  <button className="icon-btn" onClick={() => downloadICS(e)} aria-label={`Ajouter ${e.title} à mon agenda`} title="Ajouter à mon agenda" style={{ flex: "none" }}>📅</button>
+                  <button className="icon-btn" onClick={() => downloadICS(e)} aria-label={t("agenda.addAria", { title: dt(e.title, lang) })} title={t("agenda.addTitle")} style={{ flex: "none" }}>📅</button>
                 </div>
               ))}
             </div>
@@ -1186,24 +1187,24 @@ export default function Site() {
       {/* Billetterie événement */}
       {ticket && (
         <div className="modal-back on" onClick={() => setTicket(null)} onKeyDown={trapTab}>
-          <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Acheter un billet">
-            <button className="modal-close" autoFocus onClick={() => setTicket(null)} aria-label="Fermer">✕</button>
-            <h2>Billet pour « {ticket.event.title} »</h2>
-            <p className="sub">{ticket.event.day} {ticket.event.month} · {ticket.event.time} · {ticket.event.where}</p>
+          <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t("tick.aria")}>
+            <button className="modal-close" autoFocus onClick={() => setTicket(null)} aria-label={t("common.close")}>✕</button>
+            <h2>{t("tick.title", { title: dt(ticket.event.title, lang) })}</h2>
+            <p className="sub">{ticket.event.day} {dt(ticket.event.month, lang)} · {ticket.event.time} · {dt(ticket.event.where, lang)}</p>
             <div className="summary-box">
-              <div className="line"><span>Prix du billet</span><span>{ticket.event.price}</span></div>
-              <div className="line"><span>Frais de service</span><span>Offerts ✨</span></div>
-              <div className="line total"><span>Total</span><span>{ticket.event.price}</span></div>
+              <div className="line"><span>{t("tick.price")}</span><span>{ticket.event.price}</span></div>
+              <div className="line"><span>{t("tick.fees")}</span><span>{t("tick.feesVal")}</span></div>
+              <div className="line total"><span>{t("tick.total")}</span><span>{ticket.event.price}</span></div>
             </div>
             <div className="field">
-              <label>Moyen de paiement</label>
+              <label>{t("wiz.payLabel")}</label>
               <div className="pay-methods">
                 {["Mobile Money", "Carte bancaire", "Orange Money", "MTN MoMo"].map((pm) => (
-                  <button key={pm} className={`pay-m${ticket.method === pm ? " on" : ""}`} onClick={() => setTicket({ ...ticket, method: pm })}>{pm}</button>
+                  <button key={pm} className={`pay-m${ticket.method === pm ? " on" : ""}`} onClick={() => setTicket({ ...ticket, method: pm })}>{dt(pm, lang)}</button>
                 ))}
               </div>
             </div>
-            <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => guardAuth(buyTicket)}>Payer {ticket.event.price} 🎟️</button>
+            <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => guardAuth(buyTicket)}>{t("tick.payBtn", { price: ticket.event.price ?? "" })}</button>
           </div>
         </div>
       )}
@@ -1213,15 +1214,6 @@ export default function Site() {
         <AuthModal mode={authMode} setMode={setAuthMode} onAuth={handleAuth} onClose={() => { setAuthOpen(false); pendingAction.current = null; }} />
       )}
 
-      {/* Navigation mobile basse */}
-      <nav className="mobile-nav" aria-label="Navigation mobile">
-        <button onClick={() => setSearchOpen((v) => !v)} className={searchOpen ? "on" : ""} aria-label="Rechercher"><span className="mn-ico">🔍</span>Recherche</button>
-        <a href="#hero" onClick={(e) => { e.preventDefault(); scrollTo("hero"); }}><span className="mn-ico">🏠</span>Accueil</a>
-        <a href="#artisans" onClick={(e) => { e.preventDefault(); scrollTo("artisans"); }}><span className="mn-ico">🧺</span>Artisans</a>
-        <a href="#cuisine" onClick={(e) => { e.preventDefault(); scrollTo("cuisine"); }}><span className="mn-ico">🍲</span>Cuisine</a>
-        <a href="#evenements" onClick={(e) => { e.preventDefault(); scrollTo("evenements"); }}><span className="mn-ico">🎉</span>Sorties</a>
-        <a href="/compte"><span className="mn-ico">👤</span>Compte</a>
-      </nav>
     </>
   );
 }
@@ -1267,7 +1259,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
           <span className="logo-mark">T</span>
           <span className="logo-word">Tadaa</span>
         </a>
-        <nav className={`nav${menuOpen ? " open" : ""}`} aria-label="Navigation principale">
+        <nav className={`nav${menuOpen ? " open" : ""}`} aria-label={t("aria.navMain")}>
           {[[t("nav.home"), "hero"], [t("nav.artisans"), "artisans"], [t("nav.cuisine"), "cuisine"], [t("nav.events"), "evenements"], [t("nav.services"), "services"]].map(([label, id]) => (
             <a key={id} href="#" className="nav-link" onClick={(e) => { e.preventDefault(); onNav(id); }}>{label}</a>
           ))}
@@ -1314,10 +1306,10 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
             {notifOpen && (
               <div className="notif-panel" role="dialog" aria-label="Notifications">
                 <div className="notif-head">
-                  <b>Notifications</b>
-                  <button onClick={onReadAll}>Tout marquer lu</button>
+                  <b>{t("notif.title")}</b>
+                  <button onClick={onReadAll}>{t("notif.readAll")}</button>
                 </div>
-                {notifs.length === 0 && <div className="notif-empty">Aucune notification 🎈</div>}
+                {notifs.length === 0 && <div className="notif-empty">{t("notif.empty")}</div>}
                 {notifs.map((n) => (
                   <div key={n.id} className={`notif-item${n.read ? "" : " unread"}`} role="button" tabIndex={0}
                     onClick={() => onReadOne(n.id)}
@@ -1327,21 +1319,21 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
                     <div className="ni-body">
                       <div className="ni-title">{n.title}</div>
                       <div className="ni-text">{n.body}</div>
-                      <div className="ni-time">{n.ts ? relTime(n.ts) : n.time}</div>
+                      <div className="ni-time">{n.ts ? relTime(n.ts, lang) : dt(n.time, lang)}</div>
                     </div>
                   </div>
                 ))}
               </div>
             )}
           </div>
-          <button className="icon-btn m-hide" onClick={onPro} aria-label="Espace pro" title="Espace pro">🛠️</button>
-          <button className="icon-btn m-hide" onClick={onCart} aria-label="Mon panier">
+          <button className="icon-btn m-hide" onClick={onPro} aria-label={t("menu.proSpace")} title={t("menu.proSpace")}>🛠️</button>
+          <button className="icon-btn m-hide" onClick={onCart} aria-label={t("drawer.cart")}>
             🧺{cartCount > 0 && <span className="badge-count" key={cartCount}>{cartCount}</span>}
           </button>
-          <button className="icon-btn m-hide" onClick={onMissions} aria-label="Mes missions" title="Mes missions">
+          <button className="icon-btn m-hide" onClick={onMissions} aria-label={t("drawer.missions")} title={t("drawer.missions")}>
             📋{missionCount > 0 && <span className="badge-count" key={missionCount}>{missionCount}</span>}
           </button>
-          <button className="icon-btn m-hide" onClick={onFavs} aria-label="Mes favoris">
+          <button className="icon-btn m-hide" onClick={onFavs} aria-label={t("drawer.favs")}>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9C1 8.5 3 5 6.5 5c2 0 3.5 1 4.5 2.5C12 6 13.5 5 15.5 5 19 5 21 8.5 20.5 12c-1 4.3-8.5 9-8.5 9z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
             {favCount > 0 && <span className="badge-count" key={favCount}>{favCount}</span>}
           </button>
@@ -1379,7 +1371,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
 // Hero + ticker
 // ============================================================
 function Hero({ onMission, missionTotal }: { onMission: () => void; missionTotal: number | null }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <section className="hero" id="hero">
       <div className="wrap hero-grid">
@@ -1463,8 +1455,8 @@ function Hero({ onMission, missionTotal }: { onMission: () => void; missionTotal
         <div className="ticker-track">
           {[0, 1].map((dup) => (
             <span key={dup}>
-              {TICKER_ITEMS.map((t, i) => (
-                <span key={i}>{t} <i>✦</i></span>
+              {TICKER_ITEMS.map((item, i) => (
+                <span key={i}>{dt(item, lang)} <i>✦</i></span>
               ))}
             </span>
           ))}
@@ -1569,7 +1561,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
   onFav: (id: string) => void; onAdd: (a: Artisan) => void; onOpen: (a: Artisan) => void;
   onCraft: (c: string) => void; onSort: (s: "pertinence" | "prix-asc" | "prix-desc" | "note") => void; empty: boolean;
 }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <section className="section section-alt" id="artisans">
       <div className="wrap">
@@ -1578,9 +1570,9 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
             <h2>{t("sec.artisans.t")}</h2>
             <p>{t("sec.artisans.s")}</p>
           </div>
-          <div className="chips" role="group" aria-label="Filtrer par métier">
+          <div className="chips" role="group" aria-label={t("aria.filterCraft")}>
             {crafts.map((c) => (
-              <button key={c} className={`chip${craft === c ? " on" : ""}`} aria-pressed={craft === c} onClick={() => onCraft(c)}>{c}</button>
+              <button key={c} className={`chip${craft === c ? " on" : ""}`} aria-pressed={craft === c} onClick={() => onCraft(c)}>{dt(c, lang)}</button>
             ))}
           </div>
         </div>
@@ -1614,10 +1606,9 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
               </div>
               <div className="card-body">
                 <h3><button className="linklike" onClick={() => onOpen(a)}>{a.name}</button></h3>
-                <div className="card-meta">{a.craft} · <Stars rating={a.rating} /> ({a.reviews}){ITEM_ZONE[a.id] ? ` · 📍 ${ITEM_ZONE[a.id]}` : ""}</div>
-                <p style={{ fontSize: 13.5, color: "var(--ink-soft)", fontWeight: 700 }}>{a.desc}</p>
+                <div className="card-meta">{dt(a.craft, lang)} · <Stars rating={a.rating} /> ({a.reviews}){ITEM_ZONE[a.id] ? ` · 📍 ${dt(ITEM_ZONE[a.id], lang)}` : ""}</div>
                 <div className="card-foot">
-                  <span className="price">{a.priceLabel}</span>
+                  <span className="price">{dt(a.priceLabel, lang)}</span>
                   <button className="btn btn-primary btn-sm" onClick={() => onAdd(a)}>{t("btn.add")}</button>
                 </div>
               </div>
@@ -1634,7 +1625,7 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
   restaurants: Restaurant[]; favs: Set<string>; loading: boolean; onFav: (id: string) => void;
   onReserve: (r: Restaurant) => void; onOpen: (r: Restaurant) => void; empty: boolean;
 }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <section className="section" id="cuisine">
       <div className="wrap">
@@ -1650,13 +1641,13 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
                 <div className="rest-ava" style={{ background: r.bg }} role="button" tabIndex={0} onClick={() => onOpen(r)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onOpen(r))} aria-label={`Voir ${r.name}`}>{r.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(r)}>{r.name}</button></h3>
-                  <div className="card-meta">{r.cuisine}</div>
+                  <div className="card-meta">{dt(r.cuisine, lang)}</div>
                 </div>
                 <Heart on={favs.has(r.id)} onClick={() => onFav(r.id)} />
               </div>
-              <div className="rest-dish"><b>{t("menuOfDay")}</b> {r.dish} · <span className="rest-price">{formatFCFA(r.dishPrice)}</span></div>
+              <div className="rest-dish"><b>{t("menuOfDay")}</b> {dt(r.dish, lang)} · <span className="rest-price">{formatFCFA(r.dishPrice, lang)}</span></div>
               <div className="rest-foot">
-                <span className="card-meta"><Stars rating={r.rating} /> {r.rating} ({r.reviews}) · {r.open}{ITEM_ZONE[r.id] ? ` · 📍 ${ITEM_ZONE[r.id]}` : ""}</span>
+                <span className="card-meta"><Stars rating={r.rating} /> {r.rating} ({r.reviews}){ITEM_ZONE[r.id] ? ` · 📍 ${dt(ITEM_ZONE[r.id], lang)}` : ""}</span>
                 <button className="btn btn-primary btn-sm" onClick={() => onReserve(r)}>{t("btn.reserve")}</button>
               </div>
             </article>
@@ -1673,7 +1664,7 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
   onFav: (id: string) => void; onRsvp: (id: string) => void; onOpen: (e: EventItem) => void;
   onAgenda: () => void; empty: boolean;
 }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [evFilter, setEvFilter] = useState<"tous" | "weekend" | "gratuit">("tous");
   // Les dates réelles sont calculées côté client (new Date() interdit au prerender)
   const [weekendIds, setWeekendIds] = useState<Set<string>>(new Set());
@@ -1707,7 +1698,7 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
           </div>
           <button className="btn btn-ghost btn-sm" onClick={onAgenda}>{t("sec.events.agenda")}</button>
         </div>
-        <div className="chips" role="group" aria-label="Filtrer les événements" style={{ marginBottom: 18 }}>
+        <div className="chips" role="group" aria-label={t("aria.filterEvents")} style={{ marginBottom: 18 }}>
           {([["tous", t("evf.all")], ["weekend", t("evf.weekend")], ["gratuit", t("evf.free")]] as const).map(([k, label]) => (
             <button key={k} className={`chip${evFilter === k ? " on" : ""}`} aria-pressed={evFilter === k} onClick={() => setEvFilter(k)}>{label}</button>
           ))}
@@ -1721,20 +1712,20 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
               <article className="event-card reveal" key={e.id} style={{ "--rd": `${Math.min(i, 8) * 70}ms` } as React.CSSProperties}>
                 <div className="event-date" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&&(ev.preventDefault(),onOpen(e))}>
                   <span className="day">{e.day}</span>
-                  <span className="mon">{e.month} · {e.time}</span>
+                  <span className="mon">{dt(e.month, lang)} · {e.time}</span>
                 </div>
                 <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&&(ev.preventDefault(),onOpen(e))}>
-                  <h3>{e.title}{newIds.has(e.id) && <span className="new-tag">Nouveau</span>}</h3>
-                  <div className="event-where">📍 {e.where}{ITEM_ZONE[e.id] ? ` · ${ITEM_ZONE[e.id]}` : ""} · {going} {t("interested")}</div>
+                  <h3>{dt(e.title, lang)}{newIds.has(e.id) && <span className="new-tag">{dt("Nouveau", lang)}</span>}</h3>
+                  <div className="event-where">📍 {dt(e.where, lang)}{ITEM_ZONE[e.id] ? ` · ${dt(ITEM_ZONE[e.id], lang)}` : ""} · {going} {t("interested")}</div>
                 </div>
                 <div className="event-foot">
-                  <span className={`event-tag ${e.tagType === "free" ? "free" : e.tagType === "pay" ? "pay" : ""}`}>{e.tag}</span>
+                  <span className={`event-tag ${e.tagType === "free" ? "free" : e.tagType === "pay" ? "pay" : ""}`}>{dt(e.tag, lang)}</span>
                   <span style={{ fontWeight: 800, fontSize: 13 }}>{ticketed.has(e.id) ? t("ticket.bought") : (e.price ?? t("free"))}</span>
                   <button
                     className={`like${rsvped ? " on" : ""}`}
                     onClick={() => onRsvp(e.id)}
                     aria-pressed={rsvped}
-                    title={rsvped ? "Annuler ma participation" : "Je participe"}
+                    title={rsvped ? t("rsvp.cancelTitle") : t("rsvp.joinTitle")}
                   >
                     {rsvped ? t("btn.joined") : t("btn.coming")}
                   </button>
@@ -1755,7 +1746,7 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
   pros: Pro[]; favs: Set<string>; loading: boolean; onFav: (id: string) => void;
   onMission: (p: Pro) => void; onOpen: (p: Pro) => void; empty: boolean;
 }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <section className="section" id="services">
       <div className="wrap">
@@ -1771,17 +1762,17 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
                 <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onOpen(p))} aria-label={`Voir ${p.name}`}>{p.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(p)}>{p.name}</button></h3>
-                  <div className="card-meta">{p.job} · <Stars rating={p.rating} /> ({p.reviews}){ITEM_ZONE[p.id] ? ` · 📍 ${ITEM_ZONE[p.id]}` : ""}</div>
+                  <div className="card-meta">{dt(p.job, lang)} · <Stars rating={p.rating} /> ({p.reviews}){ITEM_ZONE[p.id] ? ` · 📍 ${dt(ITEM_ZONE[p.id], lang)}` : ""}</div>
                 </div>
                 <Heart on={favs.has(p.id)} onClick={() => onFav(p.id)} />
               </div>
               <div className="pro-badges">
-                {p.badges.map((b) => <span key={b} className={`badge${b === "Top pro" ? " gold" : ""}`}>{b}</span>)}
+                {p.badges.slice(0, 2).map((b) => <span key={b} className={`badge${b === "Top pro" ? " gold" : ""}`}>{dt(b, lang)}</span>)}
                 <span className="badge mut">{p.years} {t("yearsExp")}</span>
               </div>
-              <div className="pro-services">{p.services.join(" · ")}</div>
+              <div className="pro-services">{dtAll(p.services, lang).join(" · ")}</div>
               <div className="card-foot">
-                <span className="price">{t("from")} {formatFCFA(p.priceFrom)}<small> {t("perJob")}</small></span>
+                <span className="price">{t("from")} {formatFCFA(p.priceFrom, lang)}<small> {t("perJob")}</small></span>
                 <button className="btn btn-ghost btn-sm" onClick={() => onMission(p)}>{t("btn.ask")}</button>
               </div>
             </article>
@@ -1794,7 +1785,8 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
 }
 
 function ReviewsSection({ reviews, empty }: { reviews: Review[]; empty: boolean }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const shown = reviews.slice(0, 6);
   return (
     <section className="section section-alt" id="avis">
       <div className="wrap">
@@ -1803,7 +1795,7 @@ function ReviewsSection({ reviews, empty }: { reviews: Review[]; empty: boolean 
           <p>{t("sec.reviews.s")}</p>
         </div>
         <div className="review-grid">
-          {reviews.map((r, i) => (
+          {shown.map((r, i) => (
             <article className="review-card reveal" key={i} style={{ "--rd": `${i * 90}ms` } as React.CSSProperties}>
               <div className="review-head">
                 <div className="review-ava" style={{ background: r.bg }}>{r.name.charAt(0)}</div>
@@ -1812,8 +1804,8 @@ function ReviewsSection({ reviews, empty }: { reviews: Review[]; empty: boolean 
                   <div><Stars rating={r.rating} style={{ fontSize: 13 }} /></div>
                 </div>
               </div>
-              <p>&laquo;&nbsp;{r.text}&nbsp;&raquo;</p>
-              <div className="review-meta">{r.context}</div>
+              <p>&laquo;&nbsp;{dt(r.text, lang)}&nbsp;&raquo;</p>
+              <div className="review-meta">{dt(r.context, lang)}</div>
             </article>
           ))}
           {empty && <Empty text={t("empty.reviews")} />}
@@ -1830,7 +1822,7 @@ function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
   onNav: (id: string) => void; newsletter: string;
   onNewsletter: (v: string) => void; onSubscribe: (e: React.FormEvent) => void;
 }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const cols: [string, string, [string, string][]][] = [
     [t("nav.artisans"), "nav.artisans", [["Céramique", "artisans"], ["Tissage", "artisans"], ["Savon & cosmétiques", "artisans"], ["Couture", "artisans"]]],
     [t("nav.cuisine"), "nav.cuisine", [["Menu du jour", "cuisine"], ["Plats faits maison", "cuisine"], ["Pâtisseries", "cuisine"], ["Réserver une table", "cuisine"]]],
@@ -1850,14 +1842,14 @@ function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
           <nav className="footer-col" key={key} aria-label={`Liens ${title}`}>
             <h4>{title}</h4>
             {links.map(([label, id]) => (
-              <a key={label} href="#" onClick={(e) => { e.preventDefault(); onNav(id); }}>{label}</a>
+              <a key={label} href="#" onClick={(e) => { e.preventDefault(); onNav(id); }}>{dt(label, lang)}</a>
             ))}
           </nav>
         ))}
       </div>
       <div className="wrap footer-bottom">
         <span>{t("footer.copyright")}</span>
-        <span className="footer-links"><a href="/blog">Le blog</a><a href="/legal">Mentions légales</a><a href="/legal#confidentialite">Confidentialité</a><a href="/legal#contact">Nous contacter</a></span>
+        <span className="footer-links"><a href="/blog">{t("footer.blog")}</a><a href="/legal">{t("footer.legal")}</a><a href="/legal#confidentialite">{t("footer.privacy")}</a><a href="/legal#contact">{t("footer.contact")}</a></span>
       </div>
       <div className="wrap footer-news">
         <form onSubmit={onSubscribe} className="news-form">
@@ -1866,7 +1858,7 @@ function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
             <span>{t("footer.news.s")}</span>
           </div>
           <div className="news-row">
-            <input type="email" placeholder="votre@email.com" value={newsletter} onChange={(e) => onNewsletter(e.target.value)} aria-label="Email pour la newsletter" />
+            <input type="email" placeholder="votre@email.com" value={newsletter} onChange={(e) => onNewsletter(e.target.value)} aria-label={t("aria.newsletterEmail")} />
             <button className="btn btn-primary" type="submit">{t("footer.subscribe")}</button>
           </div>
         </form>
@@ -1883,19 +1875,21 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
   submitting: boolean; setMission: (m: MissionForm) => void; setStep: (n: number) => void;
   onSubmit: () => void; onClose: () => void;
 }) {
+  const { t, lang } = useLang();
   const m = mission;
   const set = (patch: Partial<MissionForm>) => setMission({ ...m, ...patch });
 
   const { coefCreneau, coef, total } = missionPricing(m);
+  const TYPE_LABEL_KEYS: Record<string, string> = { urgent: "typeUrgent", planifie: "typePlanifie", ponctuel: "typePonctuel", regulier: "typeRegulier" };
 
   if (step === 3 && result) {
     return (
       <div className="success-hero">
         <span className="big-emoji">🎉</span>
-        <h2>Mission publiée !</h2>
-        <p className="sub">Les pros vérifiés du bon métier vont vous répondre sous 48 h. Gardez ce code précieusement : il confirme la fin de votre mission.</p>
+        <h2>{t("wiz.successTitle")}</h2>
+        <p className="sub">{t("wiz.successSub")}</p>
         <div className="code-box">
-          <div style={{ fontWeight: 800, fontSize: 13, color: "var(--ink-soft)" }}>VOTRE CODE DE FIN DE MISSION</div>
+          <div style={{ fontWeight: 800, fontSize: 13, color: "var(--ink-soft)" }}>{t("wiz.codeLabel")}</div>
           <div className="code">{result.code}</div>
           <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink-soft)" }}>N° {result.id}</div>
           <button
@@ -1903,10 +1897,10 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
             style={{ marginTop: 10 }}
             onClick={() => { navigator.clipboard?.writeText(result.code).catch(() => {}); }}
           >
-            📋 Copier le code
+            {t("wiz.copy")}
           </button>
         </div>
-        <button className="btn btn-primary btn-lg" onClick={onClose}>Parfait, merci !</button>
+        <button className="btn btn-primary btn-lg" onClick={onClose}>{t("wiz.done")}</button>
       </div>
     );
   }
@@ -1919,40 +1913,40 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
 
       {step === 0 && (
         <>
-          <h2>Quel besoin ?</h2>
-          <p className="sub">Étape 1/3 · Décrivez votre mission en quelques mots.</p>
+          <h2>{t("wiz.need")}</h2>
+          <p className="sub">{t("wiz.step1")}</p>
           <div className="mission-type" style={{ marginBottom: 20 }}>
-            {MISSION_TYPES.map((t) => (
-              <button key={t.id} className={`mtype${m.type === t.id ? " on" : ""}`} onClick={() => set({ type: t.id })}>
-                <span className="e">{t.emoji}</span>
-                <b>{t.title}</b>
-                <span>{t.desc}</span>
+            {MISSION_TYPES.map((mt) => (
+              <button key={mt.id} className={`mtype${m.type === mt.id ? " on" : ""}`} onClick={() => set({ type: mt.id })}>
+                <span className="e">{mt.emoji}</span>
+                <b>{dt(mt.title, lang)}</b>
+                <span>{dt(mt.desc, lang)}</span>
               </button>
             ))}
           </div>
           <div className="field">
-            <label htmlFor="w-desc">Décrivez votre besoin</label>
-            <textarea id="w-desc" maxLength={500} placeholder="Ex : la douche fuit depuis ce matin, il me faut quelqu'un vite…" value={m.description} onChange={(e) => set({ description: e.target.value })} />
+            <label htmlFor="w-desc">{t("wiz.descLabel")}</label>
+            <textarea id="w-desc" maxLength={500} placeholder={t("wiz.descPh")} value={m.description} onChange={(e) => set({ description: e.target.value })} />
           </div>
           <div className="field">
-            <label htmlFor="w-creneau">Créneau souhaité</label>
+            <label htmlFor="w-creneau">{t("wiz.slotLabel")}</label>
             <select id="w-creneau" value={m.creneau} onChange={(e) => set({ creneau: e.target.value })}>
-              {Creneaux.map((c) => <option key={c}>{c}</option>)}
+              {Creneaux.map((c) => <option key={c} value={c}>{dt(c, lang)}</option>)}
             </select>
           </div>
           <div className="wiz-nav">
-            <button className="btn btn-ghost" onClick={onClose}>Annuler</button>
-            <button className="btn btn-primary" disabled={!m.description.trim()} onClick={() => setStep(1)}>Continuer →</button>
+            <button className="btn btn-ghost" onClick={onClose}>{t("wiz.cancel")}</button>
+            <button className="btn btn-primary" disabled={!m.description.trim()} onClick={() => setStep(1)}>{t("wiz.next")}</button>
           </div>
         </>
       )}
 
       {step === 1 && (
         <>
-          <h2>Choisissez votre pro</h2>
-          <p className="sub">Étape 2/3 · Les pros vérifiés de votre zone proposent leur prix.</p>
+          <h2>{t("wiz.choosePro")}</h2>
+          <p className="sub">{t("wiz.step2")}</p>
           <div className="field">
-            <label htmlFor="w-date">Date souhaitée</label>
+            <label htmlFor="w-date">{t("wiz.dateLabel")}</label>
             <input id="w-date" type="date" value={m.date} onChange={(e) => set({ date: e.target.value })} min={todayStr()} />
           </div>
           {PROS.filter((p) => zone === "Tous" || ITEM_ZONE[p.id] === zone)
@@ -1962,46 +1956,46 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
               onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),set({ proId: p.id }))}>
               <div className="pro-ava" style={{ background: p.bg }}>{p.emoji}</div>
               <div className="pc-info">
-                <b>{p.name} · {p.job}</b>
-                <span><Stars rating={p.rating} /> {p.rating} · dès {formatFCFA(p.priceFrom)}</span>
+                <b>{p.name} · {dt(p.job, lang)}</b>
+                <span><Stars rating={p.rating} /> {p.rating} · {t("wiz.fromPrice")} {formatFCFA(p.priceFrom, lang)}</span>
               </div>
               {m.proId === p.id && <span style={{ color: "var(--sage)", fontWeight: 800 }}>✓</span>}
             </div>
           ))}
           <div className="wiz-nav">
-            <button className="btn btn-ghost" onClick={() => setStep(0)}>← Retour</button>
-            <button className="btn btn-primary" disabled={!m.proId} onClick={() => setStep(2)}>Continuer →</button>
+            <button className="btn btn-ghost" onClick={() => setStep(0)}>{t("wiz.back")}</button>
+            <button className="btn btn-primary" disabled={!m.proId} onClick={() => setStep(2)}>{t("wiz.next")}</button>
           </div>
         </>
       )}
 
       {step === 2 && (
         <>
-          <h2>Récapitulatif</h2>
-          <p className="sub">Étape 3/3 · Le prix final est affiché avant tout engagement.</p>
+          <h2>{t("wiz.summary")}</h2>
+          <p className="sub">{t("wiz.step3")}</p>
           <div className="summary-box">
-            <div className="line"><span>Mission</span><span style={{ textAlign: "right", maxWidth: 260 }}>{m.description.slice(0, 60)}{m.description.length > 60 ? "…" : ""}</span></div>
-            <div className="line"><span>Type</span><span>{MISSION_TYPES.find((t) => t.id === m.type)?.title}</span></div>
-            <div className="line"><span>Créneau</span><span>{m.creneau}</span></div>
-            <div className="line"><span>Pro choisi</span><span>{PROS.find((p) => p.id === m.proId)?.name}</span></div>
-            <div className="line"><span>Date</span><span>{m.date || "Dès que possible"}</span></div>
-            <div className="line"><span>Main-d'œuvre estimée</span><span>{formatFCFA(15000)}</span></div>
-            <div className="line"><span>Coefficient créneau ({m.creneau})</span><span>× {coefCreneau.toFixed(2).replace(".", ",")}</span></div>
-            <div className="line"><span>Type de mission</span><span>{TYPE_LABELS[m.type] ?? m.type}</span></div>
-            <div className="line total"><span>Total à réserver</span><span>{formatFCFA(total)}</span></div>
+            <div className="line"><span>{t("wiz.lMission")}</span><span style={{ textAlign: "right", maxWidth: 260 }}>{m.description.slice(0, 60)}{m.description.length > 60 ? "…" : ""}</span></div>
+            <div className="line"><span>{t("wiz.lType")}</span><span>{MISSION_TYPES.find((mt) => mt.id === m.type) ? dt(MISSION_TYPES.find((mt) => mt.id === m.type)!.title, lang) : ""}</span></div>
+            <div className="line"><span>{t("wiz.lSlot")}</span><span>{dt(m.creneau, lang)}</span></div>
+            <div className="line"><span>{t("wiz.lPro")}</span><span>{PROS.find((p) => p.id === m.proId)?.name}</span></div>
+            <div className="line"><span>{t("wiz.lDate")}</span><span>{m.date || t("wiz.lAsap")}</span></div>
+            <div className="line"><span>{t("wiz.lLabor")}</span><span>{formatFCFA(15000, lang)}</span></div>
+            <div className="line"><span>{t("wiz.lCoef", { slot: dt(m.creneau, lang) })}</span><span>× {coefCreneau.toFixed(2).replace(".", ",")}</span></div>
+            <div className="line"><span>{t("wiz.lMissionType")}</span><span>{TYPE_LABEL_KEYS[m.type] ? t(TYPE_LABEL_KEYS[m.type]) : m.type}</span></div>
+            <div className="line total"><span>{t("wiz.lTotal")}</span><span>{formatFCFA(total, lang)}</span></div>
           </div>
           <div className="field">
-            <label>Moyen de paiement</label>
+            <label>{t("wiz.payLabel")}</label>
             <div className="pay-methods">
               {["Mobile Money", "Carte bancaire", "Orange Money", "MTN MoMo"].map((pm) => (
-                <button key={pm} className={`pay-m${m.payMethod === pm ? " on" : ""}`} onClick={() => set({ payMethod: pm })}>{pm}</button>
+                <button key={pm} className={`pay-m${m.payMethod === pm ? " on" : ""}`} onClick={() => set({ payMethod: pm })}>{dt(pm, lang)}</button>
               ))}
             </div>
           </div>
           <div className="wiz-nav">
-            <button className="btn btn-ghost" onClick={() => setStep(1)}>← Retour</button>
+            <button className="btn btn-ghost" onClick={() => setStep(1)}>{t("wiz.back")}</button>
             <button className="btn btn-primary btn-lg" disabled={submitting} onClick={onSubmit}>
-              {submitting ? "Réservation en cours…" : `Réserver (${formatFCFA(total)})`}
+              {submitting ? t("wiz.booking") : `${t("wiz.book")} (${formatFCFA(total, lang)})`}
             </button>
           </div>
         </>
@@ -2019,6 +2013,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
   onRsvp: (id: string) => void; rsvps: Set<string>; onAdd: (a: Artisan) => void;
   ticketed: Set<string>; onTicket: (e: EventItem) => void; onICS: (e: EventItem) => void;
 }) {
+  const { t, lang } = useLang();
   const artisan = detail.type === "artisan" ? ARTISANS.find((a) => a.id === detail.id) : undefined;
   const pro = detail.type === "pro" ? PROS.find((p) => p.id === detail.id) : undefined;
   const event = detail.type === "event" ? EVENTS.find((e) => e.id === detail.id) : undefined;
@@ -2028,7 +2023,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
 
   return (
     <>
-      <button className="modal-close" autoFocus onClick={onClose} aria-label="Fermer">✕</button>
+      <button className="modal-close" autoFocus onClick={onClose} aria-label={t("common.close")}>✕</button>
 
       {artisan && (
         <div className="detail-hero" style={{ background: artisan.bg }}>
@@ -2046,7 +2041,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
         <div className="detail-hero" style={{ background: event.bg }}>
           <div className="detail-date">
             <b>{event.day}</b>
-            <span>{event.month}</span>
+            <span>{dt(event.month, lang)}</span>
           </div>
         </div>
       )}
@@ -2059,54 +2054,54 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
       {artisan && (
         <>
           <h2>{artisan.name}</h2>
-          <p className="sub">{artisan.craft} · <Stars rating={artisan.rating} /> {artisan.rating} ({artisan.reviews} avis)</p>
-          <p style={{ marginBottom: 18 }}>{artisan.desc}. Chaque pièce est unique et faite à la commande dans notre quartier. Livraison offerte dès 10 000 FCFA.</p>
+          <p className="sub">{dt(artisan.craft, lang)} · <Stars rating={artisan.rating} /> {artisan.rating} ({artisan.reviews} {t("det.reviewsCount")})</p>
+          <p style={{ marginBottom: 18 }}>{dt(artisan.desc, lang)}. {t("det.artisanDesc")}</p>
           <div className="summary-box">
-            <div className="line"><span>À partir de</span><span>{artisan.priceLabel}</span></div>
-            <div className="line"><span>Fabrication</span><span>Fait main · 3 à 7 jours</span></div>
-            <div className="line"><span>Livraison</span><span>Offerte dès 10 000 FCFA</span></div>
+            <div className="line"><span>{t("det.from")}</span><span>{dt(artisan.priceLabel, lang)}</span></div>
+            <div className="line"><span>{t("det.craft")}</span><span>{t("det.craftVal")}</span></div>
+            <div className="line"><span>{t("det.delivery")}</span><span>{t("det.deliveryVal")}</span></div>
           </div>
-          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => onAdd(artisan)}>Ajouter au panier 🧺</button>
+          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => onAdd(artisan)}>{t("det.addCart")}</button>
         </>
       )}
 
       {pro && (
         <>
           <h2>{pro.name}</h2>
-          <p className="sub">{pro.job} · <Stars rating={pro.rating} /> {pro.rating} ({pro.reviews} avis) · {pro.years} ans d'expérience</p>
+          <p className="sub">{dt(pro.job, lang)} · <Stars rating={pro.rating} /> {pro.rating} ({pro.reviews} {t("det.reviewsCount")}) · {pro.years} {t("det.yearsExp")}</p>
           <div className="pro-badges" style={{ marginBottom: 14 }}>
-            {pro.badges.map((b) => <span key={b} className="badge">{b}</span>)}
+            {pro.badges.map((b) => <span key={b} className="badge">{dt(b, lang)}</span>)}
           </div>
-          <p style={{ fontWeight: 800, fontSize: 14, marginBottom: 10 }}>Prestations :</p>
+          <p style={{ fontWeight: 800, fontSize: 14, marginBottom: 10 }}>{t("det.services")}</p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
-            {pro.services.map((s) => <span key={s} className="chip on" style={{ cursor: "default" }}>{s}</span>)}
+            {pro.services.map((s) => <span key={s} className="chip on" style={{ cursor: "default" }}>{dt(s, lang)}</span>)}
           </div>
           <div className="summary-box">
-            <div className="line"><span>Tarif indicatif</span><span>dès {formatFCFA(pro.priceFrom)}</span></div>
-            <div className="line"><span>Zone</span><span>Rayon 15 km</span></div>
-            <div className="line"><span>Dossier</span><span>Vérifié ✓ (identité, assurance)</span></div>
+            <div className="line"><span>{t("det.priceHint")}</span><span>{t("wiz.fromPrice")} {formatFCFA(pro.priceFrom, lang)}</span></div>
+            <div className="line"><span>{t("det.zone")}</span><span>{t("det.zoneVal")}</span></div>
+            <div className="line"><span>{t("det.file")}</span><span>{t("det.fileVal")}</span></div>
           </div>
-          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => { onClose(); onMission(pro); }}>Demander une mission →</button>
+          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => { onClose(); onMission(pro); }}>{t("det.askMission")}</button>
         </>
       )}
 
       {event && (
         <>
-          <h2>{event.title}</h2>
-          <p className="sub">{event.day} {event.month} · {event.time} · 📍 {event.where}</p>
-          <p style={{ marginBottom: 18 }}>{event.going + (rsvps.has(event.id) ? 1 : 0)} personnes intéressées. Ambiance garantie, apportez bonne humeur et éventuellement un couvert.</p>
+          <h2>{dt(event.title, lang)}</h2>
+          <p className="sub">{event.day} {dt(event.month, lang)} · {event.time} · 📍 {dt(event.where, lang)}</p>
+          <p style={{ marginBottom: 18 }}>{event.going + (rsvps.has(event.id) ? 1 : 0)} {t("det.people")}</p>
           <div className="summary-box">
-            <div className="line"><span>Tarif</span><span>{event.price ?? "Gratuit"}</span></div>
-            <div className="line"><span>Catégorie</span><span>{event.tag}</span></div>
-            <div className="line"><span>Accès</span><span>Ouvert à tous</span></div>
+            <div className="line"><span>{t("det.price")}</span><span>{event.price ?? t("det.free")}</span></div>
+            <div className="line"><span>{t("det.category")}</span><span>{dt(event.tag, lang)}</span></div>
+            <div className="line"><span>{t("det.access")}</span><span>{t("det.accessVal")}</span></div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {event.price && (
               ticketed.has(event.id) ? (
-                <div className="summary-box" style={{ textAlign: "center", fontWeight: 800, color: "var(--sage)" }}>🎟️ Billet confirmé, à bientôt !</div>
+                <div className="summary-box" style={{ textAlign: "center", fontWeight: 800, color: "var(--sage)" }}>{t("det.ticketOk")}</div>
               ) : (
                 <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => { onTicket(event); onClose(); }}>
-                  Réserver ma place · {event.price}
+                  {t("det.bookSeat")} · {event.price}
                 </button>
               )
             )}
@@ -2115,10 +2110,10 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
               style={{ width: "100%" }}
               onClick={() => onRsvp(event.id)}
             >
-              {rsvps.has(event.id) ? "✓ Vous participez · annuler" : "Je participe 🎉"}
+              {rsvps.has(event.id) ? t("det.joined") : t("det.join")}
             </button>
             <button className="btn btn-ghost btn-lg" style={{ width: "100%" }} onClick={() => onICS(event)}>
-              📅 Ajouter à mon agenda
+              {t("det.ics")}
             </button>
           </div>
         </>
@@ -2127,13 +2122,13 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
       {resto && (
         <>
           <h2>{resto.name}</h2>
-          <p className="sub">{resto.cuisine} · <Stars rating={resto.rating} /> {resto.rating} ({resto.reviews} avis) · {resto.open}</p>
-          <div className="rest-dish" style={{ margin: "0 0 18px" }}><b>Menu du jour :</b> {resto.dish} · {formatFCFA(resto.dishPrice)}</div>
+          <p className="sub">{dt(resto.cuisine, lang)} · <Stars rating={resto.rating} /> {resto.rating} ({resto.reviews} {t("det.reviewsCount")}) · {resto.open}</p>
+          <div className="rest-dish" style={{ margin: "0 0 18px" }}><b>{t("footer.menuOfDay")}:</b> {dt(resto.dish, lang)} · {formatFCFA(resto.dishPrice, lang)}</div>
           <div className="summary-box">
-            <div className="line"><span>Réservation</span><span>Gratuite, sans engagement</span></div>
-            <div className="line"><span>Adresse</span><span>Quartier centre, à côté de la pharmacie</span></div>
+            <div className="line"><span>{t("det.bookingFree")}</span><span>{t("det.bookingVal")}</span></div>
+            <div className="line"><span>{t("det.address")}</span><span>{t("det.addressVal")}</span></div>
           </div>
-          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => { onReserve(resto); onClose(); }}>Réserver une table →</button>
+          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => { onReserve(resto); onClose(); }}>{t("det.reserveTable")}</button>
         </>
       )}
     </>

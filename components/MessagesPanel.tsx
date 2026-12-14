@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLang } from "@/lib/i18n";
 
 type Msg = {
   id: number; senderId: string; senderName: string; body: string;
@@ -14,11 +15,13 @@ type Props = {
   onClose: () => void;
 };
 
-function fmtTime(iso: string) {
-  return new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+function fmtTime(iso: string, locale: string) {
+  return new Date(iso).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 export default function MessagesPanel({ missionId, missionCode, peerName, onClose }: Props) {
+  const { t, lang } = useLang();
+  const locale = lang === "en" ? "en-US" : "fr-FR";
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
@@ -32,7 +35,7 @@ export default function MessagesPanel({ missionId, missionCode, peerName, onClos
     try {
       const res = await fetch(`/api/messages?mission=${encodeURIComponent(missionId)}`);
       if (res.status === 409) { setClosed(true); return; }
-      if (!res.ok) { setError("Impossible de charger la conversation."); return; }
+      if (!res.ok) { setError(t("msg.loadError")); return; }
       const j = await res.json();
       setMsgs(j.messages);
       setError("");
@@ -77,7 +80,7 @@ export default function MessagesPanel({ missionId, missionCode, peerName, onClos
       if (res.ok) { setDraft(""); await load(true); }
       else {
         const j = await res.json().catch(() => ({}));
-        setError(j.error ?? "Envoi impossible.");
+        setError(j.error ?? t("msg.sendError"));
       }
     } finally {
       setSending(false);
@@ -85,32 +88,32 @@ export default function MessagesPanel({ missionId, missionCode, peerName, onClos
   };
 
   return (
-    <div className="msg-panel" role="dialog" aria-label={`Conversation avec ${peerName}`}>
+    <div className="msg-panel" role="dialog" aria-label={t("msg.aria", { name: peerName })}>
       <div className="msg-head">
         <div>
           <b>💬 {peerName}</b>
           {missionCode && <div className="mc-sub">Mission {missionCode}</div>}
         </div>
-        <button className="icon-btn" onClick={onClose} aria-label="Fermer">✕</button>
+        <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>✕</button>
       </div>
 
       <div className="msg-list">
-        {loading && <p className="mc-sub" style={{ textAlign: "center", padding: 20 }}>Chargement…</p>}
+        {loading && <p className="mc-sub" style={{ textAlign: "center", padding: 20 }}>{t("msg.loading")}</p>}
         {!loading && msgs.length === 0 && !closed && (
           <p className="mc-sub" style={{ textAlign: "center", padding: 20 }}>
-            Aucun message. Dites bonjour à {peerName} 👋
+            {t("msg.empty", { name: peerName })}
           </p>
         )}
         {closed && (
           <p className="mc-sub" style={{ textAlign: "center", padding: 20 }}>
-            Mission clôturée : la messagerie est fermée.
+            {t("msg.closed")}
           </p>
         )}
         {msgs.map((m) => (
           <div key={m.id} className={`msg-bubble${m.mine ? " mine" : ""}`}>
             {!m.mine && <div className="msg-sender">{m.senderName}</div>}
             <div className="msg-body">{m.body}</div>
-            <div className="msg-time">{fmtTime(m.createdAt)}</div>
+            <div className="msg-time">{fmtTime(m.createdAt, locale)}</div>
           </div>
         ))}
         <div ref={bottomRef} />
@@ -126,9 +129,9 @@ export default function MessagesPanel({ missionId, missionCode, peerName, onClos
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder={`Écrire à ${peerName}…`}
+            placeholder={t("msg.placeholder", { name: peerName })}
             maxLength={1000}
-            aria-label="Votre message"
+            aria-label={t("msg.inputAria")}
           />
           <button className="btn btn-primary btn-sm" type="submit" disabled={sending || !draft.trim()}>
             {sending ? "…" : "➤"}

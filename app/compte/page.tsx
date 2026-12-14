@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ARTISANS, EVENTS, PROS, RESTAURANTS, formatFCFA } from "@/lib/data";
+import { dt } from "@/lib/i18n-data";
+import { useLang } from "@/lib/i18n";
 import Stars from "@/components/Stars";
 import AuthModal, { type AuthUser } from "@/components/AuthModal";
 import MessagesPanel from "@/components/MessagesPanel";
@@ -28,6 +30,7 @@ const ADDRESSES = [
 ];
 
 export default function ComptePage() {
+  const { t, lang } = useLang();
   const [missions, setMissions] = useState<Mission[]>([]);
   const [resas, setResas] = useState<Resa[]>([]);
   const [billets, setBillets] = useState<string[]>([]);
@@ -148,11 +151,11 @@ export default function ComptePage() {
       body: JSON.stringify({ proId, rating, comment: comment.trim() }),
     }).catch(() => {});
     setComment(""); setRating(5);
-    showToast("Merci pour votre avis ! Il aide tout le quartier ❤️");
+    showToast(t("page.avisThanks"));
   };
   const submitAvis = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!comment.trim()) { showToast("Écrivez un petit mot pour le pro 💬"); return; }
+    if (!comment.trim()) { showToast(t("page.avisEmpty")); return; }
     // Un avis est une participation : compte requis
     if (!user) {
       pendingAvis.current = true;
@@ -171,16 +174,16 @@ export default function ComptePage() {
         body: JSON.stringify({ status }),
       });
       if (res.ok) setMissions((prev) => prev.map((m) => (m.id === id ? { ...m, status } : m)));
-      else showToast("Action impossible sur cette mission.");
-    } catch { showToast("Problème réseau."); }
+      else showToast(t("page.actionImpossible"));
+    } catch { showToast(t("page.netError")); }
   };
 
   const MISSION_STATUS: Record<string, { label: string; cls: string }> = {
-    ouverte: { label: "En attente de pro", cls: "" },
-    acceptee: { label: "Acceptée par le pro", cls: "acceptee" },
-    refusee: { label: "Refusée", cls: "refusee" },
-    terminee: { label: "Terminée ✓", cls: "acceptee" },
-    annulee: { label: "Annulée", cls: "refusee" },
+    ouverte: { label: t("page.stOuverte"), cls: "" },
+    acceptee: { label: t("page.stAcceptee"), cls: "acceptee" },
+    refusee: { label: t("page.stRefusee"), cls: "refusee" },
+    terminee: { label: t("page.stTerminee"), cls: "acceptee" },
+    annulee: { label: t("page.stAnnulee"), cls: "refusee" },
   };
 
   const cancelResa = (id: string, resto: string) => {
@@ -189,14 +192,14 @@ export default function ComptePage() {
     try { localStorage.setItem("tadaa-resas", JSON.stringify(next)); } catch {}
     // Suppression côté serveur aussi (best effort)
     fetch(`/api/reservations/${id}`, { method: "DELETE" }).catch(() => {});
-    showToast(`Réservation chez ${resto} annulée.`);
+    showToast(t("page.resaCancelled", { name: resto }));
   };
 
   const removeFav = (id: string) => {
     const next = favs.filter((f) => f !== id);
     setFavs(next);
     try { localStorage.setItem("tadaa-favs", JSON.stringify(next)); } catch {}
-    showToast("Retiré des favoris.");
+    showToast(t("page.favRemoved"));
   };
 
   if (!hydrated) return <div className="wrap" style={{ padding: "120px 24px" }}><div className="skel skel-row" /></div>;
@@ -205,29 +208,29 @@ export default function ComptePage() {
     <>
       <div className="page-hero">
         <div className="wrap">
-          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
+          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>{t("page.back")}</a>
           <div className="profile-card">
             <div className="profile-ava">{user ? user.name.charAt(0).toUpperCase() : "A"}</div>
             <div>
-              <h1>{user ? user.name : "Invité·e"} {user?.role === "pro" && <span className="badge" style={{ verticalAlign: "middle", marginLeft: 8 }}>Pro</span>}{user?.role === "admin" && <span className="badge new" style={{ verticalAlign: "middle", marginLeft: 8 }}>Admin</span>}</h1>
+              <h1>{user ? user.name : t("page.guest")} {user?.role === "pro" && <span className="badge" style={{ verticalAlign: "middle", marginLeft: 8 }}>Pro</span>}{user?.role === "admin" && <span className="badge new" style={{ verticalAlign: "middle", marginLeft: 8 }}>Admin</span>}</h1>
               <p className="sub">
                 {user
-                  ? `${user.email} · Membre depuis ${new Date(user.created_at ?? Date.now()).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}`
-                  : "Membre démo · vos données restent sur cet appareil"}
-                {" · "}Quartier Akwa
-                {user?.role === "pro" && <> · <a href="/pro" style={{ color: "var(--terra)", fontWeight: 800 }}>Espace pro →</a></>}
-                {user?.role === "admin" && <> · <a href="/admin" style={{ color: "var(--terra)", fontWeight: 800 }}>Administration →</a></>}
+                  ? `${user.email} · ${t("page.memberSince", { date: new Date(user.created_at ?? Date.now()).toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { month: "long", year: "numeric" }) })}`
+                  : t("page.demoMember")}
+                {" · "}{t("page.neighborhood")}
+                {user?.role === "pro" && <> · <a href="/pro" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("page.proSpaceLink")}</a></>}
+                {user?.role === "admin" && <> · <a href="/admin" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("page.adminLink")}</a></>}
               </p>
               {!user && (
                 <p className="sub" style={{ marginTop: 8 }}>
-                  <a href="/inscription" style={{ color: "var(--terra)", fontWeight: 800 }}>Créez un compte</a> ou{" "}
-                  <a href="/connexion" style={{ color: "var(--terra)", fontWeight: 800 }}>connectez-vous</a> pour synchroniser vos missions.
+                  <a href="/inscription" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("page.createAccount")}</a> {t("page.orLogin")}{" "}
+                  <a href="/connexion" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("page.loginLink")}</a> {t("page.syncMissions")}
                 </p>
               )}
               <div className="profile-meta">
-                <span><b>{missions.length}</b> mission{missions.length > 1 ? "s" : ""}</span>
-                <span><b>{favItems.length}</b> favori{favItems.length > 1 ? "s" : ""}</span>
-                <span><b>{avis.length}</b> avis donné{avis.length > 1 ? "s" : ""}</span>
+                <span><b>{missions.length}</b> {t("page.missionsCount")}</span>
+                <span><b>{favItems.length}</b> {t("page.favsCount")}</span>
+                <span><b>{avis.length}</b> {t("page.avisCount")}</span>
               </div>
             </div>
           </div>
@@ -238,7 +241,7 @@ export default function ComptePage() {
         <div className="compte-col">
           {convs.length > 0 && (
             <>
-              <h2>💬 Messages</h2>
+              <h2>{t("page.messages")}</h2>
               {convs.map((c) => (
                 <button
                   key={c.missionId}
@@ -257,8 +260,8 @@ export default function ComptePage() {
               ))}
             </>
           )}
-          <h2>📋 Mes missions</h2>
-          {missions.length === 0 && <div className="mini-card"><p className="mc-sub">Aucune mission pour l'instant. <a href="/#mission" style={{ color: "var(--terra)", fontWeight: 800 }}>Lancez votre première mission →</a></p></div>}
+          <h2>{t("page.myMissions")}</h2>
+          {missions.length === 0 && <div className="mini-card"><p className="mc-sub">{t("page.missionsEmpty")} <a href="/#mission" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("page.missionsEmptyLink")}</a></p></div>}
           {missions.map((m) => {
             const st = MISSION_STATUS[m.status ?? "ouverte"] ?? MISSION_STATUS.ouverte;
             return (
@@ -266,10 +269,10 @@ export default function ComptePage() {
                 <div className="mc-top">
                   <div>
                     <b>{m.description}</b>
-                    <div className="mc-sub">{m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}{m.proId ? ` · ${PROS.find((p) => p.id === m.proId)?.name ?? "Pro"}` : ""}</div>
+                    <div className="mc-sub">{m.id} · {new Date(m.createdAt).toLocaleDateString(lang === "en" ? "en-US" : "fr-FR")}{m.proId ? ` · ${PROS.find((p) => p.id === m.proId)?.name ?? "Pro"}` : ""}</div>
                     {(m.estimation != null || m.payMethod) && (
                       <div className="mc-sub" style={{ color: "var(--sage)", fontWeight: 800 }}>
-                        {m.estimation != null ? formatFCFA(m.estimation) : ""}{m.estimation != null && m.payMethod ? " · " : ""}{m.payMethod ?? ""}
+                        {m.estimation != null ? formatFCFA(m.estimation, lang) : ""}{m.estimation != null && m.payMethod ? " · " : ""}{m.payMethod ? dt(m.payMethod, lang) : ""}
                       </div>
                     )}
                     {m.status && <span className={`status-chip ${st.cls}`} style={{ marginTop: 6, display: "inline-block" }}>{st.label}</span>}
@@ -278,23 +281,23 @@ export default function ComptePage() {
                     <div style={{ display: "flex", gap: 6 }}>
                       <button
                         className="code-mini"
-                        title="Copier le code de fin"
+                        title={t("miss.copyTitle")}
                         onClick={() => {
                           navigator.clipboard?.writeText(m.code).catch(() => {});
-                          showToast(`Code ${m.code} copié 📋`);
+                          showToast(t("page.codeCopied", { code: m.code }));
                         }}
                       >{m.code}</button>
                       {m.proId && !["annulee", "refusee"].includes(m.status ?? "") && (
                         <button
                           className="icon-btn"
-                          title={`Contacter ${PROS.find((p) => p.id === m.proId)?.name ?? "le pro"}`}
-                          aria-label="Contacter le pro"
-                          onClick={() => setChat({ id: m.id, code: m.code, peer: PROS.find((p) => p.id === m.proId)?.name ?? "Le pro" })}
+                          title={t("page.contactPro", { name: PROS.find((p) => p.id === m.proId)?.name ?? t("page.thePro") })}
+                          aria-label={t("page.contactPro", { name: t("page.thePro") })}
+                          onClick={() => setChat({ id: m.id, code: m.code, peer: PROS.find((p) => p.id === m.proId)?.name ?? t("page.thePro") })}
                         >💬</button>
                       )}
                     </div>
                     {m.status === "acceptee" && (
-                      <button className="btn btn-ghost btn-sm" onClick={() => setMissionStatus(m.id, "terminee")}>Terminée ✓</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => setMissionStatus(m.id, "terminee")}>{t("page.done")}</button>
                     )}
                     {m.status === "terminee" && m.proId && (
                       <button
@@ -303,10 +306,10 @@ export default function ComptePage() {
                           setProId(m.proId!);
                           document.getElementById("avis-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
                         }}
-                      >⭐ Noter {PROS.find((p) => p.id === m.proId)?.name ?? "le pro"}</button>
+                      >{t("page.ratePro", { name: PROS.find((p) => p.id === m.proId)?.name ?? t("page.thePro") })}</button>
                     )}
                     {(m.status === "ouverte" || m.status === "acceptee") && (
-                      <button className="btn btn-ghost btn-sm" onClick={() => setMissionStatus(m.id, "annulee")}>Annuler</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => setMissionStatus(m.id, "annulee")}>{t("page.cancel")}</button>
                     )}
                   </div>
                 </div>
@@ -314,64 +317,66 @@ export default function ComptePage() {
             );
           })}
 
-          <h2 style={{ marginTop: 28 }}>❤️ Mes favoris</h2>
-          {favItems.length === 0 && <div className="mini-card"><p className="mc-sub">Touchez le cœur sur vos coups de cœur pour les retrouver ici.</p></div>}
+          <h2 style={{ marginTop: 28 }}>{t("page.myFavs")}</h2>
+          {favItems.length === 0 && <div className="mini-card"><p className="mc-sub">{t("page.favsEmpty")}</p></div>}
           {favItems.map(({ id, item: it }) => {
-            const priceTxt = "priceLabel" in it ? it.priceLabel
-              : "dishPrice" in it && it.dishPrice != null ? `menu ${formatFCFA(it.dishPrice)}`
-              : "price" in it ? (typeof it.price === "number" ? formatFCFA(it.price) : it.price)
-              : it.priceFrom != null ? `dès ${formatFCFA(it.priceFrom)}` : null;
+            const priceTxt = "priceLabel" in it ? dt(it.priceLabel ?? "", lang)
+              : "dishPrice" in it && it.dishPrice != null ? t("page.menuPrice", { price: formatFCFA(it.dishPrice, lang) })
+              : "price" in it ? (typeof it.price === "number" ? formatFCFA(it.price, lang) : String(it.price))
+              : it.priceFrom != null ? `${t("wiz.fromPrice")} ${formatFCFA(it.priceFrom, lang)}` : null;
+            const subTxt = dt(it.craft ?? it.cuisine ?? it.job ?? it.where ?? "", lang);
+            const titleTxt = dt(it.name ?? it.title ?? "", lang);
             return (
               <div className="mini-card" key={id}>
                 <div className="mc-top">
-                  <div><b>{it.name ?? it.title}</b><div className="mc-sub">{it.craft ?? it.cuisine ?? it.job ?? it.where ?? ""}</div></div>
+                  <div><b>{titleTxt}</b><div className="mc-sub">{subTxt}</div></div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     {priceTxt && <span className="price">{priceTxt}</span>}
-                    <button className="icon-btn" onClick={() => removeFav(id)} aria-label="Retirer des favoris" title="Retirer">✕</button>
+                    <button className="icon-btn" onClick={() => removeFav(id)} aria-label={t("common.remove")} title={t("common.remove")}>✕</button>
                   </div>
                 </div>
               </div>
             );
           })}
 
-          <h2 style={{ marginTop: 28 }}>🍽️ Mes réservations</h2>
-          {resas.length === 0 && <div className="mini-card"><p className="mc-sub">Aucune table réservée pour l'instant.</p></div>}
+          <h2 style={{ marginTop: 28 }}>{t("page.myResas")}</h2>
+          {resas.length === 0 && <div className="mini-card"><p className="mc-sub">{t("page.resasEmpty")}</p></div>}
           {resas.map((r) => (
             <div className="mini-card" key={r.id}>
               <div className="mc-top">
-                <div><b>{r.resto}</b><div className="mc-sub">{r.date} · {r.slot} · {r.guests} pers. · {r.id}</div></div>
-                <button className="icon-btn" onClick={() => cancelResa(r.id, r.resto)} aria-label={`Annuler la réservation chez ${r.resto}`} title="Annuler">✕</button>
+                <div><b>{r.resto}</b><div className="mc-sub">{r.date} · {r.slot} · {r.guests} {r.guests > 1 ? t("common.people") : t("common.person")} · {r.id}</div></div>
+                <button className="icon-btn" onClick={() => cancelResa(r.id, r.resto)} aria-label={t("page.cancelResa", { name: r.resto })} title={t("page.cancel")}>✕</button>
               </div>
             </div>
           ))}
 
-          <h2 style={{ marginTop: 28 }}>🧺 Mes commandes</h2>
-          {orders.length === 0 && <div className="mini-card"><p className="mc-sub">Aucune commande pour l'instant. <a href="/#artisans" style={{ color: "var(--terra)", fontWeight: 800 }}>Voir les créations →</a></p></div>}
+          <h2 style={{ marginTop: 28 }}>{t("page.myOrders")}</h2>
+          {orders.length === 0 && <div className="mini-card"><p className="mc-sub">{t("page.ordersEmpty")} <a href="/#artisans" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("page.seeCrafts")}</a></p></div>}
           {orders.map((o) => (
             <div className="mini-card" key={o.id}>
               <div className="mc-top">
                 <div>
                   <b>{o.items.map((i) => `${i.name} ×${i.qty}`).join(", ")}</b>
-                  <div className="mc-sub">{o.id} · {new Date(o.createdAt).toLocaleDateString("fr-FR")}</div>
+                  <div className="mc-sub">{o.id} · {new Date(o.createdAt).toLocaleDateString(lang === "en" ? "en-US" : "fr-FR")}</div>
                 </div>
                 <div style={{ textAlign: "right" }}>
-                  <span className="price">{formatFCFA(o.total)}</span>
-                  <div><span className="badge">{o.status === "envoyee" ? "Envoyée ✓" : o.status}</span></div>
+                  <span className="price">{formatFCFA(o.total, lang)}</span>
+                  <div><span className="badge">{o.status === "envoyee" ? t("page.orderSent") : o.status}</span></div>
                 </div>
               </div>
             </div>
           ))}
 
-          <h2 style={{ marginTop: 28 }}>🎟️ Mes billets</h2>
-          {billets.length === 0 && <div className="mini-card"><p className="mc-sub">Aucun billet pour l'instant. <a href="/#evenements" style={{ color: "var(--terra)", fontWeight: 800 }}>Voir les événements →</a></p></div>}
+          <h2 style={{ marginTop: 28 }}>{t("page.myTickets")}</h2>
+          {billets.length === 0 && <div className="mini-card"><p className="mc-sub">{t("page.ticketsEmpty")} <a href="/#evenements" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("page.seeEvents")}</a></p></div>}
           {billets.map((id) => {
             const e = EVENTS.find((x) => x.id === id);
             if (!e) return null;
             return (
               <div className="mini-card" key={id}>
                 <div className="mc-top">
-                  <div><b>{e.emoji} {e.title}</b><div className="mc-sub">{e.day} {e.month} · {e.time} · {e.where}</div></div>
-                  <span className="badge">Billet ✓</span>
+                  <div><b>{e.emoji} {dt(e.title, lang)}</b><div className="mc-sub">{e.day} {dt(e.month, lang)} · {e.time} · {dt(e.where, lang)}</div></div>
+                  <span className="badge">{t("page.ticketBadge")}</span>
                 </div>
               </div>
             );
@@ -379,37 +384,38 @@ export default function ComptePage() {
         </div>
 
         <div className="compte-col">
-          <h2>⭐ Laisser un avis</h2>
+          <h2>{t("page.leaveAvis")}</h2>
           {!user && (
             <p className="mc-sub" style={{ marginBottom: 12 }}>
-              Les avis sont réservés aux membres : <a href="#" onClick={(e) => { e.preventDefault(); setAuthMode("login"); setAuthOpen(true); }} style={{ color: "var(--terra)", fontWeight: 800 }}>connectez-vous</a> ou <a href="/inscription" style={{ color: "var(--terra)", fontWeight: 800 }}>créez un compte</a> pour publier.
+              {t("page.avisMembers")} <a href="#" onClick={(e) => { e.preventDefault(); setAuthMode("login"); setAuthOpen(true); }} style={{ color: "var(--terra)", fontWeight: 800 }}>{t("page.loginLink")}</a> {t("page.orLogin")}{" "}
+              <a href="/inscription" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("page.createAccount")}</a> {t("page.publishAvis")}
             </p>
           )}
           <form className="avis-form mini-card" id="avis-form" onSubmit={submitAvis}>
             <div className="field">
-              <label htmlFor="avis-pro">Pour quel pro ?</label>
+              <label htmlFor="avis-pro">{t("page.forWhichPro")}</label>
               <select id="avis-pro" value={proId} onChange={(e) => setProId(e.target.value)}>
-                {PROS.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.job}</option>)}
+                {PROS.map((p) => <option key={p.id} value={p.id}>{p.name} · {dt(p.job, lang)}</option>)}
               </select>
             </div>
             <div className="field">
-              <label>Votre note</label>
+              <label>{t("page.yourRating")}</label>
               <div className="stars-input">
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <button type="button" key={n} className={n <= rating ? "on" : ""} onClick={() => setRating(n)} aria-label={`${n} étoile${n > 1 ? "s" : ""}`} aria-pressed={n === rating}>★</button>
+                  <button type="button" key={n} className={n <= rating ? "on" : ""} onClick={() => setRating(n)} aria-label={t("page.starsAria", { n: String(n) })} aria-pressed={n === rating}>★</button>
                 ))}
               </div>
             </div>
             <div className="field">
-              <label htmlFor="avis-text">Votre avis</label>
-              <textarea id="avis-text" placeholder="Ponctualité, travail soigné, gentillesse…" value={comment} onChange={(e) => setComment(e.target.value)} />
+              <label htmlFor="avis-text">{t("page.yourAvis")}</label>
+              <textarea id="avis-text" placeholder={t("page.avisPh")} value={comment} onChange={(e) => setComment(e.target.value)} />
             </div>
-            <button className="btn btn-primary" type="submit">Publier mon avis</button>
+            <button className="btn btn-primary" type="submit">{t("page.publishBtn")}</button>
           </form>
 
           {avis.length > 0 && (
             <>
-              <h2 style={{ marginTop: 28 }}>Mes avis publiés</h2>
+              <h2 style={{ marginTop: 28 }}>{t("page.myAvis")}</h2>
               {avis.map((a) => (
                 <div className="review-card" key={a.id} style={{ marginBottom: 12 }}>
                   <div className="review-head">
@@ -422,13 +428,13 @@ export default function ComptePage() {
             </>
           )}
 
-          <h2 style={{ marginTop: 28 }}>📍 Mes adresses</h2>
+          <h2 style={{ marginTop: 28 }}>{t("page.myAddresses")}</h2>
           {ADDRESSES.map((a) => (
             <div className="addr-card" key={a.label}>
               <span className="a-ico">{a.def ? "🏠" : "🏢"}</span>
               <div style={{ flex: 1 }}>
-                <b>{a.label} {a.def && <span className="def">Par défaut</span>}</b>
-                <span>{a.detail}</span>
+                <b>{dt(a.label, lang)} {a.def && <span className="def">{t("page.defaultAddr")}</span>}</b>
+                <span>{dt(a.detail, lang)}</span>
               </div>
             </div>
           ))}
@@ -440,7 +446,7 @@ export default function ComptePage() {
                 await fetch("/api/auth/logout", { method: "POST" });
                 window.location.href = "/";
               }}
-            >Se déconnecter</button>
+            >{t("page.logout")}</button>
           )}
         </div>
       </div>
