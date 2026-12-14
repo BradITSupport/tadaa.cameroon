@@ -3,8 +3,11 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PROS } from "@/lib/data";
+import { dt } from "@/lib/i18n-data";
+import { useLang } from "@/lib/i18n";
 
 function InscriptionForm() {
+  const { t, lang } = useLang();
   const router = useRouter();
   const params = useSearchParams();
   const [role, setRole] = useState<"user" | "pro">(params.get("role") === "pro" ? "pro" : "user");
@@ -26,11 +29,11 @@ function InscriptionForm() {
         body: JSON.stringify({ name, email, password, role, proId: role === "pro" ? proId : undefined }),
       });
       const data = await res.json();
-      if (!res.ok) { setError(data.error ?? "Erreur lors de l'inscription."); return; }
+      if (!res.ok) { setError(data.error ?? t("authpg.regErr")); return; }
       router.push(role === "pro" ? "/pro" : "/compte");
       router.refresh();
     } catch {
-      setError("Problème réseau. Réessayez.");
+      setError(t("authpg.netErr"));
     } finally {
       setLoading(false);
     }
@@ -39,23 +42,23 @@ function InscriptionForm() {
   return (
     <section className="page-hero">
       <div className="wrap" style={{ maxWidth: 460 }}>
-        <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
-        <h1>Créer votre <em>compte</em></h1>
-        <p>Rejoignez le quartier : missions, réservations et avis au même endroit.</p>
+        <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>{t("page.back")}</a>
+        <h1>{t("authpg.regTitle")}</h1>
+        <p>{t("authpg.regSub")}</p>
         <div className="auth-tabs" role="tablist" style={{ marginTop: 20 }}>
-          <button type="button" role="tab" aria-selected={role === "user"} className={role === "user" ? "on" : ""} onClick={() => setRole("user")}>🏠 Membre</button>
-          <button type="button" role="tab" aria-selected={role === "pro"} className={role === "pro" ? "on" : ""} onClick={() => setRole("pro")}>🛠️ Pro</button>
+          <button type="button" role="tab" aria-selected={role === "user"} className={role === "user" ? "on" : ""} onClick={() => setRole("user")}>{t("authpg.member")}</button>
+          <button type="button" role="tab" aria-selected={role === "pro"} className={role === "pro" ? "on" : ""} onClick={() => setRole("pro")}>{t("authpg.pro")}</button>
         </div>
         <form className="avis-form mini-card" onSubmit={submit}>
           <div className="field">
-            <label htmlFor="reg-name">{role === "pro" ? "Nom du pro / artisan" : "Nom complet"}</label>
+            <label htmlFor="reg-name">{role === "pro" ? t("authpg.proName") : t("authpg.fullName")}</label>
             <input id="reg-name" type="text" autoComplete="name" required minLength={2} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={role === "pro" ? "Serge M. · Plombier" : "Awa Mballa"} />
           </div>
           {role === "pro" && (
             <div className="field">
-              <label htmlFor="reg-pro">Votre profil pro</label>
+              <label htmlFor="reg-pro">{t("authpg.proProfile")}</label>
               <select id="reg-pro" value={proId} onChange={(e) => setProId(e.target.value)}>
-                {PROS.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.job}</option>)}
+                {PROS.map((p) => <option key={p.id} value={p.id}>{p.name} · {dt(p.job, lang)}</option>)}
               </select>
             </div>
           )}
@@ -64,12 +67,12 @@ function InscriptionForm() {
             <input id="reg-email" type="email" autoComplete="email" required maxLength={120} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="awa@exemple.cm" />
           </div>
           <div className="field">
-            <label htmlFor="reg-pass">Mot de passe</label>
-            <input id="reg-pass" type="password" autoComplete="new-password" required minLength={8} maxLength={100} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="8 caractères minimum" />
+            <label htmlFor="reg-pass">{t("authpg.password")}</label>
+            <input id="reg-pass" type="password" autoComplete="new-password" required minLength={8} maxLength={100} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("authpg.passPh")} />
           </div>
           {error && <p role="alert" style={{ color: "#B3382E", fontWeight: 700, fontSize: 14 }}>{error}</p>}
-          <button className="btn btn-primary" type="submit" disabled={loading}>{loading ? "Création…" : role === "pro" ? "Créer mon espace pro" : "Créer mon compte"}</button>
-          <p className="mc-sub" style={{ marginTop: 12 }}>Déjà membre ? <a href="/connexion" style={{ color: "var(--terra)", fontWeight: 800 }}>Se connecter →</a></p>
+          <button className="btn btn-primary" type="submit" disabled={loading}>{loading ? t("authpg.creating") : role === "pro" ? t("authpg.createPro") : t("authpg.createAccount")}</button>
+          <p className="mc-sub" style={{ marginTop: 12 }}>{t("authpg.haveAccount")} <a href="/connexion" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("authpg.loginBtn")}</a></p>
         </form>
       </div>
     </section>

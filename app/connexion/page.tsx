@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLang } from "@/lib/i18n";
 
 export default function ConnexionPage() {
+  const { t } = useLang();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,12 +23,12 @@ export default function ConnexionPage() {
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
-      if (!res.ok) { setError(data.error ?? "Erreur de connexion."); return; }
+      if (!res.ok) { setError(data.error ?? t("authpg.loginErr")); return; }
       const role = data?.user?.role;
       router.push(role === "pro" ? "/pro" : role === "admin" ? "/admin" : "/compte");
       router.refresh();
     } catch {
-      setError("Problème réseau. Réessayez.");
+      setError(t("authpg.netErr"));
     } finally {
       setLoading(false);
     }
@@ -35,21 +37,21 @@ export default function ConnexionPage() {
   return (
     <section className="page-hero">
       <div className="wrap" style={{ maxWidth: 460 }}>
-        <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
-        <h1>Bon <em>retour</em></h1>
-        <p>Retrouvez vos missions, réservations et favoris.</p>
+        <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>{t("page.back")}</a>
+        <h1>{t("authpg.loginTitle")}</h1>
+        <p>{t("authpg.loginSub")}</p>
         <form className="avis-form mini-card" onSubmit={submit} style={{ marginTop: 24 }}>
           <div className="field">
             <label htmlFor="login-email">Email</label>
             <input id="login-email" type="email" autoComplete="email" required maxLength={120} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="awa@exemple.cm" />
           </div>
           <div className="field">
-            <label htmlFor="login-pass">Mot de passe</label>
+            <label htmlFor="login-pass">{t("authpg.password")}</label>
             <input id="login-pass" type="password" autoComplete="current-password" required maxLength={100} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
           </div>
           {error && <p role="alert" style={{ color: "#B3382E", fontWeight: 700, fontSize: 14 }}>{error}</p>}
-          <button className="btn btn-primary" type="submit" disabled={loading}>{loading ? "Connexion…" : "Se connecter"}</button>
-          <p className="mc-sub" style={{ marginTop: 12 }}>Pas encore de compte ? <a href="/inscription" style={{ color: "var(--terra)", fontWeight: 800 }}>Créer un compte →</a></p>
+          <button className="btn btn-primary" type="submit" disabled={loading}>{loading ? t("authpg.loggingIn") : t("authpg.loginCta")}</button>
+          <p className="mc-sub" style={{ marginTop: 12 }}>{t("authpg.noAccount")} <a href="/inscription" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("authpg.createLink")}</a></p>
         </form>
       </div>
     </section>
