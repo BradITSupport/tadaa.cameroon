@@ -18,9 +18,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // suppressHydrationWarning : le script inline pose data-theme et initLang
+  // pose lang avant hydratation (localStorage), volontairement différents du SSR
   return (
-    {/* suppressHydrationWarning : le script inline pose data-theme et initLang
-        pose lang avant hydratation (localStorage), volontairement différents du SSR */}
     <html lang="fr" suppressHydrationWarning>
       <head>
         <script
