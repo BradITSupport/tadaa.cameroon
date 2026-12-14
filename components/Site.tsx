@@ -192,7 +192,6 @@ export default function Site() {
   const [rsvps, setRsvps] = useState<Set<string>>(new Set());
   const [missionsOpen, setMissionsOpen] = useState(false);
   const [newsletter, setNewsletter] = useState("");
-  const [showTop, setShowTop] = useState(false);
   const [dark, setDark] = useState(false);
   const [zone, setZone] = useState<Quartier>("Tous");
   const [zoneOpen, setZoneOpen] = useState(false);
@@ -351,13 +350,6 @@ export default function Site() {
     document.querySelectorAll<HTMLElement>(".reveal:not(.in)").forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [loading, query, craft, sortBy, zone]);
-
-  // Bouton retour en haut
-  useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 600);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // Mode sombre : applique le thème et persiste
   useEffect(() => {
@@ -1002,11 +994,6 @@ export default function Site() {
         )}
       </div>
 
-      {/* Retour en haut */}
-      <button className={`to-top${showTop ? " on" : ""}`} onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label="Retour en haut">
-        ↑
-      </button>
-
       {/* Espace pro */}
       <div className={`overlay${proOpen ? " on" : ""}`} onClick={() => setProOpen(false)} />
       <aside className={`drawer${proOpen ? " on" : ""}`} aria-label="Espace professionnel">
@@ -1147,16 +1134,24 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
   user: { name: string; email: string; role?: string; proId?: string | null } | null;
 }) {
   const { t, lang, setLang } = useLang();
+  const [userMenu, setUserMenu] = useState(false);
   // Ferme les panneaux au clic en dehors (le backdrop-filter du header piège le position:fixed)
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
       const t = e.target as HTMLElement;
       if (zoneOpen && !t.closest(".zone-wrap")) setZoneOpen(false);
       if (notifOpen && !t.closest(".notif-wrap")) setNotifOpen(false);
+      if (userMenu && !t.closest(".avatar-wrap")) setUserMenu(false);
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
-  }, [zoneOpen, notifOpen, setZoneOpen, setNotifOpen]);
+  }, [zoneOpen, notifOpen, userMenu, setZoneOpen, setNotifOpen]);
+
+  const logout = async () => {
+    setUserMenu(false);
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    window.location.href = "/";
+  };
 
   return (
     <header className="header">
@@ -1175,6 +1170,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
             <button onClick={() => { onFavs(); onMenu(); }}>❤️ {t("drawer.favs")}{favCount > 0 ? ` (${favCount})` : ""}</button>
             <button onClick={() => { onPro(); onMenu(); }}>🛠️ Espace pro</button>
             <a href="/compte" onClick={onMenu}>👤 Mon compte</a>
+            {!user && <a href="/inscription" onClick={onMenu}>✨ Créer un compte</a>}
           </div>
         </nav>
         <div className="header-actions">
@@ -1242,11 +1238,29 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9C1 8.5 3 5 6.5 5c2 0 3.5 1 4.5 2.5C12 6 13.5 5 15.5 5 19 5 21 8.5 20.5 12c-1 4.3-8.5 9-8.5 9z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
             {favCount > 0 && <span className="badge-count" key={favCount}>{favCount}</span>}
           </button>
-          {user ? (
-            <a className="avatar" href={user.role === "pro" ? "/pro" : user.role === "admin" ? "/admin" : "/compte"} aria-label={`Mon compte : ${user.name}`} title={user.name}>{user.name.charAt(0).toUpperCase()}</a>
-          ) : (
-            <a className="avatar avatar-guest" href="/connexion" aria-label="Se connecter" title="Connexion / Inscription">?</a>
-          )}
+          <div className="avatar-wrap">
+            {user ? (
+              <button
+                className="avatar avatar-btn"
+                onClick={() => setUserMenu((v) => !v)}
+                aria-label={`Menu du compte : ${user.name}`}
+                aria-expanded={userMenu}
+                title={user.name}
+              >{user.name.charAt(0).toUpperCase()}</button>
+            ) : (
+              <a className="avatar avatar-guest" href="/connexion" aria-label="Se connecter" title="Connexion / Inscription">?</a>
+            )}
+            {user && userMenu && (
+              <div className="user-menu" role="menu">
+                <div className="um-head"><b>{user.name}</b><span>{user.email}</span></div>
+                <a href={user.role === "pro" ? "/pro" : user.role === "admin" ? "/admin" : "/compte"} role="menuitem" onClick={() => setUserMenu(false)}>
+                  {user.role === "pro" ? "🛠️ Espace pro" : user.role === "admin" ? "🛡️ Administration" : "👤 Mon compte"}
+                </a>
+                {user.role !== "admin" && <a href="/compte" role="menuitem" onClick={() => setUserMenu(false)}>📋 Mes missions & réservations</a>}
+                <button role="menuitem" onClick={logout}>🚪 Se déconnecter</button>
+              </div>
+            )}
+          </div>
           <button className="burger" onClick={onMenu} aria-label="Menu" aria-expanded={menuOpen}><span /><span /><span /></button>
         </div>
       </div>
