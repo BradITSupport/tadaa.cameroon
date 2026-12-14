@@ -225,6 +225,7 @@ export default function Site() {
       const tag = (e.target as HTMLElement).tagName;
       if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) {
         e.preventDefault();
+        setSearchOpen(true);
         document.getElementById("globalSearch")?.focus();
       }
       if (e.key === "Escape") closeAll();
@@ -441,7 +442,9 @@ export default function Site() {
 
   const scrollTo = (id: string) => {
     setMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(id)?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
   };
 
   return (
@@ -471,7 +474,7 @@ export default function Site() {
         onReadAll={() => setNotifs((prev) => prev.map((n) => ({ ...n, read: true })))}
         onReadOne={(id) => setNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))}
         unreadCount={notifs.filter((n) => !n.read).length}
-        onPro={() => setProOpen(true)}
+        onPro={() => { setCartOpen(false); setFavOpen(false); setMissionsOpen(false); setProOpen(true); }}
         searchOpen={searchOpen}
       />
 
@@ -728,7 +731,7 @@ export default function Site() {
       </div>
 
       {/* Retour en haut */}
-      <button className={`to-top${showTop ? " on" : ""}`} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Retour en haut">
+      <button className={`to-top${showTop ? " on" : ""}`} onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label="Retour en haut">
         ↑
       </button>
 
@@ -901,7 +904,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
                 {notifs.map((n) => (
                   <div key={n.id} className={`notif-item${n.read ? "" : " unread"}`} role="button" tabIndex={0}
                     onClick={() => onReadOne(n.id)}
-                    onKeyDown={(e) => e.key === "Enter" && onReadOne(n.id)}
+                    onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&& onReadOne(n.id)}
                     style={{ cursor: "pointer" }}>
                     <span className="ni-icon">{n.icon}</span>
                     <div className="ni-body">
@@ -1135,7 +1138,7 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
           {!loading && restaurants.map((r) => (
             <article className="rest-card reveal" key={r.id}>
               <div className="rest-head">
-                <div className="rest-ava" style={{ background: r.bg }} role="button" tabIndex={0} onClick={() => onOpen(r)} onKeyDown={(e) => e.key === "Enter" && onOpen(r)} aria-label={`Voir ${r.name}`}>{r.emoji}</div>
+                <div className="rest-ava" style={{ background: r.bg }} role="button" tabIndex={0} onClick={() => onOpen(r)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&& onOpen(r)} aria-label={`Voir ${r.name}`}>{r.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(r)}>{r.name}</button></h3>
                   <div className="card-meta">{r.cuisine}</div>
@@ -1178,11 +1181,11 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
             const rsvped = rsvps.has(e.id);
             return (
               <article className="event-card reveal" key={e.id}>
-                <div className="event-date" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => ev.key === "Enter" && onOpen(e)}>
+                <div className="event-date" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&& onOpen(e)}>
                   <span className="day">{e.day}</span>
                   <span className="mon">{e.month} · {e.time}</span>
                 </div>
-                <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => ev.key === "Enter" && onOpen(e)}>
+                <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&& onOpen(e)}>
                   <h3>{e.title}</h3>
                   <div className="event-where">📍 {e.where} · {ITEM_ZONE[e.id]} · {going} intéressés</div>
                 </div>
@@ -1225,7 +1228,7 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
           {!loading && pros.map((p) => (
             <article className="pro-card reveal" key={p.id}>
               <div className="pro-top">
-                <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => e.key === "Enter" && onOpen(p)} aria-label={`Voir ${p.name}`}>{p.emoji}</div>
+                <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&& onOpen(p)} aria-label={`Voir ${p.name}`}>{p.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(p)}>{p.name}</button></h3>
                   <div className="card-meta">{p.job} · <Stars rating={p.rating} /> ({p.reviews}) · 📍 {ITEM_ZONE[p.id]}</div>
@@ -1387,7 +1390,7 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
           </div>
           <div className="field">
             <label htmlFor="w-desc">Décrivez votre besoin</label>
-            <textarea id="w-desc" placeholder="Ex : la douche fuit depuis ce matin, il me faut quelqu'un vite…" value={m.description} onChange={(e) => set({ description: e.target.value })} />
+            <textarea id="w-desc" maxLength={500} placeholder="Ex : la douche fuit depuis ce matin, il me faut quelqu'un vite…" value={m.description} onChange={(e) => set({ description: e.target.value })} />
           </div>
           <div className="field">
             <label htmlFor="w-creneau">Créneau souhaité</label>
@@ -1414,7 +1417,7 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
             .sort((a, b) => Number(b.id === m.proId) - Number(a.id === m.proId))
             .slice(0, 4).map((p) => (
             <div key={p.id} className={`pro-choice${m.proId === p.id ? " on" : ""}`} onClick={() => set({ proId: p.id })} role="button" tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && set({ proId: p.id })}>
+              onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&& set({ proId: p.id })}>
               <div className="pro-ava" style={{ background: p.bg }}>{p.emoji}</div>
               <div className="pc-info">
                 <b>{p.name} · {p.job}</b>

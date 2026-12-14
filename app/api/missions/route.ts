@@ -53,14 +53,18 @@ export async function POST(req: Request) {
     estimation: typeof body.estimation === "number" && Number.isFinite(body.estimation) ? Math.round(body.estimation) : null,
   };
 
+  const missions = readMissions();
+  const taken = new Set(missions.map((m) => m.code));
+  let code = genCode();
+  while (taken.has(code)) code = genCode();
+
   const mission: Mission = {
-    id: `MY-${Date.now().toString(36).toUpperCase()}`,
-    code: genCode(),
+    id: `MY-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+    code,
     createdAt: new Date().toISOString(),
     body: clean,
   };
 
-  const missions = readMissions();
   missions.push(mission);
   writeMissions(missions);
 

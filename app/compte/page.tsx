@@ -42,7 +42,7 @@ export default function ComptePage() {
   const favItems = (favs.map((id) =>
     ARTISANS.find((a) => a.id === id) ?? RESTAURANTS.find((r) => r.id === id) ??
     EVENTS.find((e) => e.id === id) ?? PROS.find((p) => p.id === id)
-  ).filter(Boolean)) as { name?: string; title?: string; craft?: string; cuisine?: string; job?: string; where?: string; priceLabel?: string; price?: number | string; priceFrom?: number }[];
+  ).filter(Boolean)) as { name?: string; title?: string; craft?: string; cuisine?: string; job?: string; where?: string; priceLabel?: string; price?: number | string; priceFrom?: number; dishPrice?: number }[];
 
   const submitAvis = (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,6 +105,7 @@ export default function ComptePage() {
           {favItems.length === 0 && <div className="mini-card"><p className="mc-sub">Touchez le cœur sur vos coups de cœur pour les retrouver ici.</p></div>}
           {favItems.map((it, i) => {
             const priceTxt = "priceLabel" in it ? it.priceLabel
+              : "dishPrice" in it && it.dishPrice != null ? `menu ${formatFCFA(it.dishPrice)}`
               : "price" in it ? (typeof it.price === "number" ? formatFCFA(it.price) : it.price)
               : it.priceFrom != null ? `dès ${formatFCFA(it.priceFrom)}` : null;
             return (

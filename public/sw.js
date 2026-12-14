@@ -1,6 +1,6 @@
 /* Yéyé Service Worker : cache-first pour les assets, network-first pour le reste */
 const CACHE = "yeye-v3";
-const ASSETS = ["/", "/compte", "/blog", "/manifest.webmanifest", "/icon.svg", "/icon-maskable.svg"];
+const ASSETS = ["/", "/compte", "/blog", "/legal", "/manifest.webmanifest", "/icon.svg", "/icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

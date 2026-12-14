@@ -98,11 +98,6 @@ export function formatFCFA(n: number): string {
   return n.toLocaleString('fr-FR') + ' FCFA';
 }
 
-export function stars(rating: number): string {
-  const full = Math.round(rating);
-  return '★'.repeat(full) + '☆'.repeat(5 - full);
-}
-
 // ---------- Quartiers ----------
 export const QUARTIERS = ["Tous", "Centre", "Akwa", "Bonanjo", "Bali", "Makepe"] as const;
 export type Quartier = (typeof QUARTIERS)[number];
