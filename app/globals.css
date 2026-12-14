@@ -838,3 +838,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .agenda-day{gap:12px}
   .agenda-info b{font-size:14.5px}
 }
+
+/* ---------- Langue ---------- */
+.lang-btn{font-size:12px;font-weight:800;letter-spacing:.5px;min-width:44px}
+.avatar-guest{background:var(--card);color:var(--ink-soft);border:1.5px dashed var(--line)}

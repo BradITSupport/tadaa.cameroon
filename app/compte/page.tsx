@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ARTISANS, EVENTS, PROS, RESTAURANTS, formatFCFA } from "@/lib/data";
 import Stars from "@/components/Stars";
 
+type User = { id: string; name: string; email: string; created_at?: string };
 type Mission = { id: string; code: string; description: string; proId?: string; createdAt: string };
 type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
 type Avis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
@@ -28,6 +29,7 @@ export default function ComptePage() {
   const [billets, setBillets] = useState<string[]>([]);
   const [favs, setFavs] = useState<string[]>([]);
   const [avis, setAvis] = useState<Avis[]>([]);
+  const [user, setUser] = useState<User | null>(null);
   const [proId, setProId] = useState(PROS[0].id);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
@@ -42,11 +44,28 @@ export default function ComptePage() {
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
   useEffect(() => {
-    setMissions(loadArr<Mission>("yeye-missions"));
     setResas(loadArr<Resa>("yeye-resas"));
     setBillets(loadArr<string>("yeye-tickets").filter((x) => typeof x === "string"));
     setFavs(loadArr<string>("yeye-favs").filter((x) => typeof x === "string"));
     setAvis(loadArr<Avis>("yeye-avis"));
+
+    // Auth + missions serveur (si connecté)
+    fetch("/api/auth/me").then((r) => r.json()).then((d) => {
+      const u = d?.user as User | null;
+      setUser(u);
+      if (u) {
+        fetch("/api/missions?mine=1").then((r) => r.json()).then((d2) => {
+          const rows = Array.isArray(d2?.missions) ? d2.missions : [];
+          setMissions(rows.map((m: { id: string; code: string; description?: string; proId?: string; createdAt?: string; created_at?: string }) => ({
+            id: m.id, code: m.code, description: m.description ?? "", proId: m.proId,
+            createdAt: m.createdAt ?? m.created_at ?? new Date().toISOString(),
+          })));
+        }).catch(() => {});
+      } else {
+        setMissions(loadArr<Mission>("yeye-missions"));
+      }
+    }).catch(() => setMissions(loadArr<Mission>("yeye-missions")));
+
     setHydrated(true);
   }, []);
 
@@ -65,6 +84,12 @@ export default function ComptePage() {
     const next = [item, ...avis.filter((a) => a.proId !== proId)];
     setAvis(next);
     try { localStorage.setItem("yeye-avis", JSON.stringify(next)); } catch {}
+    // Persistance serveur (best effort : la démo locale reste fonctionnelle hors-ligne)
+    fetch("/api/avis", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ proId, rating, comment: comment.trim() }),
+    }).catch(() => {});
     setComment(""); setRating(5);
     showToast("Merci pour votre avis ! Il aide tout le quartier ❤️");
   };
@@ -91,10 +116,21 @@ export default function ComptePage() {
         <div className="wrap">
           <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Yéyé</a>
           <div className="profile-card">
-            <div className="profile-ava">A</div>
+            <div className="profile-ava">{user ? user.name.charAt(0).toUpperCase() : "A"}</div>
             <div>
-              <h1>Awa M.</h1>
-              <p className="sub">Membre depuis {missions.length ? new Date(missions[missions.length - 1].createdAt).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : "décembre 2026"} · Quartier Akwa</p>
+              <h1>{user ? user.name : "Invité·e"}</h1>
+              <p className="sub">
+                {user
+                  ? `${user.email} · Membre depuis ${new Date(user.created_at ?? Date.now()).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}`
+                  : "Membre démo · vos données restent sur cet appareil"}
+                {" · "}Quartier Akwa
+              </p>
+              {!user && (
+                <p className="sub" style={{ marginTop: 8 }}>
+                  <a href="/inscription" style={{ color: "var(--terra)", fontWeight: 800 }}>Créez un compte</a> ou{" "}
+                  <a href="/connexion" style={{ color: "var(--terra)", fontWeight: 800 }}>connectez-vous</a> pour synchroniser vos missions.
+                </p>
+              )}
               <div className="profile-meta">
                 <span><b>{missions.length}</b> mission{missions.length > 1 ? "s" : ""}</span>
                 <span><b>{favItems.length}</b> favori{favItems.length > 1 ? "s" : ""}</span>
@@ -221,6 +257,16 @@ export default function ComptePage() {
               </div>
             </div>
           ))}
+          {user && (
+            <button
+              className="btn btn-ghost btn-sm"
+              style={{ marginTop: 16 }}
+              onClick={async () => {
+                await fetch("/api/auth/logout", { method: "POST" });
+                window.location.href = "/";
+              }}
+            >Se déconnecter</button>
+          )}
         </div>
       </div>
 

@@ -1,0 +1,36 @@
+import { NextResponse } from "next/server";
+import { createUser, findUserByEmail } from "@/lib/auth";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export async function POST(req: Request) {
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "JSON invalide" }, { status: 400 });
+  }
+
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+  const password = typeof body.password === "string" ? body.password : "";
+
+  if (name.length < 2 || name.length > 60) {
+    return NextResponse.json({ error: "Indiquez votre prénom et nom (2 à 60 caractères)." }, { status: 422 });
+  }
+  if (!EMAIL_RE.test(email) || email.length > 120) {
+    return NextResponse.json({ error: "Adresse email invalide." }, { status: 422 });
+  }
+  if (password.length < 8 || password.length > 100) {
+    return NextResponse.json({ error: "Mot de passe : 8 caractères minimum." }, { status: 422 });
+  }
+  if (findUserByEmail(email)) {
+    return NextResponse.json({ error: "Un compte existe déjà avec cet email." }, { status: 409 });
+  }
+
+  const user = createUser(name, email, password);
+  const { createSession } = await import("@/lib/auth");
+  await createSession(user.id);
+
+  return NextResponse.json({ user: { id: user.id, name: user.name, email: user.email } }, { status: 201 });
+}

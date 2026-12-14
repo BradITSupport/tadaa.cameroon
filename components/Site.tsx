@@ -9,6 +9,7 @@ import {
   type Quartier, type Restaurant, type Review,
 } from "@/lib/data";
 import Stars from "@/components/Stars";
+import { useLang, initLang } from "@/lib/i18n";
 
 // ============================================================
 // Persistance locale
@@ -159,6 +160,7 @@ function Heart({ on, onClick }: { on: boolean; onClick: () => void }) {
 // Composant principal
 // ============================================================
 export default function Site() {
+  const { t } = useLang();
   const [cart, setCart] = useState<Cart>({});
   const [favs, setFavs] = useState<Set<string>>(new Set());
   const [missions, setMissions] = useState<SavedMission[]>([]);
@@ -178,6 +180,8 @@ export default function Site() {
   const [proOpen, setProOpen] = useState(false);
   const [cands, setCands] = useState<Candidature[]>(PRO_CANDIDATURES);
   const [localAvis, setLocalAvis] = useState<LocalAvis[]>([]);
+  const [serverAvis, setServerAvis] = useState<LocalAvis[]>([]);
+  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [agendaOpen, setAgendaOpen] = useState(false);
   const [ticket, setTicket] = useState<{ event: EventItem; method: string } | null>(null);
   const [ticketed, setTicketed] = useState<Set<string>>(new Set());
@@ -219,7 +223,25 @@ export default function Site() {
     setCands(loadArr<Candidature>("yeye-cands", PRO_CANDIDATURES));
     setLocalAvis(loadArr<LocalAvis>("yeye-avis", []));
     if (load<string>("yeye-theme", "light") === "dark") setDark(true);
+    initLang();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Session + avis publiés par les membres (API)
+  useEffect(() => {
+    fetch("/api/auth/me").then((r) => r.json()).then((d) => {
+      const u = d?.user;
+      if (u?.name) setUser({ name: u.name, email: u.email ?? "" });
+    }).catch(() => {});
+    fetch("/api/avis").then((r) => r.json()).then((d) => {
+      const rows = Array.isArray(d?.avis) ? d.avis : [];
+      setServerAvis(rows
+        .filter((a: { proId?: string; rating?: number; comment?: string }) => a.proId && a.comment)
+        .map((a: { proId: string; rating: number; comment: string; createdAt?: string }) => ({
+          proId: a.proId, proName: PROS.find((p) => p.id === a.proId)?.name ?? "Un pro",
+          rating: a.rating, comment: a.comment, createdAt: a.createdAt ?? new Date().toISOString(),
+        })));
+    }).catch(() => {});
   }, []);
 
   // Persistance
@@ -419,8 +441,10 @@ export default function Site() {
   const events = EVENTS.filter((e) => match(e.title, e.where) && inZone(e.id));
   const pros = PROS.filter((p) => match(p.name, p.job, ...p.services) && inZone(p.id));
   // Les avis laissés sur /compte remontent dans le fil : la boucle est bouclée
-  const userReviews: Review[] = localAvis.map((a) => ({
-    name: "Vous (Awa M.)", text: a.comment, rating: a.rating,
+  // (locaux + publiés via l'API ; dédupliqués par pro + commentaire)
+  const seenAvis = new Set(localAvis.map((a) => `${a.proId}|${a.comment}`));
+  const userReviews: Review[] = [...localAvis, ...serverAvis.filter((a) => !seenAvis.has(`${a.proId}|${a.comment}`))].map((a) => ({
+    name: user ? user.name : "Vous (Awa M.)", text: a.comment, rating: a.rating,
     context: `Avis pour ${a.proName} · ${new Date(a.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`,
     bg: "linear-gradient(135deg,#E9C46A,#E76F51)",
   }));
@@ -573,6 +597,7 @@ export default function Site() {
         unreadCount={notifs.filter((n) => !n.read).length}
         onPro={() => { setCartOpen(false); setFavOpen(false); setMissionsOpen(false); setProOpen(true); }}
         searchOpen={searchOpen}
+        user={user}
       />
 
       <main>
@@ -581,8 +606,8 @@ export default function Site() {
         <section className="section" id="categories">
           <div className="wrap">
             <div className="sec-head">
-              <h2>Qu&apos;est-ce qu&apos;on fait <em>aujourd&apos;hui ?</em></h2>
-              <p>Quatre raisons de se connecter. Une seule pour tout trouver.</p>
+              <h2>{t("cats.t1")} <em>{t("cats.t2")}</em></h2>
+              <p>{t("cats.sub")}</p>
             </div>
             <div className="cat-grid">
               {CATEGORIES.map((c) => (
@@ -618,14 +643,14 @@ export default function Site() {
               </svg>
             </div>
             <div className="cta-copy">
-              <h2>Besoin d&apos;un coup de main <em>maintenant ?</em></h2>
-              <p>Décrivez votre besoin en 3 écrans. Les pros du bon métier vous répondent avec leur prix. Vous choisissez, vous payez en ligne, et tout le monde est content.</p>
+              <h2>{t("cta.t1")} <em>{t("cta.t2")}</em></h2>
+              <p>{t("cta.p")}</p>
               <ul className="cta-list">
-                <li>Grille de prix claire, jamais de surprise</li>
-                <li>Code de fin de mission : vous ne payez qu&apos;à la fin</li>
-                <li>Avis possibles seulement après une vraie mission</li>
+                <li>{t("cta.l1")}</li>
+                <li>{t("cta.l2")}</li>
+                <li>{t("cta.l3")}</li>
               </ul>
-              <button className="btn btn-primary btn-lg" onClick={() => openMission()}>Lancer ma mission →</button>
+              <button className="btn btn-primary btn-lg" onClick={() => openMission()}>{t("cta.btn")}</button>
             </div>
           </div>
         </section>
@@ -635,7 +660,7 @@ export default function Site() {
         {globalEmpty && (
           <section className="section">
             <div className="wrap">
-              <Empty text={`Aucun résultat pour « ${query.trim()} ». Essayez un métier, un plat ou un quartier 📍`} />
+              <Empty text={t("empty.search", { q: query.trim() })} />
             </div>
           </section>
         )}
@@ -647,12 +672,12 @@ export default function Site() {
       <div className={`overlay${cartOpen ? " on" : ""}`} onClick={() => setCartOpen(false)} />
       <aside className={`drawer${cartOpen ? " on" : ""}`} aria-label="Mon panier">
         <div className="drawer-head">
-          <h3>Mon panier 🧺</h3>
+          <h3>{t("drawer.cart")}</h3>
           <button className="icon-btn" onClick={() => setCartOpen(false)} aria-label="Fermer">✕</button>
         </div>
         <div className="drawer-body">
           {cartItems.length === 0 && (
-            <div className="empty-state"><span className="big">🧺</span>Votre panier est vide.<br />Allez voir les créations des artisans →</div>
+            <div className="empty-state"><span className="big">🧺</span>{t("drawer.emptyCart")}</div>
           )}
           {cartItems.map(({ artisan, qty }) => (
             <div className="cart-item" key={artisan.id}>
@@ -671,8 +696,8 @@ export default function Site() {
         </div>
         <div className="drawer-foot">
           <div className="summary-box">
-            <div className="line"><span>Total estimé</span><span>{formatFCFA(cartTotal)}</span></div>
-            <div className="line"><span>Livraison quartier</span><span>Offerte 🎁</span></div>
+            <div className="line"><span>{t("total")}</span><span>{formatFCFA(cartTotal)}</span></div>
+            <div className="line"><span>{t("delivery")}</span><span>{t("freeGift")}</span></div>
           </div>
           <button
             className="btn btn-primary btn-lg"
@@ -685,7 +710,7 @@ export default function Site() {
               showToast("Commande envoyée aux artisans ✨ On vous tient au courant !");
             }}
           >
-            Commander ({cartCount})
+            {t("order")} ({cartCount})
           </button>
         </div>
       </aside>
@@ -694,12 +719,12 @@ export default function Site() {
       <div className={`overlay${favOpen ? " on" : ""}`} onClick={() => setFavOpen(false)} />
       <aside className={`drawer${favOpen ? " on" : ""}`} aria-label="Mes favoris">
         <div className="drawer-head">
-          <h3>Mes favoris ❤️</h3>
+          <h3>{t("drawer.favs")}</h3>
           <button className="icon-btn" onClick={() => setFavOpen(false)} aria-label="Fermer">✕</button>
         </div>
         <div className="drawer-body">
           {favs.size === 0 && (
-            <div className="empty-state"><span className="big">🤍</span>Rien pour l&apos;instant.<br />Touchez le cœur sur vos coups de cœur.</div>
+            <div className="empty-state"><span className="big">🤍</span>{t("drawer.emptyFavs")}</div>
           )}
           {[...favs].map((id) => {
             const a = ARTISANS.find((x) => x.id === id);
@@ -789,7 +814,7 @@ export default function Site() {
       <div className={`overlay${missionsOpen ? " on" : ""}`} onClick={() => setMissionsOpen(false)} />
       <aside className={`drawer${missionsOpen ? " on" : ""}`} aria-label="Mes missions">
         <div className="drawer-head">
-          <h3>Mes missions 📋</h3>
+          <h3>{t("drawer.missions")}</h3>
           <button className="icon-btn" onClick={() => setMissionsOpen(false)} aria-label="Fermer">✕</button>
         </div>
         <div className="drawer-body">
@@ -944,7 +969,7 @@ export default function Site() {
 // Header
 // ============================================================
 function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, onMenu, onFavs, onCart, onMissions, onNav,
-  dark, onToggleDark, zone, onZone, zoneOpen, setZoneOpen, notifs, notifOpen, setNotifOpen, onReadAll, onReadOne, unreadCount, onPro, searchOpen }: {
+  dark, onToggleDark, zone, onZone, zoneOpen, setZoneOpen, notifs, notifOpen, setNotifOpen, onReadAll, onReadOne, unreadCount, onPro, searchOpen, user }: {
   favCount: number; cartCount: number; missionCount: number; menuOpen: boolean; query: string;
   onQuery: (v: string) => void; onMenu: () => void; onFavs: () => void; onCart: () => void;
   onMissions: () => void; onNav: (id: string) => void;
@@ -952,7 +977,9 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
   zoneOpen: boolean; setZoneOpen: (v: boolean) => void;
   notifs: Notif[]; notifOpen: boolean; setNotifOpen: (v: boolean) => void;
   onReadAll: () => void; onReadOne: (id: number) => void; unreadCount: number; onPro: () => void; searchOpen: boolean;
+  user: { name: string; email: string } | null;
 }) {
+  const { t, lang, setLang } = useLang();
   // Ferme les panneaux au clic en dehors (le backdrop-filter du header piège le position:fixed)
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
@@ -972,31 +999,37 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
           <span className="logo-word">Yéyé</span>
         </a>
         <nav className={`nav${menuOpen ? " open" : ""}`} aria-label="Navigation principale">
-          {[["Accueil", "hero"], ["Artisans", "artisans"], ["Cuisine", "cuisine"], ["Événements", "evenements"], ["Services", "services"]].map(([label, id]) => (
+          {[[t("nav.home"), "hero"], [t("nav.artisans"), "artisans"], [t("nav.cuisine"), "cuisine"], [t("nav.events"), "evenements"], [t("nav.services"), "services"]].map(([label, id]) => (
             <a key={id} href="#" className="nav-link" onClick={(e) => { e.preventDefault(); onNav(id); }}>{label}</a>
           ))}
         </nav>
         <div className="header-actions">
           <div className="zone-wrap">
             <button className="zone-pill" onClick={() => { setZoneOpen(!zoneOpen); setNotifOpen(false); }} aria-haspopup="listbox" aria-expanded={zoneOpen}>
-              📍 {zone === "Tous" ? "Tout" : zone}
+              📍 {zone === "Tous" ? t("zone.all") : zone}
             </button>
             {zoneOpen && (
               <div className="zone-menu" role="listbox">
                 {QUARTIERS.map((z) => (
                   <button key={z} role="option" aria-selected={zone === z} className={zone === z ? "on" : ""}
-                    onClick={() => { onZone(z); setZoneOpen(false); }}>{z === "Tous" ? "Tout le quartier" : z}</button>
+                    onClick={() => { onZone(z); setZoneOpen(false); }}>{z === "Tous" ? t("zone.allLong") : z}</button>
                 ))}
               </div>
             )}
           </div>
           <label className={`search${searchOpen ? " mobile-on" : ""}`}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-            <input id="globalSearch" type="search" placeholder="Plombier, foutou, concert…  ( / )" value={query} onChange={(e) => onQuery(e.target.value)} aria-label="Rechercher" />
+            <input id="globalSearch" type="search" placeholder={t("search.placeholder")} value={query} onChange={(e) => onQuery(e.target.value)} aria-label="Rechercher" />
           </label>
           <button className="icon-btn" onClick={onToggleDark} aria-label={dark ? "Mode clair" : "Mode sombre"} title={dark ? "Mode clair" : "Mode sombre"}>
             {dark ? "☀️" : "🌙"}
           </button>
+          <button
+            className="icon-btn lang-btn"
+            onClick={() => setLang(lang === "fr" ? "en" : "fr")}
+            aria-label={lang === "fr" ? "Switch to English" : "Passer en français"}
+            title={lang === "fr" ? "English" : "Français"}
+          >{lang === "fr" ? "EN" : "FR"}</button>
           <div className="notif-wrap">
             <button className="icon-btn" onClick={() => { setNotifOpen(!notifOpen); setZoneOpen(false); }} aria-label="Notifications" aria-expanded={notifOpen}>
               🔔{unreadCount > 0 && <span className="badge-count">{unreadCount}</span>}
@@ -1035,7 +1068,11 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9C1 8.5 3 5 6.5 5c2 0 3.5 1 4.5 2.5C12 6 13.5 5 15.5 5 19 5 21 8.5 20.5 12c-1 4.3-8.5 9-8.5 9z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
             {favCount > 0 && <span className="badge-count">{favCount}</span>}
           </button>
-          <a className="avatar" href="/compte" aria-label="Mon compte" title="Mon compte">A</a>
+          {user ? (
+            <a className="avatar" href="/compte" aria-label={`Mon compte : ${user.name}`} title={user.name}>{user.name.charAt(0).toUpperCase()}</a>
+          ) : (
+            <a className="avatar avatar-guest" href="/connexion" aria-label="Se connecter" title="Connexion / Inscription">?</a>
+          )}
           <button className="burger" onClick={onMenu} aria-label="Menu" aria-expanded={menuOpen}><span /><span /><span /></button>
         </div>
       </div>
@@ -1047,30 +1084,31 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
 // Hero + ticker
 // ============================================================
 function Hero({ onMission }: { onMission: () => void }) {
+  const { t } = useLang();
   return (
     <section className="hero" id="hero">
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <span className="pill">🇨🇲 Fait avec amour, quartier par quartier</span>
-          <h1>La bonne vie<br /><em>du quartier</em>,<br />au même endroit.</h1>
-          <p className="lede">Artisans qui fabriquent, cuisinières qui régalent, concerts qui font danser et pros de confiance pour la maison. Yéyé rassemble tout ça, simplement, chaleureusement, sans prise de tête.</p>
+          <span className="pill">{t("hero.pill")}</span>
+          <h1>{t("hero.t1")}<br /><em>{t("hero.t2")}</em>,<br />{t("hero.t3")}</h1>
+          <p className="lede">{t("hero.lede")}</p>
           <div className="hero-cta">
-            <button className="btn btn-primary" onClick={onMission}>✨ Je lance une mission</button>
-            <a className="btn btn-ghost" href="#artisans">Explorer les talents</a>
+            <button className="btn btn-primary" onClick={onMission}>{t("hero.ctaMission")}</button>
+            <a className="btn btn-ghost" href="#artisans">{t("hero.ctaExplore")}</a>
           </div>
           <div className="hero-trust">
-            <span><b>✓</b> Pros vérifiés</span>
-            <span><b>✓</b> Paiement sécurisé</span>
-            <span><b>✓</b> Avis 100 % locaux</span>
+            <span><b>✓</b> {t("hero.trust1")}</span>
+            <span><b>✓</b> {t("hero.trust2")}</span>
+            <span><b>✓</b> {t("hero.trust3")}</span>
           </div>
           <div className="hero-stats">
-            <div className="hs"><b>{ARTISANS.length + PROS.length}</b><span>talents &amp; pros</span></div>
-            <div className="hs"><b>{EVENTS.length}</b><span>événements à venir</span></div>
+            <div className="hs"><b>{ARTISANS.length + PROS.length}</b><span>{t("hero.statTalents")}</span></div>
+            <div className="hs"><b>{EVENTS.length}</b><span>{t("hero.statEvents")}</span></div>
             <div className="hs"><b>{(() => {
               const all = [...ARTISANS, ...RESTAURANTS, ...PROS].map((x) => x.rating);
               return (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1).replace(".", ",");
-            })()}/5</b><span>note moyenne</span></div>
-            <div className="hs"><b>{QUARTIERS.length - 1}</b><span>quartiers couverts</span></div>
+            })()}/5</b><span>{t("hero.statRating")}</span></div>
+            <div className="hs"><b>{QUARTIERS.length - 1}</b><span>{t("hero.statZones")}</span></div>
           </div>
         </div>
         <div className="hero-art" aria-hidden="true">
@@ -1145,17 +1183,18 @@ function Empty({ text }: { text: string }) {
 }
 
 function HowItWorks() {
+  const { t } = useLang();
   const steps = [
-    { emoji: "💬", title: "Décrivez", desc: "Un besoin, une envie de créer, une envie de sortir ? Dites-le en une phrase." },
-    { emoji: "🤝", title: "Choisissez", desc: "Les pros et talents du quartier vous répondent avec leur prix, clair et final." },
-    { emoji: "🎉", title: "Profitez", desc: "Paiement sécurisé, code de fin de mission, et un avis qui compte vraiment." },
+    { emoji: "💬", title: t("how.s1t"), desc: t("how.s1d") },
+    { emoji: "🤝", title: t("how.s2t"), desc: t("how.s2d") },
+    { emoji: "🎉", title: t("how.s3t"), desc: t("how.s3d") },
   ];
   return (
     <section className="section" id="comment-ca-marche">
       <div className="wrap">
         <div className="sec-head">
-          <h2>Comment ça marche ?</h2>
-          <p>Trois étapes, zéro prise de tête.</p>
+          <h2>{t("how.title")}</h2>
+          <p>{t("how.sub")}</p>
         </div>
         <div className="steps-grid">
           {steps.map((s, i) => (
@@ -1178,13 +1217,14 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
   onFav: (id: string) => void; onAdd: (a: Artisan) => void; onOpen: (a: Artisan) => void;
   onCraft: (c: string) => void; onSort: (s: "pertinence" | "prix-asc" | "prix-desc" | "note") => void; empty: boolean;
 }) {
+  const { t } = useLang();
   return (
     <section className="section section-alt" id="artisans">
       <div className="wrap">
         <div className="sec-head row-head">
           <div>
-            <h2>Artisans &amp; créations</h2>
-            <p>Fait main, fait local, fait avec amour.</p>
+            <h2>{t("sec.artisans.t")}</h2>
+            <p>{t("sec.artisans.s")}</p>
           </div>
           <div className="chips" role="group" aria-label="Filtrer par métier">
             {crafts.map((c) => (
@@ -1193,14 +1233,14 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
           </div>
         </div>
         <div className="toolbar">
-          <span className="toolbar-count">{artisans.length} création{artisans.length > 1 ? "s" : ""}</span>
+          <span className="toolbar-count">{artisans.length} {t("creations")}{artisans.length > 1 ? "s" : ""}</span>
           <label className="toolbar-sort">
-            Trier :
+            {t("sort.label")}
             <select value={sortBy} onChange={(e) => onSort(e.target.value as typeof sortBy)}>
-              <option value="pertinence">Pertinence</option>
-              <option value="note">Mieux notés</option>
-              <option value="prix-asc">Prix croissant</option>
-              <option value="prix-desc">Prix décroissant</option>
+              <option value="pertinence">{t("sort.pertinence")}</option>
+              <option value="note">{t("sort.note")}</option>
+              <option value="prix-asc">{t("sort.asc")}</option>
+              <option value="prix-desc">{t("sort.desc")}</option>
             </select>
           </label>
         </div>
@@ -1220,12 +1260,12 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
                 <p style={{ fontSize: 13.5, color: "var(--ink-soft)", fontWeight: 700 }}>{a.desc}</p>
                 <div className="card-foot">
                   <span className="price">{a.priceLabel}</span>
-                  <button className="btn btn-primary btn-sm" onClick={() => onAdd(a)}>Ajouter</button>
+                  <button className="btn btn-primary btn-sm" onClick={() => onAdd(a)}>{t("btn.add")}</button>
                 </div>
               </div>
             </article>
           ))}
-          {!loading && empty && <Empty text="Aucun artisan ne correspond. Essayez « Céramique », « Tissage » ou changez de quartier 📍" />}
+          {!loading && empty && <Empty text={t("empty.artisans")} />}
         </div>
       </div>
     </section>
@@ -1236,12 +1276,13 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
   restaurants: Restaurant[]; favs: Set<string>; loading: boolean; onFav: (id: string) => void;
   onReserve: (r: Restaurant) => void; onOpen: (r: Restaurant) => void; empty: boolean;
 }) {
+  const { t } = useLang();
   return (
     <section className="section" id="cuisine">
       <div className="wrap">
         <div className="sec-head">
-          <h2>Cuisine &amp; tables du coin</h2>
-          <p>Le meilleur de la rue, sans file d&apos;attente.</p>
+          <h2>{t("sec.cuisine.t")}</h2>
+          <p>{t("sec.cuisine.s")}</p>
         </div>
         <div className="rest-grid">
           {loading && Array.from({ length: 4 }).map((_, i) => <div key={i} className="skel skel-row" />)}
@@ -1255,14 +1296,14 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
                 </div>
                 <Heart on={favs.has(r.id)} onClick={() => onFav(r.id)} />
               </div>
-              <div className="rest-dish"><b>Menu du jour :</b> {r.dish} · {formatFCFA(r.dishPrice)}</div>
+              <div className="rest-dish"><b>{t("menuOfDay")}</b> {r.dish} · {formatFCFA(r.dishPrice)}</div>
               <div className="rest-foot">
                 <span className="card-meta"><Stars rating={r.rating} /> {r.rating} ({r.reviews}) · {r.open}{ITEM_ZONE[r.id] ? ` · 📍 ${ITEM_ZONE[r.id]}` : ""}</span>
-                <button className="btn btn-primary btn-sm" onClick={() => onReserve(r)}>Réserver</button>
+                <button className="btn btn-primary btn-sm" onClick={() => onReserve(r)}>{t("btn.reserve")}</button>
               </div>
             </article>
           ))}
-          {!loading && empty && <Empty text="Aucun restaurant trouvé. Essayez « sauce », « grillade » ou « patisserie » 🍲" />}
+          {!loading && empty && <Empty text={t("empty.restos")} />}
         </div>
       </div>
     </section>
@@ -1274,15 +1315,16 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
   onFav: (id: string) => void; onRsvp: (id: string) => void; onOpen: (e: EventItem) => void;
   onAgenda: () => void; empty: boolean;
 }) {
+  const { t } = useLang();
   return (
     <section className="section section-alt" id="evenements">
       <div className="wrap">
         <div className="sec-head row-head">
           <div>
-            <h2>Événements du quartier</h2>
-            <p>Sortir sans chercher. On vous prévient.</p>
+            <h2>{t("sec.events.t")}</h2>
+            <p>{t("sec.events.s")}</p>
           </div>
-          <button className="btn btn-ghost btn-sm" onClick={onAgenda}>📅 Voir l&apos;agenda</button>
+          <button className="btn btn-ghost btn-sm" onClick={onAgenda}>{t("sec.events.agenda")}</button>
         </div>
         <div className="event-scroll">
           {loading && Array.from({ length: 4 }).map((_, i) => <div key={i} className="skel" style={{ flex: "0 0 300px", height: 220, borderRadius: "var(--r-lg)" }} />)}
@@ -1297,25 +1339,25 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
                 </div>
                 <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&&(ev.preventDefault(),onOpen(e))}>
                   <h3>{e.title}</h3>
-                  <div className="event-where">📍 {e.where}{ITEM_ZONE[e.id] ? ` · ${ITEM_ZONE[e.id]}` : ""} · {going} intéressés</div>
+                  <div className="event-where">📍 {e.where}{ITEM_ZONE[e.id] ? ` · ${ITEM_ZONE[e.id]}` : ""} · {going} {t("interested")}</div>
                 </div>
                 <div className="event-foot">
                   <span className={`event-tag ${e.tagType === "free" ? "free" : e.tagType === "pay" ? "pay" : ""}`}>{e.tag}</span>
-                  <span style={{ fontWeight: 800, fontSize: 13 }}>{ticketed.has(e.id) ? "🎟️ Billet pris" : (e.price ?? "Gratuit")}</span>
+                  <span style={{ fontWeight: 800, fontSize: 13 }}>{ticketed.has(e.id) ? t("ticket.bought") : (e.price ?? t("free"))}</span>
                   <button
                     className={`like${rsvped ? " on" : ""}`}
                     onClick={() => onRsvp(e.id)}
                     aria-pressed={rsvped}
                     title={rsvped ? "Annuler ma participation" : "Je participe"}
                   >
-                    {rsvped ? "✓ Participe" : "Je participe"}
+                    {rsvped ? t("btn.joined") : t("btn.coming")}
                   </button>
                   <Heart on={favs.has(e.id)} onClick={() => onFav(e.id)} />
                 </div>
               </article>
             );
           })}
-          {!loading && empty && <Empty text="Aucun événement ici. Élargissez à « Tout le quartier » ou changez de recherche 🎉" />}
+          {!loading && empty && <Empty text={t("empty.events")} />}
         </div>
       </div>
     </section>
@@ -1326,12 +1368,13 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
   pros: Pro[]; favs: Set<string>; loading: boolean; onFav: (id: string) => void;
   onMission: (p: Pro) => void; onOpen: (p: Pro) => void; empty: boolean;
 }) {
+  const { t } = useLang();
   return (
     <section className="section" id="services">
       <div className="wrap">
         <div className="sec-head">
-          <h2>Services à domicile</h2>
-          <p>Des pros du coin, vérifiés et notés par les voisins.</p>
+          <h2>{t("sec.services.t")}</h2>
+          <p>{t("sec.services.s")}</p>
         </div>
         <div className="pro-grid">
           {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="skel skel-row" />)}
@@ -1347,16 +1390,16 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
               </div>
               <div className="pro-badges">
                 {p.badges.map((b) => <span key={b} className={`badge${b === "Top pro" ? " gold" : ""}`}>{b}</span>)}
-                <span className="badge mut">{p.years} ans d&apos;exp.</span>
+                <span className="badge mut">{p.years} {t("yearsExp")}</span>
               </div>
               <div className="pro-services">{p.services.join(" · ")}</div>
               <div className="card-foot">
-                <span className="price">dès {formatFCFA(p.priceFrom)}<small> / intervention</small></span>
-                <button className="btn btn-ghost btn-sm" onClick={() => onMission(p)}>Demander →</button>
+                <span className="price">{t("from")} {formatFCFA(p.priceFrom)}<small> {t("perJob")}</small></span>
+                <button className="btn btn-ghost btn-sm" onClick={() => onMission(p)}>{t("btn.ask")}</button>
               </div>
             </article>
           ))}
-          {!loading && empty && <Empty text="Aucun pro trouvé. Essayez « plombier », « ménage » ou « jardinier » 🔧" />}
+          {!loading && empty && <Empty text={t("empty.pros")} />}
         </div>
       </div>
     </section>
@@ -1364,12 +1407,13 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
 }
 
 function ReviewsSection({ reviews, empty }: { reviews: Review[]; empty: boolean }) {
+  const { t } = useLang();
   return (
     <section className="section section-alt" id="avis">
       <div className="wrap">
         <div className="sec-head">
-          <h2>Ce que disent les voisins</h2>
-          <p>Des avis qui comptent, parce qu&apos;ils sont vérifiés.</p>
+          <h2>{t("sec.reviews.t")}</h2>
+          <p>{t("sec.reviews.s")}</p>
         </div>
         <div className="review-grid">
           {reviews.map((r, i) => (
@@ -1385,7 +1429,7 @@ function ReviewsSection({ reviews, empty }: { reviews: Review[]; empty: boolean 
               <div className="review-meta">{r.context}</div>
             </article>
           ))}
-          {empty && <Empty text="Aucun avis ne correspond à votre recherche." />}
+          {empty && <Empty text={t("empty.reviews")} />}
         </div>
       </div>
     </section>
@@ -1399,11 +1443,12 @@ function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
   onNav: (id: string) => void; newsletter: string;
   onNewsletter: (v: string) => void; onSubscribe: (e: React.FormEvent) => void;
 }) {
-  const cols: [string, [string, string][]][] = [
-    ["Artisans", [["Céramique", "artisans"], ["Tissage", "artisans"], ["Savon & cosmétiques", "artisans"], ["Couture", "artisans"]]],
-    ["Cuisine", [["Menu du jour", "cuisine"], ["Plats faits maison", "cuisine"], ["Pâtisseries", "cuisine"], ["Réserver une table", "cuisine"]]],
-    ["Services", [["Plomberie", "services"], ["Ménage", "services"], ["Garde d'enfants", "services"], ["Jardinage", "services"]]],
-    ["Événements", [["Concerts", "evenements"], ["Marchés", "evenements"], ["Ateliers", "evenements"], ["Football du quartier", "evenements"]]],
+  const { t } = useLang();
+  const cols: [string, string, [string, string][]][] = [
+    [t("nav.artisans"), "nav.artisans", [["Céramique", "artisans"], ["Tissage", "artisans"], ["Savon & cosmétiques", "artisans"], ["Couture", "artisans"]]],
+    [t("nav.cuisine"), "nav.cuisine", [["Menu du jour", "cuisine"], ["Plats faits maison", "cuisine"], ["Pâtisseries", "cuisine"], ["Réserver une table", "cuisine"]]],
+    [t("nav.services"), "nav.services", [["Plomberie", "services"], ["Ménage", "services"], ["Garde d'enfants", "services"], ["Jardinage", "services"]]],
+    [t("nav.events"), "nav.events", [["Concerts", "evenements"], ["Marchés", "evenements"], ["Ateliers", "evenements"], ["Football du quartier", "evenements"]]],
   ];
   return (
     <footer className="footer">
@@ -1412,10 +1457,10 @@ function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
           <a className="logo" href="#" onClick={(e) => { e.preventDefault(); onNav("hero"); }}>
             <span className="logo-mark">Y</span><span className="logo-word">Yéyé</span>
           </a>
-          <p className="footer-tag">La bonne vie du quartier, au même endroit.</p>
+          <p className="footer-tag">{t("footer.tag")}</p>
         </div>
-        {cols.map(([title, links]) => (
-          <nav className="footer-col" key={title} aria-label={`Liens ${title}`}>
+        {cols.map(([title, key, links]) => (
+          <nav className="footer-col" key={key} aria-label={`Liens ${title}`}>
             <h4>{title}</h4>
             {links.map(([label, id]) => (
               <a key={label} href="#" onClick={(e) => { e.preventDefault(); onNav(id); }}>{label}</a>
@@ -1424,18 +1469,18 @@ function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
         ))}
       </div>
       <div className="wrap footer-bottom">
-        <span>© 2026 Yéyé · Fait avec ❤️ dans notre quartier</span>
+        <span>{t("footer.copyright")}</span>
         <span className="footer-links"><a href="/blog">Le blog</a><a href="/legal">Mentions légales</a><a href="/legal#confidentialite">Confidentialité</a><a href="/legal#contact">Nous contacter</a></span>
       </div>
       <div className="wrap footer-news">
         <form onSubmit={onSubscribe} className="news-form">
           <div>
-            <b>La newsletter du quartier</b>
-            <span>Les bons plans du week-end, une fois par semaine. Zéro spam.</span>
+            <b>{t("footer.news.b")}</b>
+            <span>{t("footer.news.s")}</span>
           </div>
           <div className="news-row">
             <input type="email" placeholder="votre@email.com" value={newsletter} onChange={(e) => onNewsletter(e.target.value)} aria-label="Email pour la newsletter" />
-            <button className="btn btn-primary" type="submit">S'inscrire</button>
+            <button className="btn btn-primary" type="submit">{t("footer.subscribe")}</button>
           </div>
         </form>
       </div>
