@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PROS } from "@/lib/data";
 
 type AdminData = {
   stats: { users: number; missions: number; subs: number; avis: number; sessions: number; reservations: number; tickets: number; rsvps: number };
@@ -19,6 +20,30 @@ function fmtDate(iso: string) {
 export default function AdminPage() {
   const [data, setData] = useState<AdminData | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "denied" | "guest">("loading");
+  const [roleDraft, setRoleDraft] = useState<Record<string, { role: string; proId: string }>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const setUserRole = async (id: string) => {
+    const d = roleDraft[id];
+    if (!d) return;
+    setBusy(id);
+    try {
+      const res = await fetch(`/api/admin/users/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role: d.role, proId: d.role === "pro" ? d.proId : undefined }),
+      });
+      if (res.ok) {
+        const j = await res.json();
+        setData((prev) => prev && {
+          ...prev,
+          users: prev.users.map((u) => (u.id === id ? { ...u, role: j.role, pro_id: j.pro_id } : u)),
+        });
+      }
+    } finally {
+      setBusy(null);
+    }
+  };
 
   useEffect(() => {
     fetch("/api/admin/stats").then(async (r) => {
@@ -74,14 +99,45 @@ export default function AdminPage() {
           </div>
 
           <h2>👥 Comptes ({data.users.length})</h2>
-          {data.users.map((u) => (
-            <div className="mini-card" key={u.id}>
-              <div className="mc-top">
-                <div><b>{u.name}</b><div className="mc-sub">{u.email} · {fmtDate(u.created_at)}{u.pro_id ? ` · ${u.pro_id}` : ""}</div></div>
-                <span className={`badge${u.role === "admin" ? " new" : ""}`}>{ROLE_LABEL[u.role] ?? u.role}</span>
+          {data.users.map((u) => {
+            const draft = roleDraft[u.id] ?? { role: u.role, proId: u.pro_id ?? PROS[0].id };
+            const dirty = draft.role !== u.role || (draft.role === "pro" && draft.proId !== u.pro_id);
+            return (
+              <div className="mini-card" key={u.id}>
+                <div className="mc-top">
+                  <div><b>{u.name}</b><div className="mc-sub">{u.email} · {fmtDate(u.created_at)}{u.pro_id ? ` · ${u.pro_id}` : ""}</div></div>
+                  <span className={`badge${u.role === "admin" ? " new" : ""}`}>{ROLE_LABEL[u.role] ?? u.role}</span>
+                </div>
+                <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
+                  <select
+                    value={draft.role}
+                    onChange={(e) => setRoleDraft((p) => ({ ...p, [u.id]: { ...draft, role: e.target.value } }))}
+                    style={{ padding: "8px 10px", borderRadius: 10, border: "2px solid var(--line)", font: "700 13px 'Nunito'", background: "var(--card)" }}
+                    aria-label={`Rôle de ${u.name}`}
+                  >
+                    <option value="user">Membre</option>
+                    <option value="pro">Pro</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                  {draft.role === "pro" && (
+                    <select
+                      value={draft.proId}
+                      onChange={(e) => setRoleDraft((p) => ({ ...p, [u.id]: { ...draft, proId: e.target.value } }))}
+                      style={{ padding: "8px 10px", borderRadius: 10, border: "2px solid var(--line)", font: "700 13px 'Nunito'", background: "var(--card)", maxWidth: 180 }}
+                      aria-label={`Profil pro de ${u.name}`}
+                    >
+                      {PROS.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.job}</option>)}
+                    </select>
+                  )}
+                  {dirty && (
+                    <button className="btn btn-primary btn-sm" disabled={busy === u.id} onClick={() => setUserRole(u.id)}>
+                      {busy === u.id ? "…" : "Appliquer"}
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           <h2 style={{ marginTop: 28 }}>🛠️ Missions ({data.missions.length})</h2>
           {data.missions.map((m) => (
