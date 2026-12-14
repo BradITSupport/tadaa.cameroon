@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ARTISANS, EVENTS, PROS, RESTAURANTS, formatFCFA, stars } from "@/lib/data";
+import { ARTISANS, EVENTS, PROS, RESTAURANTS, formatFCFA } from "@/lib/data";
+import Stars from "@/components/Stars";
 
 type Mission = { id: string; code: string; description: string; createdAt: string };
 type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
@@ -174,7 +175,7 @@ export default function ComptePage() {
                 <div className="review-card" key={a.id} style={{ marginBottom: 12 }}>
                   <div className="review-head">
                     <div className="review-ava" style={{ background: "linear-gradient(135deg,#E9C46A,#E76F51)" }}>A</div>
-                    <div><b style={{ fontSize: 15 }}>Awa M. → {a.proName}</b><div className="stars" style={{ fontSize: 13 }}>{stars(a.rating)}</div></div>
+                    <div><b style={{ fontSize: 15 }}>Awa M. → {a.proName}</b><Stars rating={a.rating} style={{ fontSize: 13, display: "block", marginTop: 2 }} /></div>
                   </div>
                   <p>&laquo;&nbsp;{a.comment}&nbsp;&raquo;</p>
                 </div>

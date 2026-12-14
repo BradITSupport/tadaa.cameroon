@@ -4,10 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ARTISANS, CATEGORIES, EVENTS, ITEM_ZONE, MISSION_TYPES, PROS, PRO_CANDIDATURES,
   QUARTIERS, RESTAURANTS, REVIEWS, SEED_NOTIFS, TICKER_ITEMS, Creneaux,
-  formatFCFA, stars,
+  formatFCFA,
   type Artisan, type Candidature, type EventItem, type Notif, type Pro,
   type Quartier, type Restaurant, type Review,
 } from "@/lib/data";
+import Stars from "@/components/Stars";
 
 // ============================================================
 // Persistance locale
@@ -149,6 +150,7 @@ export default function Site() {
   const [toast, setToast] = useState<Toast>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
   // Hydratation : charge le localStorage après le montage (évite le mismatch SSR)
   useEffect(() => {
@@ -260,6 +262,7 @@ export default function Site() {
 
   // Mini-confettis maison (canvas)
   const burst = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = document.createElement("canvas");
     canvas.className = "confetti-canvas";
     document.body.appendChild(canvas);
@@ -654,11 +657,12 @@ export default function Site() {
               <div className="slot-grid">
                 {(() => {
                   const [openH, closeH] = parseOpenHours(resto.open);
-                  return ["12h", "12h30", "13h", "13h30", "19h", "19h30", "20h", "21h"]
-                    .filter((s) => { const h = slotHour(s); return h >= openH && h <= closeH; })
-                    .map((s) => (
-                      <button key={s} className={`slot${restoSlot === s ? " on" : ""}`} onClick={() => setRestoSlot(s)}>{s}</button>
-                    ));
+                  const slots = ["12h", "12h30", "13h", "13h30", "19h", "19h30", "20h", "21h"]
+                    .filter((s) => { const h = slotHour(s); return h >= openH && h <= closeH; });
+                  if (!slots.length) return <p className="mc-sub">Aucun créneau pour ces horaires ({resto.open}).</p>;
+                  return slots.map((s) => (
+                    <button key={s} className={`slot${restoSlot === s ? " on" : ""}`} onClick={() => setRestoSlot(s)}>{s}</button>
+                  ));
                 })()}
               </div>
             </div>
@@ -895,7 +899,10 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
                 </div>
                 {notifs.length === 0 && <div className="notif-empty">Aucune notification 🎈</div>}
                 {notifs.map((n) => (
-                  <div key={n.id} className={`notif-item${n.read ? "" : " unread"}`} onClick={() => onReadOne(n.id)} style={{ cursor: "pointer" }}>
+                  <div key={n.id} className={`notif-item${n.read ? "" : " unread"}`} role="button" tabIndex={0}
+                    onClick={() => onReadOne(n.id)}
+                    onKeyDown={(e) => e.key === "Enter" && onReadOne(n.id)}
+                    style={{ cursor: "pointer" }}>
                     <span className="ni-icon">{n.icon}</span>
                     <div className="ni-body">
                       <div className="ni-title">{n.title}</div>
@@ -1088,7 +1095,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
           {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="skel skel-card" />)}
           {!loading && artisans.map((a) => (
             <article className="card reveal" key={a.id}>
-              <div className="card-img" style={{ background: a.bg }} role="button" tabIndex={0} onClick={() => onOpen(a)} onKeyDown={(e) => e.key === "Enter" && onOpen(a)} aria-label={`Voir ${a.name}`}>
+              <div className="card-img" style={{ background: a.bg }} onClick={() => onOpen(a)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`https://picsum.photos/seed/yeye-${a.id}/640/480`} alt={a.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                 <span className="emoji-badge" aria-hidden="true">{a.emoji}</span>
@@ -1096,7 +1103,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
               </div>
               <div className="card-body">
                 <h3><button className="linklike" onClick={() => onOpen(a)}>{a.name}</button></h3>
-                <div className="card-meta">{a.craft} · <span className="stars">{stars(a.rating)}</span> ({a.reviews}) · 📍 {ITEM_ZONE[a.id]}</div>
+                <div className="card-meta">{a.craft} · <Stars rating={a.rating} /> ({a.reviews}) · 📍 {ITEM_ZONE[a.id]}</div>
                 <p style={{ fontSize: 13.5, color: "var(--ink-soft)", fontWeight: 700 }}>{a.desc}</p>
                 <div className="card-foot">
                   <span className="price">{a.priceLabel}</span>
@@ -1137,7 +1144,7 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
               </div>
               <div className="rest-dish"><b>Menu du jour :</b> {r.dish} · {formatFCFA(r.dishPrice)}</div>
               <div className="rest-foot">
-                <span className="card-meta"><span className="stars">{stars(r.rating)}</span> {r.rating} ({r.reviews}) · {r.open} · 📍 {ITEM_ZONE[r.id]}</span>
+                <span className="card-meta"><Stars rating={r.rating} /> {r.rating} ({r.reviews}) · {r.open} · 📍 {ITEM_ZONE[r.id]}</span>
                 <button className="btn btn-primary btn-sm" onClick={() => onReserve(r)}>Réserver</button>
               </div>
             </article>
@@ -1221,7 +1228,7 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
                 <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => e.key === "Enter" && onOpen(p)} aria-label={`Voir ${p.name}`}>{p.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(p)}>{p.name}</button></h3>
-                  <div className="card-meta">{p.job} · <span className="stars">{stars(p.rating)}</span> ({p.reviews}) · 📍 {ITEM_ZONE[p.id]}</div>
+                  <div className="card-meta">{p.job} · <Stars rating={p.rating} /> ({p.reviews}) · 📍 {ITEM_ZONE[p.id]}</div>
                 </div>
                 <Heart on={favs.has(p.id)} onClick={() => onFav(p.id)} />
               </div>
@@ -1258,7 +1265,7 @@ function ReviewsSection({ reviews, empty }: { reviews: Review[]; empty: boolean 
                 <div className="review-ava" style={{ background: r.bg }}>{r.name.charAt(0)}</div>
                 <div>
                   <b style={{ fontSize: 15 }}>{r.name}</b>
-                  <div className="stars" style={{ fontSize: 13 }}>{stars(r.rating)}</div>
+                  <div><Stars rating={r.rating} style={{ fontSize: 13 }} /></div>
                 </div>
               </div>
               <p>&laquo;&nbsp;{r.text}&nbsp;&raquo;</p>
@@ -1411,7 +1418,7 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
               <div className="pro-ava" style={{ background: p.bg }}>{p.emoji}</div>
               <div className="pc-info">
                 <b>{p.name} · {p.job}</b>
-                <span><span className="stars">{stars(p.rating)}</span> {p.rating} · dès {formatFCFA(p.priceFrom)}</span>
+                <span><Stars rating={p.rating} /> {p.rating} · dès {formatFCFA(p.priceFrom)}</span>
               </div>
               {m.proId === p.id && <span style={{ color: "var(--sage)", fontWeight: 800 }}>✓</span>}
             </div>
@@ -1507,7 +1514,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
       {artisan && (
         <>
           <h2>{artisan.name}</h2>
-          <p className="sub">{artisan.craft} · <span className="stars">{stars(artisan.rating)}</span> {artisan.rating} ({artisan.reviews} avis)</p>
+          <p className="sub">{artisan.craft} · <Stars rating={artisan.rating} /> {artisan.rating} ({artisan.reviews} avis)</p>
           <p style={{ marginBottom: 18 }}>{artisan.desc}. Chaque pièce est unique et faite à la commande dans notre quartier. Livraison offerte dès 10 000 FCFA.</p>
           <div className="summary-box">
             <div className="line"><span>À partir de</span><span>{artisan.priceLabel}</span></div>
@@ -1521,7 +1528,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
       {pro && (
         <>
           <h2>{pro.name}</h2>
-          <p className="sub">{pro.job} · <span className="stars">{stars(pro.rating)}</span> {pro.rating} ({pro.reviews} avis) · {pro.years} ans d'expérience</p>
+          <p className="sub">{pro.job} · <Stars rating={pro.rating} /> {pro.rating} ({pro.reviews} avis) · {pro.years} ans d'expérience</p>
           <div className="pro-badges" style={{ marginBottom: 14 }}>
             {pro.badges.map((b) => <span key={b} className="badge">{b}</span>)}
           </div>
@@ -1572,7 +1579,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
       {resto && (
         <>
           <h2>{resto.name}</h2>
-          <p className="sub">{resto.cuisine} · <span className="stars">{stars(resto.rating)}</span> {resto.rating} ({resto.reviews} avis) · {resto.open}</p>
+          <p className="sub">{resto.cuisine} · <Stars rating={resto.rating} /> {resto.rating} ({resto.reviews} avis) · {resto.open}</p>
           <div className="rest-dish" style={{ margin: "0 0 18px" }}><b>Menu du jour :</b> {resto.dish} · {formatFCFA(resto.dishPrice)}</div>
           <div className="summary-box">
             <div className="line"><span>Réservation</span><span>Gratuite, sans engagement</span></div>
