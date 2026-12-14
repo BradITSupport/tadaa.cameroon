@@ -91,6 +91,14 @@ export function getDb(): DatabaseSync {
       read INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS orders (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      items TEXT NOT NULL,
+      total INTEGER NOT NULL,
+      status TEXT NOT NULL DEFAULT 'envoyee',
+      created_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS notifications (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id TEXT NOT NULL,
@@ -108,6 +116,7 @@ export function getDb(): DatabaseSync {
     CREATE INDEX IF NOT EXISTS idx_tickets_user ON tickets(user_id);
     CREATE INDEX IF NOT EXISTS idx_messages_mission ON messages(mission_id);
     CREATE INDEX IF NOT EXISTS idx_notifs_user ON notifications(user_id, read);
+    CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
   `);
   // Migration douce pour les bases créées avant les rôles
   for (const ddl of [

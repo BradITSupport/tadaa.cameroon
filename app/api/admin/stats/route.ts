@@ -37,6 +37,8 @@ export async function GET() {
       reservations: count("reservations"),
       tickets: count("tickets"),
       rsvps: count("rsvps"),
+      orders: count("orders"),
+      messages: count("messages"),
     },
     users, missions, subs, avis,
   });

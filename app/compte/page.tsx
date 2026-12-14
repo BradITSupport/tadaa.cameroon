@@ -11,6 +11,7 @@ type Mission = { id: string; code: string; description: string; proId?: string; 
 type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
 type Avis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
 type Conv = { missionId: string; code: string; proId: string | null; status: string | null; msgCount: number; unread: number; lastBody: string | null; lastAt: string | null; proName: string; peerName: string };
+type Order = { id: string; total: number; status: string; createdAt: string; items: { id: string; name: string; price: number; qty: number }[] };
 
 function load<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -41,6 +42,7 @@ export default function ComptePage() {
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [convs, setConvs] = useState<Conv[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [chat, setChat] = useState<{ id: string; code: string; peer: string } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = (msg: string) => {
@@ -99,6 +101,9 @@ export default function ComptePage() {
             payMethod: m.payMethod, estimation: m.estimation,
             createdAt: m.createdAt ?? m.created_at ?? new Date().toISOString(),
           })));
+        }).catch(() => {});
+        fetch("/api/orders").then((r) => r.json()).then((d) => {
+          if (Array.isArray(d?.orders)) setOrders(d.orders as Order[]);
         }).catch(() => {});
         refreshConvs();
       } else {
@@ -329,6 +334,23 @@ export default function ComptePage() {
               <div className="mc-top">
                 <div><b>{r.resto}</b><div className="mc-sub">{r.date} · {r.slot} · {r.guests} pers. · {r.id}</div></div>
                 <button className="icon-btn" onClick={() => cancelResa(r.id, r.resto)} aria-label={`Annuler la réservation chez ${r.resto}`} title="Annuler">✕</button>
+              </div>
+            </div>
+          ))}
+
+          <h2 style={{ marginTop: 28 }}>🧺 Mes commandes</h2>
+          {orders.length === 0 && <div className="mini-card"><p className="mc-sub">Aucune commande pour l'instant. <a href="/#artisans" style={{ color: "var(--terra)", fontWeight: 800 }}>Voir les créations →</a></p></div>}
+          {orders.map((o) => (
+            <div className="mini-card" key={o.id}>
+              <div className="mc-top">
+                <div>
+                  <b>{o.items.map((i) => `${i.name} ×${i.qty}`).join(", ")}</b>
+                  <div className="mc-sub">{o.id} · {new Date(o.createdAt).toLocaleDateString("fr-FR")}</div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <span className="price">{formatFCFA(o.total)}</span>
+                  <div><span className="badge">{o.status === "envoyee" ? "Envoyée ✓" : o.status}</span></div>
+                </div>
               </div>
             </div>
           ))}

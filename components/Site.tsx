@@ -691,6 +691,13 @@ export default function Site() {
   };
 
   const placeOrder = () => {
+    const items = cartItems.map((i) => ({ id: i.artisan.id, qty: i.qty }));
+    // Persistance serveur : la commande suit le compte (guardAuth garantit la session)
+    fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items }),
+    }).catch(() => {});
     setCart({});
     setCartOpen(false);
     burst();
