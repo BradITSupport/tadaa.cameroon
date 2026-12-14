@@ -114,7 +114,7 @@ export default function ComptePage() {
     <>
       <div className="page-hero">
         <div className="wrap">
-          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Yéyé</a>
+          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
           <div className="profile-card">
             <div className="profile-ava">{user ? user.name.charAt(0).toUpperCase() : "A"}</div>
             <div>

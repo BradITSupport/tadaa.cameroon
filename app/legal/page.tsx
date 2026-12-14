@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Mentions & contact · Yéyé",
-  description: "Mentions légales, confidentialité et contact de Yéyé, la plateforme du quartier.",
+  title: "Mentions & contact · Tadaa",
+  description: "Mentions légales, confidentialité et contact de Tadaa, la plateforme du quartier.",
 };
 
 export default function LegalPage() {
@@ -10,7 +10,7 @@ export default function LegalPage() {
     <>
       <section className="page-hero">
         <div className="wrap">
-          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Yéyé</a>
+          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
           <h1>Mentions <em>légales</em></h1>
           <p>La transparence, comme au quartier.</p>
         </div>
@@ -19,7 +19,7 @@ export default function LegalPage() {
         <div className="mini-card">
           <h2 style={{ fontSize: 20, marginBottom: 10 }}>Éditeur du site</h2>
           <p className="mc-sub" style={{ fontSize: 14, lineHeight: 1.7 }}>
-            Yéyé est une plateforme de démonstration éditée par l'équipe du quartier.
+            Tadaa est une plateforme de démonstration éditée par l'équipe du quartier.
             Les artisans, restaurants, événements et professionnels présentés sont des profils fictifs
             utilisés à des fins illustratives. Aucune transaction réelle n'est effectuée sur ce site.
           </p>
@@ -37,7 +37,7 @@ export default function LegalPage() {
         <div className="mini-card" id="contact">
           <h2 style={{ fontSize: 20, marginBottom: 10 }}>Nous contacter</h2>
           <p className="mc-sub" style={{ fontSize: 14, lineHeight: 1.7 }}>
-            Une question, une suggestion, une envie de rejoindre Yéyé comme pro ou artisan ?
+            Une question, une suggestion, une envie de rejoindre Tadaa comme pro ou artisan ?
             Écrivez-nous à <b>bonjour@yeye-quartier.cm</b> ou passez directement au
             marché artisanal le dimanche matin, on y est toujours.
           </p>

@@ -10,9 +10,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const article = getArticle(slug);
-  if (!article) return { title: "Article introuvable · Yéyé" };
+  if (!article) return { title: "Article introuvable · Tadaa" };
   return {
-    title: `${article.title} · Yéyé`,
+    title: `${article.title} · Tadaa`,
     description: article.excerpt,
   };
 }
@@ -56,7 +56,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
         <div style={{ marginTop: 48, padding: 24, background: "var(--card, #FFF9F0)", borderRadius: 18, border: "1px solid var(--line, #EADFD2)" }}>
           <b>Envie d'agir ?</b>
-          <p style={{ marginTop: 8 }}>Trouvez un artisan, réservez une table ou lancez une mission directement sur Yéyé.</p>
+          <p style={{ marginTop: 8 }}>Trouvez un artisan, réservez une table ou lancez une mission directement sur Tadaa.</p>
           <Link href="/#artisans" className="btn btn-primary btn-sm" style={{ marginTop: 8, display: "inline-block" }}>Explorer le quartier</Link>
         </div>
 

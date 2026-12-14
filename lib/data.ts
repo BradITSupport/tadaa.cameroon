@@ -1,5 +1,5 @@
 // ============================================================
-// Yéyé : Données du quartier (vitrine + démonstration)
+// Tadaa : Données du quartier (vitrine + démonstration)
 // ============================================================
 
 export type Category = { id: string; emoji: string; title: string; desc: string; cls: string; href: string };

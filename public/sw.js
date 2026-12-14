@@ -1,5 +1,5 @@
-/* Yéyé Service Worker : cache-first pour les assets, network-first pour le reste */
-const CACHE = "yeye-v3";
+/* Tadaa Service Worker : cache-first pour les assets, network-first pour le reste */
+const CACHE = "tadaa-v1";
 const ASSETS = ["/", "/compte", "/blog", "/legal", "/manifest.webmanifest", "/icon.svg", "/icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {

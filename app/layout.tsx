@@ -10,11 +10,11 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Yéyé · La bonne vie du quartier",
+  title: "Tadaa Cameroun · La bonne vie du quartier",
   description:
     "Artisans, restaurants, événements et services à domicile : tout le quartier réuni sur une seule plateforme conviviale.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Yéyé" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Tadaa" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

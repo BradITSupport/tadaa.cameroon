@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ARTICLES } from "@/lib/articles";
 
 export const metadata: Metadata = {
-  title: "Le blog · Yéyé",
+  title: "Le blog · Tadaa",
   description: "Conseils, recettes et bons plans du quartier.",
 };
 
@@ -12,7 +12,7 @@ export default function BlogPage() {
     <>
       <section className="blog-hero">
         <div className="wrap">
-          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Yéyé</a>
+          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
           <h1>Le blog <em>du quartier</em></h1>
           <p>Conseils, recettes et bons plans, écrits par ceux qui vivent ici.</p>
         </div>

@@ -19,7 +19,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "hero.t1": { fr: "La bonne vie", en: "The good life" },
   "hero.t2": { fr: "du quartier", en: "of the neighborhood" },
   "hero.t3": { fr: "au même endroit.", en: "all in one place." },
-  "hero.lede": { fr: "Artisans qui fabriquent, cuisinières qui régalent, concerts qui font danser et pros de confiance pour la maison. Yéyé rassemble tout ça, simplement, chaleureusement, sans prise de tête.", en: "Artisans who craft, cooks who delight, concerts that make you dance and trusted pros for home. Yéyé brings it all together, simply and warmly." },
+  "hero.lede": { fr: "Artisans qui fabriquent, cuisinières qui régalent, concerts qui font danser et pros de confiance pour la maison. Tadaa rassemble tout ça, simplement, chaleureusement, sans prise de tête.", en: "Artisans who craft, cooks who delight, concerts that make you dance and trusted pros for home. Tadaa brings it all together, simply and warmly." },
   "hero.ctaMission": { fr: "✨ Je lance une mission", en: "✨ Start a mission" },
   "hero.ctaExplore": { fr: "Explorer les talents", en: "Explore talents" },
   "hero.trust1": { fr: "Pros vérifiés", en: "Verified pros" },
@@ -96,7 +96,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "footer.news.b": { fr: "La newsletter du quartier", en: "The neighborhood newsletter" },
   "footer.news.s": { fr: "Les bons plans du week-end, une fois par semaine. Zéro spam.", en: "Weekend deals, once a week. Zero spam." },
   "footer.subscribe": { fr: "S'inscrire", en: "Subscribe" },
-  "footer.copyright": { fr: "© 2026 Yéyé · Fait avec ❤️ dans notre quartier", en: "© 2026 Yéyé · Made with ❤️ in our neighborhood" },
+  "footer.copyright": { fr: "© 2026 Tadaa · Fait avec ❤️ dans notre quartier", en: "© 2026 Tadaa · Made with ❤️ in our neighborhood" },
   // États vides
   "empty.artisans": { fr: "Aucun artisan ne correspond. Essayez « Céramique », « Tissage » ou changez de quartier 📍", en: "No artisan matches. Try \"Ceramics\", \"Weaving\" or change neighborhood 📍" },
   "empty.restos": { fr: "Aucun restaurant trouvé. Essayez « sauce », « grillade » ou « pâtisserie » 🍲", en: "No restaurant found. Try \"sauce\", \"grill\" or \"pastry\" 🍲" },

@@ -126,7 +126,7 @@ function eventICS(e: EventItem): string {
   const dt = (h: number) => `${year}${month}${day}T${String(h).padStart(2, "0")}0000`;
   const stamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
   return [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Yéyé//Quartier//FR", "CALSCALE:GREGORIAN",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tadaa//Quartier//FR", "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
     `UID:${e.id}@yeye-quartier`,
     `DTSTAMP:${stamp}`,
@@ -994,9 +994,9 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
   return (
     <header className="header">
       <div className="wrap header-in">
-        <a className="logo" href="#" onClick={(e) => { e.preventDefault(); onNav("hero"); }} aria-label="Yéyé, accueil">
-          <span className="logo-mark">Y</span>
-          <span className="logo-word">Yéyé</span>
+        <a className="logo" href="#" onClick={(e) => { e.preventDefault(); onNav("hero"); }} aria-label="Tadaa, accueil">
+          <span className="logo-mark">T</span>
+          <span className="logo-word">Tadaa</span>
         </a>
         <nav className={`nav${menuOpen ? " open" : ""}`} aria-label="Navigation principale">
           {[[t("nav.home"), "hero"], [t("nav.artisans"), "artisans"], [t("nav.cuisine"), "cuisine"], [t("nav.events"), "evenements"], [t("nav.services"), "services"]].map(([label, id]) => (
@@ -1250,7 +1250,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
             <article className="card reveal" key={a.id}>
               <div className="card-img" style={{ background: a.bg }} onClick={() => onOpen(a)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`https://picsum.photos/seed/yeye-${a.id}/640/480`} alt={a.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                <img src={`https://picsum.photos/seed/tadaa-${a.id}/640/480`} alt={a.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                 <span className="emoji-badge" aria-hidden="true">{a.emoji}</span>
                 <Heart on={favs.has(a.id)} onClick={() => onFav(a.id)} />
               </div>
@@ -1455,7 +1455,7 @@ function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
       <div className="wrap footer-grid">
         <div>
           <a className="logo" href="#" onClick={(e) => { e.preventDefault(); onNav("hero"); }}>
-            <span className="logo-mark">Y</span><span className="logo-word">Yéyé</span>
+            <span className="logo-mark">T</span><span className="logo-word">Tadaa</span>
           </a>
           <p className="footer-tag">{t("footer.tag")}</p>
         </div>
@@ -1646,7 +1646,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
       {artisan && (
         <div className="detail-hero" style={{ background: artisan.bg }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`https://picsum.photos/seed/yeye-${artisan.id}/800/400`} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+          <img src={`https://picsum.photos/seed/tadaa-${artisan.id}/800/400`} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} />
           <span className="emoji-badge" style={{ position: "absolute", bottom: 14, right: 14 }}>{artisan.emoji}</span>
         </div>
       )}

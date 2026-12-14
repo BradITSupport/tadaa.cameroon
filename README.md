@@ -1,4 +1,4 @@
-# Yéyé · La bonne vie du quartier
+# Tadaa Cameroun · La bonne vie du quartier
 
 Plateforme conviviale qui réunit artisans & créations, cuisine & tables du coin, événements locaux et services à domicile. Inspirée du concept de marketplace de services (white paper Tadaa) : publication de mission, choix d'un pro vérifié, paiement sécurisé et code de fin de mission.
 

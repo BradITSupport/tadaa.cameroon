@@ -35,7 +35,7 @@ export default function InscriptionPage() {
   return (
     <section className="page-hero">
       <div className="wrap" style={{ maxWidth: 460 }}>
-        <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Yéyé</a>
+        <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
         <h1>Créer votre <em>compte</em></h1>
         <p>Rejoignez le quartier : missions, réservations et avis au même endroit.</p>
         <form className="avis-form mini-card" onSubmit={submit} style={{ marginTop: 24 }}>

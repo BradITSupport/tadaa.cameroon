@@ -34,7 +34,7 @@ export default function ConnexionPage() {
   return (
     <section className="page-hero">
       <div className="wrap" style={{ maxWidth: 460 }}>
-        <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Yéyé</a>
+        <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
         <h1>Bon <em>retour</em></h1>
         <p>Retrouvez vos missions, réservations et favoris.</p>
         <form className="avis-form mini-card" onSubmit={submit} style={{ marginTop: 24 }}>
