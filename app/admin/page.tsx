@@ -121,6 +121,23 @@ export default function AdminPage() {
     }
   };
 
+  const setOrderStatus = async (id: string, status: string) => {
+    const res = await fetch(`/api/admin/orders/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      setData((prev) => prev && { ...prev, orders: prev.orders.map((o) => (o.id === id ? { ...o, status } : o)) });
+    }
+  };
+
+  const deleteAvis = async (id: number) => {
+    if (!window.confirm(t("adm.avisDelConfirm"))) return;
+    const res = await fetch(`/api/admin/avis/${id}`, { method: "DELETE" });
+    if (res.ok) setData((prev) => prev && { ...prev, avis: prev.avis.filter((a) => a.id !== id) });
+  };
+
   useEffect(() => {
     fetch("/api/admin/stats").then(async (r) => {
       if (r.status === 401) { setState("guest"); return; }
@@ -247,7 +264,17 @@ export default function AdminPage() {
                   </div>
                   <div style={{ textAlign: "right", flex: "none" }}>
                     <div className="price">{formatFCFA(o.total, lang)}</div>
-                    <span className="badge">{o.status}</span>
+                    <select
+                      value={o.status}
+                      onChange={(e) => setOrderStatus(o.id, e.target.value)}
+                      style={{ padding: "4px 8px", borderRadius: 8, border: "2px solid var(--line)", font: "700 12px 'Nunito'", background: "var(--card)" }}
+                      aria-label={t("adm.orderStatus", { id: o.id })}
+                    >
+                      <option value="envoyee">{t("adm.stEnvoyee")}</option>
+                      <option value="preparee">{t("adm.stPreparee")}</option>
+                      <option value="livree">{t("adm.stLivree")}</option>
+                      <option value="annulee">{t("adm.stAnnulee")}</option>
+                    </select>
                   </div>
                 </div>
               </div>
@@ -383,7 +410,8 @@ export default function AdminPage() {
           {data.avis.map((a) => (
             <div className="mini-card" key={a.id}>
               <div className="mc-top">
-                <div><b>{"★".repeat(a.rating)}{"☆".repeat(5 - a.rating)}</b><div className="mc-sub">{a.user_name ?? t("adm.anonymous")} → {PROS.find((p) => p.id === a.pro_id)?.name ?? a.pro_id} · {fmtDate(a.created_at)}</div></div>
+                <div style={{ flex: 1 }}><b>{"★".repeat(a.rating)}{"☆".repeat(5 - a.rating)}</b><div className="mc-sub">{a.user_name ?? t("adm.anonymous")} → {PROS.find((p) => p.id === a.pro_id)?.name ?? a.pro_id} · {fmtDate(a.created_at)}</div></div>
+                <button className="icon-btn" title={t("adm.catDel")} onClick={() => deleteAvis(a.id)}>🗑️</button>
               </div>
               <p className="mc-sub" style={{ marginTop: 6 }}>{a.comment}</p>
             </div>

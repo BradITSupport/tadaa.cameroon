@@ -186,6 +186,13 @@ export default function ComptePage() {
     annulee: { label: t("page.stAnnulee"), cls: "refusee" },
   };
 
+  const ORDER_STATUS: Record<string, string> = {
+    envoyee: t("page.orderSent"),
+    preparee: t("adm.stPreparee"),
+    livree: t("adm.stLivree"),
+    annulee: t("adm.stAnnulee"),
+  };
+
   const cancelResa = (id: string, resto: string) => {
     const next = resas.filter((r) => r.id !== id);
     setResas(next);
@@ -361,7 +368,7 @@ export default function ComptePage() {
                 </div>
                 <div style={{ textAlign: "right" }}>
                   <span className="price">{formatFCFA(o.total, lang)}</span>
-                  <div><span className="badge">{o.status === "envoyee" ? t("page.orderSent") : o.status}</span></div>
+                  <div><span className="badge">{ORDER_STATUS[o.status] ?? o.status}</span></div>
                 </div>
               </div>
             </div>
