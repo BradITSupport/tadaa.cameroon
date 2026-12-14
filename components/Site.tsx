@@ -1107,6 +1107,7 @@ function Hero({ onMission }: { onMission: () => void }) {
             <a className="btn btn-ghost" href="#artisans">{t("hero.ctaExplore")}</a>
           </div>
           <div className="hero-trust">
+            <span className="live-badge"><i aria-hidden="true" />{t("hero.live")}</span>
             <span><b>✓</b> {t("hero.trust1")}</span>
             <span><b>✓</b> {t("hero.trust2")}</span>
             <span><b>✓</b> {t("hero.trust3")}</span>

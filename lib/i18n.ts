@@ -22,6 +22,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "hero.lede": { fr: "Artisans qui fabriquent, cuisinières qui régalent, concerts qui font danser et pros de confiance pour la maison. Tadaa rassemble tout ça, simplement, chaleureusement, sans prise de tête.", en: "Artisans who craft, cooks who delight, concerts that make you dance and trusted pros for home. Tadaa brings it all together, simply and warmly." },
   "hero.ctaMission": { fr: "✨ Je lance une mission", en: "✨ Start a mission" },
   "hero.ctaExplore": { fr: "Explorer les talents", en: "Explore talents" },
+  "hero.live": { fr: "En direct", en: "Live" },
   "hero.trust1": { fr: "Pros vérifiés", en: "Verified pros" },
   "hero.trust2": { fr: "Paiement sécurisé", en: "Secure payment" },
   "hero.trust3": { fr: "Avis 100 % locaux", en: "100% local reviews" },

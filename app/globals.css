@@ -842,3 +842,161 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* ---------- Langue ---------- */
 .lang-btn{font-size:12px;font-weight:800;letter-spacing:.5px;min-width:44px}
 .avatar-guest{background:var(--card);color:var(--ink-soft);border:1.5px dashed var(--line)}
+
+/* ============================================================
+   Couche "fait main" : grain, masking tape, stickers, spring
+   ============================================================ */
+
+/* Grain papier discret sur tout le site */
+body::after{
+  content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.045;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+}
+::selection{background:var(--mustard);color:var(--ink)}
+:focus-visible{outline:3px solid var(--mustard);outline-offset:2px;border-radius:6px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--cream2)}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;border:2px solid var(--cream2)}
+::-webkit-scrollbar-thumb:hover{background:var(--mustard)}
+
+/* Titres : souligné ondulé main */
+.sec-head h2 em,.hero h1 em,.cta-copy h2 em{
+  font-style:italic;color:var(--terra);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'><path d='M0 9 Q 12 3 25 9 T 50 9 T 75 9 T 100 9' fill='none' stroke='%23E76F51' stroke-width='4.5' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:0 96%;background-size:100% .32em;
+  padding-bottom:.14em;
+}
+.cta-copy h2 em{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'><path d='M0 9 Q 12 3 25 9 T 50 9 T 75 9 T 100 9' fill='none' stroke='%23E9C46A' stroke-width='4.5' stroke-linecap='round'/></svg>")}
+
+/* Boutons : ressort */
+.btn{transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s,background .15s,border-color .15s}
+.btn-primary:hover{transform:translateY(-3px) rotate(-.6deg)}
+.btn-ghost:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.95)}
+
+/* Chips : pression satisfaisante */
+.chip{transition:all .18s cubic-bezier(.34,1.56,.64,1)}
+.chip:active{transform:scale(.9)}
+.chip.on{box-shadow:0 4px 12px rgba(61,44,41,.22)}
+
+/* Cartes : tilt, zoom image, masking tape */
+.card{position:relative}
+.card::before{
+  content:"";position:absolute;top:14px;left:50%;width:88px;height:22px;z-index:2;
+  transform:translateX(-50%) rotate(-4deg);pointer-events:none;
+  background:linear-gradient(90deg,rgba(233,196,106,0),rgba(233,196,106,.7) 18%,rgba(233,196,106,.7) 82%,rgba(233,196,106,0));
+  border-left:1px dashed rgba(61,44,41,.18);border-right:1px dashed rgba(61,44,41,.18);
+}
+.card{transition:transform .25s cubic-bezier(.34,1.3,.64,1),box-shadow .25s,border-color .2s}
+.card:hover{transform:translateY(-6px) rotate(-.5deg);box-shadow:var(--shadow-lg);border-color:var(--mustard)}
+.card-img img{transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .4s}
+.card:hover .card-img img{transform:scale(1.07);filter:saturate(1.12)}
+.card-img .emoji-badge{
+  transform:rotate(-6deg);border:2px solid rgba(255,255,255,.95);
+  box-shadow:0 6px 16px rgba(61,44,41,.2);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.card:hover .emoji-badge{transform:rotate(5deg) scale(1.1)}
+.card-img .fav{transition:transform .18s cubic-bezier(.34,1.8,.64,1)}
+.fav.on{animation:heartPop .4s cubic-bezier(.34,1.8,.64,1)}
+@keyframes heartPop{0%{transform:scale(.5)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* Prix : étiquette de marché */
+.price{
+  display:inline-block;background:var(--mustard-soft);color:#7A5B12;
+  padding:4px 13px;border-radius:12px;border:1.5px solid var(--mustard);
+  transform:rotate(-1.5deg);transition:transform .2s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 3px 8px rgba(61,44,41,.08);
+}
+.price:hover{transform:rotate(0) scale(1.05)}
+
+/* Catégories : carte penchée qui se redresse */
+.cat-card:nth-child(odd){transform:rotate(-.7deg)}
+.cat-card:nth-child(even){transform:rotate(.7deg)}
+.cat-card{transition:transform .25s cubic-bezier(.34,1.3,.64,1),box-shadow .25s}
+.cat-card:hover{transform:translateY(-6px) rotate(0deg) scale(1.02);box-shadow:var(--shadow-lg)}
+
+/* Événement : date comme un calendrier arraché */
+.event-date{
+  transform:rotate(-1.5deg);
+  box-shadow:0 10px 20px rgba(199,90,61,.28);
+  border-radius:16px 16px 0 0;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.event-card:hover .event-date{transform:rotate(0deg) scale(1.02)}
+.event-tag{transition:transform .2s}
+.event-card:hover .event-tag{transform:rotate(-2deg) scale(1.06)}
+
+/* Steps : pastille numérotée qui pivote */
+.step-num{transition:transform .3s cubic-bezier(.34,1.8,.64,1)}
+.step-card:hover .step-num{transform:rotate(10deg) scale(1.12)}
+.step-card{transition:transform .25s cubic-bezier(.34,1.3,.64,1),box-shadow .25s}
+.step-card:hover{transform:translateY(-5px) rotate(-.4deg);box-shadow:var(--shadow-lg)}
+
+/* Avis : masking tape en haut */
+.review-card{position:relative;transition:transform .25s cubic-bezier(.34,1.3,.64,1),box-shadow .25s}
+.review-card::before{
+  content:"";position:absolute;top:-9px;left:50%;width:74px;height:18px;z-index:2;
+  transform:translateX(-50%) rotate(3deg);pointer-events:none;
+  background:linear-gradient(90deg,rgba(143,184,222,0),rgba(143,184,222,.6) 18%,rgba(143,184,222,.6) 82%,rgba(143,184,222,0));
+  border-left:1px dashed rgba(61,44,41,.15);border-right:1px dashed rgba(61,44,41,.15);
+}
+.review-card:hover{transform:translateY(-3px) rotate(.4deg);box-shadow:var(--shadow)}
+
+/* Pros & restos : avatars qui saluent */
+.pro-ava,.rest-ava,.review-ava{transition:transform .25s cubic-bezier(.34,1.8,.64,1)}
+.pro-card:hover .pro-ava{transform:rotate(-8deg) scale(1.1)}
+.rest-card:hover .rest-ava{transform:rotate(6deg) scale(1.1)}
+.pro-card,.rest-card{transition:transform .25s cubic-bezier(.34,1.3,.64,1),box-shadow .25s}
+.pro-card:hover{transform:translateY(-5px) rotate(-.4deg);box-shadow:var(--shadow-lg)}
+.rest-card:hover{transform:translateY(-5px) rotate(.3deg);box-shadow:var(--shadow-lg)}
+
+/* Hero : illustration qui flotte doucement */
+.hero-svg{animation:heroFloat 7s ease-in-out infinite}
+@keyframes heroFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(.8deg)}}
+
+/* Badge "en direct" pulsant */
+.live-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--sage-soft);color:var(--sage);
+  font-weight:800;font-size:12.5px;padding:5px 13px;border-radius:999px;
+}
+.live-badge i{width:8px;height:8px;border-radius:50%;background:#4CAF50;animation:livePulse 1.6s ease-out infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(76,175,80,.55)}100%{box-shadow:0 0 0 9px rgba(76,175,80,0)}}
+
+/* Ticker : pause au survol */
+.ticker-track{animation-duration:26s}
+.ticker:hover .ticker-track{animation-play-state:paused}
+
+/* Mini-cartes (compte, tiroirs) : glissement au survol */
+.mini-card{transition:border-color .2s,transform .2s}
+.mini-card:hover{border-color:var(--mustard);transform:translateX(4px)}
+
+/* Blog : carte qui se penche */
+.blog-card{transition:transform .25s cubic-bezier(.34,1.3,.64,1),box-shadow .25s}
+.blog-card:hover{transform:translateY(-5px) rotate(-.5deg);box-shadow:var(--shadow-lg)}
+.blog-img{overflow:hidden;transition:transform .5s}
+.blog-card:hover .blog-img{transform:scale(1.06) rotate(-1deg)}
+
+/* Toast : apparition pop */
+.toast{transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+.toast.on{transform:translateX(-50%) translateY(0) scale(1)}
+
+@media (prefers-reduced-motion:reduce){
+  .hero-svg,.live-badge i{animation:none}
+  .card::before,.review-card::before{display:none}
+  .card,.review-card,.cat-card,.event-date,.step-card,.pro-card,.rest-card,.mini-card,.blog-card{transition:none;transform:none!important}
+  .price{transform:none}
+}
+
+/* Cœur favori : style générique (cartes resto, événements, pros) */
+.fav{
+  width:38px;height:38px;border-radius:50%;border:0;flex:none;
+  background:rgba(255,255,255,.92);font-size:17px;
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(61,44,41,.14);
+  transition:transform .18s cubic-bezier(.34,1.8,.64,1),background .15s;
+}
+.fav:hover{transform:scale(1.15)}
+.fav.on{color:#E14B6B}
+[data-theme="dark"] .fav{background:rgba(255,255,255,.12)}
