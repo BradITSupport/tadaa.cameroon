@@ -1148,7 +1148,7 @@ function Hero({ onMission }: { onMission: () => void }) {
               <linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F4A261" /><stop offset="1" stopColor="#E76F51" /></linearGradient>
             </defs>
             <circle cx="260" cy="240" r="210" fill="#FDF0E0" />
-            <circle cx="260" cy="240" r="210" fill="none" stroke="#E76F51" strokeWidth="3" strokeDasharray="4 10" />
+            <circle className="hero-halo" cx="260" cy="240" r="210" fill="none" stroke="#E76F51" strokeWidth="3" strokeDasharray="4 10" />
             <g transform="translate(150,170)">
               <rect x="0" y="60" width="160" height="120" rx="10" fill="url(#hg1)" />
               <path d="M-15 70 L80 10 L175 70 Z" fill="#E9C46A" />

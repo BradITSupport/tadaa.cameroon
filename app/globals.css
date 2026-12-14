@@ -1004,3 +1004,11 @@ body::after{
 /* Badge : pop à chaque changement de compteur */
 .badge-count{animation:badgePop .35s cubic-bezier(.34,1.8,.64,1)}
 @keyframes badgePop{0%{transform:scale(.4)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* Halo pointillé du hero : rotation lente autour du centre du viewBox */
+.hero-halo{
+  transform-box:view-box;transform-origin:center;
+  animation:haloSpin 28s linear infinite;
+}
+@keyframes haloSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.hero-halo{animation:none}}
