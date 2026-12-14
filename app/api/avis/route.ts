@@ -35,8 +35,12 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  const rows = getDb().prepare("SELECT * FROM avis ORDER BY created_at DESC LIMIT 50").all() as unknown as AvisRow[];
+  const rows = getDb().prepare(
+    `SELECT a.*, u.name AS user_name FROM avis a
+     LEFT JOIN users u ON u.id = a.user_id
+     ORDER BY a.created_at DESC LIMIT 50`
+  ).all() as unknown as (AvisRow & { user_name: string | null })[];
   return NextResponse.json({
-    avis: rows.map((a) => ({ id: a.id, proId: a.pro_id, rating: a.rating, comment: a.comment, createdAt: a.created_at })),
+    avis: rows.map((a) => ({ id: a.id, proId: a.pro_id, rating: a.rating, comment: a.comment, userName: a.user_name, createdAt: a.created_at })),
   });
 }

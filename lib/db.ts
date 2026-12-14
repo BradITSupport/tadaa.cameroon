@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { randomBytes, scryptSync } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -19,6 +20,8 @@ export function getDb(): DatabaseSync {
       name TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'user',
+      pro_id TEXT,
       created_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS sessions (
@@ -56,10 +59,30 @@ export function getDb(): DatabaseSync {
     CREATE INDEX IF NOT EXISTS idx_missions_user ON missions(user_id);
     CREATE INDEX IF NOT EXISTS idx_avis_pro ON avis(pro_id);
   `);
+  // Migration douce pour les bases créées avant les rôles
+  for (const ddl of [
+    "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'",
+    "ALTER TABLE users ADD COLUMN pro_id TEXT",
+  ]) {
+    try { db.exec(ddl); } catch { /* colonne déjà présente */ }
+  }
+  seedAdmin(db);
   return db;
 }
 
-export type User = { id: string; name: string; email: string; created_at: string };
+function seedAdmin(db: DatabaseSync) {
+  const email = "admin@tadaa.cm";
+  const exists = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
+  if (exists) return;
+  const password = process.env.TADAA_ADMIN_PASSWORD ?? "Tadaa2026!";
+  const salt = randomBytes(16).toString("hex");
+  const hash = `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
+  db.prepare(
+    "INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, 'admin', ?)"
+  ).run(`u-admin-${randomBytes(4).toString("hex")}`, "Admin Tadaa", email, hash, new Date().toISOString());
+}
+
+export type User = { id: string; name: string; email: string; role: string; pro_id: string | null; created_at: string };
 export type MissionRow = {
   id: string; code: string; user_id: string | null; type: string | null;
   description: string; creneau: string | null; pro_id: string | null;

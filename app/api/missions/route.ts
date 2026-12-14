@@ -32,6 +32,7 @@ export async function POST(req: Request) {
   }
 
   const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "Connectez-vous pour publier une mission." }, { status: 401 });
   const db = getDb();
 
   // Code unique garanti par contrainte UNIQUE + retry
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
       db.prepare(
         `INSERT INTO missions (id, code, user_id, type, description, creneau, pro_id, date, pay_method, estimation, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      ).run(id, code, user?.id ?? null, clean.type, clean.description, clean.creneau, clean.proId, clean.date, clean.payMethod, clean.estimation, new Date().toISOString());
+      ).run(id, code, user.id, clean.type, clean.description, clean.creneau, clean.proId, clean.date, clean.payMethod, clean.estimation, new Date().toISOString());
       break;
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
@@ -57,8 +58,27 @@ export async function POST(req: Request) {
 
 export async function GET(req: Request) {
   const db = getDb();
-  const mine = new URL(req.url).searchParams.get("mine") === "1";
-  const user = mine ? await getSessionUser() : null;
+  const params = new URL(req.url).searchParams;
+  const mine = params.get("mine") === "1";
+  const forPro = params.get("forPro") === "1";
+  const user = mine || forPro ? await getSessionUser() : null;
+
+  // Espace pro : le pro connecté voit les missions qui le concernent
+  if (forPro) {
+    if (!user) return NextResponse.json({ error: "Non connecté" }, { status: 401 });
+    if (user.role !== "pro" || !user.pro_id) return NextResponse.json({ error: "Réservé aux pros" }, { status: 403 });
+    const rows = db.prepare(
+      "SELECT * FROM missions WHERE pro_id = ? ORDER BY created_at DESC LIMIT 100"
+    ).all(user.pro_id) as unknown as MissionRow[];
+    return NextResponse.json({
+      count: rows.length,
+      missions: rows.map((m) => ({
+        id: m.id, code: m.code, createdAt: m.created_at, type: m.type,
+        description: m.description, creneau: m.creneau, proId: m.pro_id,
+        date: m.date, payMethod: m.pay_method, estimation: m.estimation,
+      })),
+    });
+  }
 
   let rows: MissionRow[];
   if (mine) {

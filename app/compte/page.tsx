@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ARTISANS, EVENTS, PROS, RESTAURANTS, formatFCFA } from "@/lib/data";
 import Stars from "@/components/Stars";
 
-type User = { id: string; name: string; email: string; created_at?: string };
+type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null; created_at?: string };
 type Mission = { id: string; code: string; description: string; proId?: string; createdAt: string };
 type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
 type Avis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
@@ -134,6 +134,8 @@ export default function ComptePage() {
                   ? `${user.email} · Membre depuis ${new Date(user.created_at ?? Date.now()).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}`
                   : "Membre démo · vos données restent sur cet appareil"}
                 {" · "}Quartier Akwa
+                {user?.role === "pro" && <> · <a href="/pro" style={{ color: "var(--terra)", fontWeight: 800 }}>Espace pro →</a></>}
+                {user?.role === "admin" && <> · <a href="/admin" style={{ color: "var(--terra)", fontWeight: 800 }}>Administration →</a></>}
               </p>
               {!user && (
                 <p className="sub" style={{ marginTop: 8 }}>

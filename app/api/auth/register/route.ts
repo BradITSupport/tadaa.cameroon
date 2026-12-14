@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createUser, findUserByEmail } from "@/lib/auth";
+import { PROS } from "@/lib/data";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -28,9 +29,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Un compte existe déjà avec cet email." }, { status: 409 });
   }
 
-  const user = createUser(name, email, password);
+  const role = body.role === "pro" ? "pro" : "user";
+  const proId = role === "pro" && typeof body.proId === "string" && PROS.some(p => p.id === body.proId)
+    ? (body.proId as string) : null;
+
+  const user = createUser(name, email, password, role, proId);
   const { createSession } = await import("@/lib/auth");
   await createSession(user.id);
 
-  return NextResponse.json({ user: { id: user.id, name: user.name, email: user.email } }, { status: 201 });
+  return NextResponse.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role, pro_id: user.pro_id } }, { status: 201 });
 }

@@ -1,0 +1,147 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { PROS, formatFCFA } from "@/lib/data";
+import Stars from "@/components/Stars";
+
+type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null };
+type Mission = {
+  id: string; code: string; description: string; type?: string; creneau?: string;
+  date?: string; payMethod?: string; estimation?: number | null; createdAt: string;
+};
+type Avis = { id: number; proId: string; rating: number; comment: string; userName?: string; createdAt: string };
+
+export default function ProPage() {
+  const [user, setUser] = useState<User | null>(null);
+  const [missions, setMissions] = useState<Mission[]>([]);
+  const [avis, setAvis] = useState<Avis[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/auth/me").then((r) => r.json()).then((d) => {
+      const u = d?.user as User | null;
+      setUser(u);
+      if (u?.role === "pro") {
+        fetch("/api/missions?forPro=1").then((r) => r.json()).then((d2) => {
+          setMissions(Array.isArray(d2?.missions) ? d2.missions : []);
+        }).catch(() => {});
+        fetch("/api/avis").then((r) => r.json()).then((d3) => {
+          setAvis((Array.isArray(d3?.avis) ? d3.avis : []).filter((a: Avis) => a.proId === u.pro_id));
+        }).catch(() => {});
+      }
+    }).catch(() => {}).finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <div className="wrap" style={{ padding: "120px 24px" }}><div className="skel skel-row" /></div>;
+
+  // Pas connecté ou pas pro → on propose le parcours
+  if (!user || user.role !== "pro") {
+    return (
+      <section className="page-hero">
+        <div className="wrap" style={{ maxWidth: 520, textAlign: "center" }}>
+          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
+          <h1>Espace <em>pro</em></h1>
+          <p>{user ? "Votre compte est un compte membre. L'espace pro est réservé aux artisans et prestataires vérifiés." : "Connectez-vous avec un compte pro pour gérer vos missions, votre note et vos avis."}</p>
+          <div style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 24, flexWrap: "wrap" }}>
+            {user ? (
+              <a className="btn btn-primary btn-lg" href="/inscription?role=pro">Créer un compte pro</a>
+            ) : (
+              <>
+                <a className="btn btn-primary btn-lg" href="/connexion">Se connecter</a>
+                <a className="btn btn-ghost btn-lg" href="/inscription?role=pro">Devenir pro</a>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const pro = PROS.find((p) => p.id === user.pro_id);
+  const totalEst = missions.reduce((n, m) => n + (m.estimation ?? 0), 0);
+  const avgRating = avis.length ? avis.reduce((n, a) => n + a.rating, 0) / avis.length : null;
+
+  return (
+    <>
+      <div className="page-hero">
+        <div className="wrap">
+          <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
+          <div className="profile-card">
+            <div className="profile-ava" style={pro ? { background: pro.bg } : undefined}>{pro?.emoji ?? "🛠️"}</div>
+            <div>
+              <h1>{pro?.name ?? user.name} · {pro?.job ?? "Pro"}</h1>
+              <p className="sub">{user.email} · Profil vérifié ✓ · {pro ? `${pro.years} ans d'expérience` : "Abonnement Pro"}</p>
+              <div className="profile-meta">
+                <span><b>{missions.length}</b> mission{missions.length > 1 ? "s" : ""}</span>
+                <span><b>{avis.length}</b> avis reçu{avis.length > 1 ? "s" : ""}</span>
+                {avgRating != null && <span><b>{avgRating.toFixed(1)} ★</b> note moyenne</span>}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="wrap compte-grid">
+        <div className="compte-col">
+          <h2>🛠️ Missions reçues</h2>
+          {missions.length === 0 && (
+            <div className="mini-card"><p className="mc-sub">Aucune mission pour l'instant. Les clients du quartier vous trouveront via votre profil.</p></div>
+          )}
+          {missions.map((m) => (
+            <div className="mini-card" key={m.id}>
+              <div className="mc-top">
+                <div>
+                  <b>{m.description}</b>
+                  <div className="mc-sub">
+                    {m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}
+                    {m.creneau ? ` · ${m.creneau}` : ""}{m.date ? ` · ${m.date}` : ""}
+                  </div>
+                </div>
+                <div style={{ textAlign: "right", flex: "none" }}>
+                  {m.estimation != null && <div className="price">{formatFCFA(m.estimation)}</div>}
+                  <button
+                    className="code-mini"
+                    title="Copier le code de fin"
+                    onClick={() => { navigator.clipboard?.writeText(m.code).catch(() => {}); }}
+                  >{m.code}</button>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          <h2 style={{ marginTop: 28 }}>💰 Revenu estimé</h2>
+          <div className="mini-card">
+            <div className="mc-top">
+              <div><b>{formatFCFA(totalEst)}</b><div className="mc-sub">Total des estimations de vos {missions.length} mission{missions.length > 1 ? "s" : ""}</div></div>
+              <span className="badge">En FCFA</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="compte-col">
+          <h2>⭐ Avis reçus</h2>
+          {avis.length === 0 && <div className="mini-card"><p className="mc-sub">Les avis de vos clients apparaîtront ici après chaque mission.</p></div>}
+          {avis.map((a) => (
+            <div className="review-card" key={a.id} style={{ marginBottom: 12 }}>
+              <div className="review-head">
+                <div className="review-ava" style={{ background: "linear-gradient(135deg,#E9C46A,#E76F51)" }}>{(a.userName ?? "?").charAt(0).toUpperCase()}</div>
+                <div><b style={{ fontSize: 15 }}>{a.userName ?? "Un client"}</b><Stars rating={a.rating} style={{ fontSize: 13, display: "block", marginTop: 2 }} /></div>
+              </div>
+              <p>&laquo;&nbsp;{a.comment}&nbsp;&raquo;</p>
+              <div className="mc-sub" style={{ marginTop: 6 }}>{new Date(a.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div>
+            </div>
+          ))}
+
+          <h2 style={{ marginTop: 28 }}>⚙️ Réglages pro</h2>
+          <div className="mini-card">
+            <div className="mc-top"><div><b>Visibilité quartier</b><div className="mc-sub">Akwa · Bonanjo · Bali · Makepe · Centre</div></div><span className="badge">Actif</span></div>
+          </div>
+          <div className="mini-card">
+            <div className="mc-top"><div><b>Abonnement Pro</b><div className="mc-sub">Candidatures qualifiées · Badge vérifié</div></div><span className="price">Actif ✓</span></div>
+          </div>
+          <a className="btn btn-ghost btn-sm" style={{ marginTop: 16 }} href="/compte">← Mon compte membre</a>
+        </div>
+      </div>
+    </>
+  );
+}

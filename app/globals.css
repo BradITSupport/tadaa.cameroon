@@ -358,6 +358,18 @@ section{scroll-margin-top:90px}
 .modal h2{font-size:26px;margin-bottom:6px}
 .modal .sub{color:var(--ink-soft);font-weight:700;margin-bottom:22px;font-size:14.5px}
 
+/* Onglets connexion / inscription */
+.auth-tabs{
+  display:flex;gap:6px;background:var(--sand);border-radius:999px;padding:5px;margin-bottom:18px;
+}
+.auth-tabs button{
+  flex:1;border:0;background:transparent;padding:10px 14px;border-radius:999px;
+  font:800 14px 'Nunito',sans-serif;color:var(--ink-soft);cursor:pointer;
+  transition:background .2s,color .2s,transform .15s cubic-bezier(.34,1.45,.64,1);
+}
+.auth-tabs button:active{transform:scale(.96)}
+.auth-tabs button.on{background:var(--card);color:var(--terra);box-shadow:var(--shadow-sm)}
+
 /* Wizard */
 .wiz-steps{display:flex;gap:8px;margin-bottom:24px}
 .wiz-dot{flex:1;height:8px;border-radius:999px;background:var(--sand);transition:background .2s}

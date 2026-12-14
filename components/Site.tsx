@@ -201,7 +201,10 @@ export default function Site() {
   const [cands, setCands] = useState<Candidature[]>(PRO_CANDIDATURES);
   const [localAvis, setLocalAvis] = useState<LocalAvis[]>([]);
   const [serverAvis, setServerAvis] = useState<LocalAvis[]>([]);
-  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
+  const [user, setUser] = useState<{ name: string; email: string; role?: string; proId?: string | null } | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const pendingAction = useRef<(() => void) | null>(null);
   const [missionTotal, setMissionTotal] = useState<number | null>(null);
   const [agendaOpen, setAgendaOpen] = useState(false);
   const [ticket, setTicket] = useState<{ event: EventItem; method: string } | null>(null);
@@ -262,7 +265,7 @@ export default function Site() {
   useEffect(() => {
     fetch("/api/auth/me").then((r) => r.json()).then((d) => {
       const u = d?.user;
-      if (u?.name) setUser({ name: u.name, email: u.email ?? "" });
+      if (u?.name) setUser({ name: u.name, email: u.email ?? "", role: u.role, proId: u.pro_id ?? null });
     }).catch(() => {});
     fetch("/api/avis").then((r) => r.json()).then((d) => {
       const rows = Array.isArray(d?.avis) ? d.avis : [];
@@ -286,7 +289,7 @@ export default function Site() {
   useEffect(() => { save("tadaa-rsvp", [...rsvps]); }, [rsvps]);
 
   // Verrouillage du scroll quand une couche est ouverte
-  const anyOverlay = missionOpen || !!detail || !!resto || !!ticket || agendaOpen
+  const anyOverlay = missionOpen || !!detail || !!resto || !!ticket || agendaOpen || authOpen
     || cartOpen || favOpen || missionsOpen || proOpen;
   useEffect(() => {
     document.body.style.overflow = anyOverlay ? "hidden" : "";
@@ -366,6 +369,23 @@ export default function Site() {
     setTicket(null);
     setSearchOpen(false);
     setMenuOpen(false);
+    setAuthOpen(false);
+  };
+
+  // Mur de connexion : l'invité parcourt librement, on ne demande
+  // un compte qu'au moment d'une action (mission, réservation, billet, commande, RSVP)
+  const guardAuth = (fn: () => void) => {
+    if (user) { fn(); return; }
+    pendingAction.current = fn;
+    setAuthMode("login");
+    setAuthOpen(true);
+  };
+  const handleAuth = (u: { name: string; email: string; role?: string; pro_id?: string | null }) => {
+    setUser({ name: u.name, email: u.email, role: u.role, proId: u.pro_id ?? null });
+    setAuthOpen(false);
+    const fn = pendingAction.current;
+    pendingAction.current = null;
+    if (fn) setTimeout(fn, 60);
   };
 
   const addNotif = (icon: string, title: string, body: string) => {
@@ -561,6 +581,20 @@ export default function Site() {
     showToast(`Table réservée chez ${resto.name} pour ${restoGuests} personne${restoGuests > 1 ? "s" : ""} 🎉`);
   };
 
+  const placeOrder = () => {
+    setCart({});
+    setCartOpen(false);
+    burst();
+    addNotif("🧺", "Commande envoyée", `${cartCount} création${cartCount > 1 ? "s" : ""} · ${formatFCFA(cartTotal)} · les artisans confirment sous 24 h.`);
+    showToast("Commande envoyée aux artisans ✨ On vous tient au courant !");
+  };
+
+  // RSVP : on ne demande le compte qu'à l'inscription, pas à l'annulation
+  const handleRsvp = (id: string) => {
+    if (rsvps.has(id)) { toggleRsvp(id); return; }
+    guardAuth(() => toggleRsvp(id));
+  };
+
   const downloadICS = (e: EventItem) => {
     const blob = new Blob([eventICS(e)], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -670,7 +704,7 @@ export default function Site() {
           onCraft={setCraft} onSort={setSortBy} empty={!globalEmpty && artisans.length === 0}
         />
         <CuisineSection restaurants={restaurants} favs={favs} loading={loading} onFav={toggleFav} onReserve={openResto} onOpen={(r) => setDetail({ type: "resto", id: r.id })} empty={!globalEmpty && restaurants.length === 0} />
-        <EventsSection events={events} favs={favs} rsvps={rsvps} loading={loading} ticketed={ticketed} onFav={toggleFav} onRsvp={toggleRsvp} onOpen={(e) => setDetail({ type: "event", id: e.id })} onAgenda={() => setAgendaOpen(true)} empty={!globalEmpty && events.length === 0} />
+        <EventsSection events={events} favs={favs} rsvps={rsvps} loading={loading} ticketed={ticketed} onFav={toggleFav} onRsvp={handleRsvp} onOpen={(e) => setDetail({ type: "event", id: e.id })} onAgenda={() => setAgendaOpen(true)} empty={!globalEmpty && events.length === 0} />
         <ServicesSection pros={pros} favs={favs} loading={loading} onFav={toggleFav} onMission={(p) => openMission({ proId: p.id })} onOpen={(p) => setDetail({ type: "pro", id: p.id })} empty={!globalEmpty && pros.length === 0} />
 
         <section className="section section-cta" id="mission">
@@ -743,13 +777,7 @@ export default function Site() {
           <button
             className="btn btn-primary btn-lg"
             disabled={cartItems.length === 0}
-            onClick={() => {
-              setCart({});
-              setCartOpen(false);
-              burst();
-              addNotif("🧺", "Commande envoyée", `${cartCount} création${cartCount > 1 ? "s" : ""} · ${formatFCFA(cartTotal)} · les artisans confirment sous 24 h.`);
-              showToast("Commande envoyée aux artisans ✨ On vous tient au courant !");
-            }}
+            onClick={() => guardAuth(placeOrder)}
           >
             {t("order")} ({cartCount})
           </button>
@@ -801,7 +829,7 @@ export default function Site() {
               submitting={submitting}
               setMission={setMission}
               setStep={setWizStep}
-              onSubmit={submitMission}
+              onSubmit={() => guardAuth(submitMission)}
               onClose={closeModal}
             />
           </div>
@@ -846,7 +874,7 @@ export default function Site() {
                 {[1, 2, 3, 4, 5, 6, 8].map((n) => <option key={n} value={n}>{n} personne{n > 1 ? "s" : ""}</option>)}
               </select>
             </div>
-            <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={reserveResto}>Confirmer la table 🎉</button>
+            <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => guardAuth(reserveResto)}>Confirmer la table 🎉</button>
           </div>
         </div>
       )}
@@ -888,7 +916,7 @@ export default function Site() {
       {detail && (
         <div className="modal-back on" onClick={closeModal} onKeyDown={trapTab}>
           <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <DetailModal detail={detail} onClose={closeModal} onReserve={openResto} onMission={(p) => openMission({ proId: p?.id })} onRsvp={toggleRsvp} rsvps={rsvps} onAdd={addToCart} ticketed={ticketed} onTicket={(e) => setTicket({ event: e, method: "Mobile Money" })} onICS={downloadICS} />
+            <DetailModal detail={detail} onClose={closeModal} onReserve={openResto} onMission={(p) => openMission({ proId: p?.id })} onRsvp={handleRsvp} rsvps={rsvps} onAdd={addToCart} ticketed={ticketed} onTicket={(e) => setTicket({ event: e, method: "Mobile Money" })} onICS={downloadICS} />
           </div>
         </div>
       )}
@@ -914,10 +942,30 @@ export default function Site() {
           <button className="icon-btn" onClick={() => setProOpen(false)} aria-label="Fermer">✕</button>
         </div>
         <div className="drawer-body">
-          <div className="pro-banner" style={{ marginBottom: 18 }}>
-            <div><b>Serge M. · Plombier</b><br /><span>Profil vérifié ✓ · Abonnement Pro</span></div>
-            <span className="status-chip acceptee">En ligne</span>
-          </div>
+          {user?.role === "pro" ? (
+            <>
+              <div className="pro-banner" style={{ marginBottom: 18 }}>
+                <div>
+                  <b>{PROS.find((p) => p.id === user.proId)?.name ?? user.name} · {PROS.find((p) => p.id === user.proId)?.job ?? "Pro"}</b><br />
+                  <span>Profil vérifié ✓ · Abonnement Pro</span>
+                </div>
+                <span className="status-chip acceptee">En ligne</span>
+              </div>
+              <div className="pro-stats">
+                <div className="pro-stat"><div className="n">{missions.length}</div><div className="l">Mes missions</div></div>
+                <div className="pro-stat"><div className="n">4,9 ★</div><div className="l">Ma note</div></div>
+                <div className="pro-stat"><div className="n"><a href="/pro" style={{ color: "inherit" }}>Tableau de bord →</a></div><div className="l">Espace pro</div></div>
+              </div>
+            </>
+          ) : (
+            <div className="pro-banner" style={{ marginBottom: 18, flexDirection: "column", alignItems: "flex-start", gap: 10 }}>
+              <div>
+                <b>Vous êtes un pro du quartier ?</b><br />
+                <span>Créez votre compte pro : missions qualifiées, avis vérifiés, zéro démarchage.</span>
+              </div>
+              <a className="btn btn-primary btn-sm" href="/inscription?role=pro">Devenir pro →</a>
+            </div>
+          )}
           <div className="pro-stats">
             <div className="pro-stat"><div className="n">{cands.filter((c) => c.status === "nouvelle").length}</div><div className="l">Nouvelles</div></div>
             <div className="pro-stat"><div className="n">{cands.filter((c) => c.status === "acceptee").length}</div><div className="l">Acceptées</div></div>
@@ -988,9 +1036,14 @@ export default function Site() {
                 ))}
               </div>
             </div>
-            <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={buyTicket}>Payer {ticket.event.price} 🎟️</button>
+            <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => guardAuth(buyTicket)}>Payer {ticket.event.price} 🎟️</button>
           </div>
         </div>
+      )}
+
+      {/* Mur de connexion */}
+      {authOpen && (
+        <AuthModal mode={authMode} setMode={setAuthMode} onAuth={handleAuth} onClose={() => { setAuthOpen(false); pendingAction.current = null; }} />
       )}
 
       {/* Navigation mobile basse */}
@@ -1018,7 +1071,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
   zoneOpen: boolean; setZoneOpen: (v: boolean) => void;
   notifs: Notif[]; notifOpen: boolean; setNotifOpen: (v: boolean) => void;
   onReadAll: () => void; onReadOne: (id: number) => void; unreadCount: number; onPro: () => void; searchOpen: boolean;
-  user: { name: string; email: string } | null;
+  user: { name: string; email: string; role?: string; proId?: string | null } | null;
 }) {
   const { t, lang, setLang } = useLang();
   // Ferme les panneaux au clic en dehors (le backdrop-filter du header piège le position:fixed)
@@ -1110,7 +1163,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
             {favCount > 0 && <span className="badge-count" key={favCount}>{favCount}</span>}
           </button>
           {user ? (
-            <a className="avatar" href="/compte" aria-label={`Mon compte : ${user.name}`} title={user.name}>{user.name.charAt(0).toUpperCase()}</a>
+            <a className="avatar" href={user.role === "pro" ? "/pro" : user.role === "admin" ? "/admin" : "/compte"} aria-label={`Mon compte : ${user.name}`} title={user.name}>{user.name.charAt(0).toUpperCase()}</a>
           ) : (
             <a className="avatar avatar-guest" href="/connexion" aria-label="Se connecter" title="Connexion / Inscription">?</a>
           )}
@@ -1824,5 +1877,81 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
         </>
       )}
     </>
+  );
+}
+
+// ============================================================
+// Mur de connexion : login/register inline après une action
+// ============================================================
+function AuthModal({ mode, setMode, onAuth, onClose }: {
+  mode: "login" | "register";
+  setMode: (m: "login" | "register") => void;
+  onAuth: (u: { name: string; email: string; role?: string; pro_id?: string | null }) => void;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
+      const body: Record<string, string> = { email, password };
+      if (mode === "register") body.name = name;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error ?? "Une erreur est survenue."); return; }
+      onAuth(data.user);
+    } catch {
+      setError("Problème réseau. Réessayez.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="modal-back on" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={mode === "login" ? "Connexion" : "Inscription"}>
+        <button className="modal-close" autoFocus onClick={onClose} aria-label="Fermer">✕</button>
+        <div className="auth-tabs" role="tablist">
+          <button role="tab" aria-selected={mode === "login"} className={mode === "login" ? "on" : ""} onClick={() => { setMode("login"); setError(""); }}>Connexion</button>
+          <button role="tab" aria-selected={mode === "register"} className={mode === "register" ? "on" : ""} onClick={() => { setMode("register"); setError(""); }}>Inscription</button>
+        </div>
+        <h2>{mode === "login" ? "Bon retour 👋" : "Rejoignez le quartier"}</h2>
+        <p className="sub">{mode === "login" ? "Connectez-vous pour finaliser votre action." : "Un compte pour vos missions, réservations et avis."}</p>
+        <form onSubmit={submit} style={{ marginTop: 16 }}>
+          {mode === "register" && (
+            <div className="field">
+              <label htmlFor="auth-name">Nom complet</label>
+              <input id="auth-name" type="text" autoComplete="name" required minLength={2} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Awa Mballa" />
+            </div>
+          )}
+          <div className="field">
+            <label htmlFor="auth-email">Email</label>
+            <input id="auth-email" type="email" autoComplete="email" required maxLength={120} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="awa@exemple.cm" />
+          </div>
+          <div className="field">
+            <label htmlFor="auth-pass">Mot de passe</label>
+            <input id="auth-pass" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 8 : 1} maxLength={100} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === "register" ? "8 caractères minimum" : "Votre mot de passe"} />
+          </div>
+          {error && <p role="alert" style={{ color: "#B3382E", fontWeight: 700, fontSize: 14, margin: "0 0 12px" }}>{error}</p>}
+          <button className="btn btn-primary btn-lg" type="submit" disabled={loading} style={{ width: "100%" }}>
+            {loading ? "Un instant…" : mode === "login" ? "Se connecter" : "Créer mon compte"}
+          </button>
+        </form>
+        {mode === "register" && (
+          <p className="mc-sub" style={{ marginTop: 12 }}>Vous êtes un pro ? <a href="/inscription?role=pro" style={{ color: "var(--terra)", fontWeight: 800 }}>Créez un compte pro →</a></p>
+        )}
+      </div>
+    </div>
   );
 }

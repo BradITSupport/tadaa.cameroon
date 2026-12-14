@@ -37,5 +37,17 @@ npm run lint     # eslint
 - Billetterie événements, agenda chronologique, notifications, mode pro (candidatures)
 - Espace membre `/compte` : missions, réservations (annulables), billets, avis, adresses
 - Blog `/blog` et pages légales `/legal`
-- Persistance `localStorage` de tout l'état utilisateur + missions en `data/missions.json`
+- Persistance `localStorage` de l'état visiteur + **SQLite** (`data/tadaa.db`) pour users, sessions, missions, avis et inscrits newsletter
+- **Comptes et rôles** : visiteur (navigation libre), membre, pro (`/pro`), admin (`/admin`)
+- **Mur de connexion** : l'invité parcourt tout le site ; un compte n'est demandé qu'à la publication d'une mission, réservation, billet, commande ou RSVP
+- Auth scrypt + sessions httpOnly, inscription membre ou pro (choix du profil pro), blog `/blog`, pages légales `/legal`
 - Accessibilité : skip-link, `aria-*`, `prefers-reduced-motion`, raccourcis `/` et `Échap`
+
+### Rôles et accès
+
+| Rôle | Interface | Accès |
+|---|---|---|
+| Visiteur | Site complet, tout est consultable | Compte exigé aux actions (mission, réservation, billet, commande, RSVP) |
+| Membre | `/compte` (missions, réservations, billets, avis) | `/inscription` ou mur de connexion |
+| Pro | `/pro` (missions reçues, avis, revenus) | `/inscription?role=pro` + choix du profil |
+| Admin | `/admin` (stats, comptes, missions, newsletter, avis) | `admin@tadaa.cm` — mot de passe `TADAA_ADMIN_PASSWORD` (défaut `Tadaa2026!`) |

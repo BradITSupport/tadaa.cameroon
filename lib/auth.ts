@@ -53,7 +53,7 @@ export async function getSessionUser(): Promise<User | null> {
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const row = getDb().prepare(
-    `SELECT u.id, u.name, u.email, u.created_at FROM sessions s
+    `SELECT u.id, u.name, u.email, u.role, u.pro_id, u.created_at FROM sessions s
      JOIN users u ON u.id = s.user_id
      WHERE s.token = ? AND s.expires_at > ?`
   ).get(hashToken(token), new Date().toISOString()) as User | undefined;
@@ -61,14 +61,14 @@ export async function getSessionUser(): Promise<User | null> {
 }
 
 export function findUserByEmail(email: string): (User & { password_hash: string }) | undefined {
-  return getDb().prepare("SELECT id, name, email, password_hash, created_at FROM users WHERE email = ?")
+  return getDb().prepare("SELECT id, name, email, role, pro_id, password_hash, created_at FROM users WHERE email = ?")
     .get(email.toLowerCase().trim()) as (User & { password_hash: string }) | undefined;
 }
 
-export function createUser(name: string, email: string, password: string): User {
+export function createUser(name: string, email: string, password: string, role = "user", proId: string | null = null): User {
   const id = `u-${Date.now().toString(36)}-${randomBytes(4).toString("hex")}`;
   const now = new Date().toISOString();
-  getDb().prepare("INSERT INTO users (id, name, email, password_hash, created_at) VALUES (?, ?, ?, ?, ?)")
-    .run(id, name.trim(), email.toLowerCase().trim(), hashPassword(password), now);
-  return { id, name: name.trim(), email: email.toLowerCase().trim(), created_at: now };
+  getDb().prepare("INSERT INTO users (id, name, email, password_hash, role, pro_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .run(id, name.trim(), email.toLowerCase().trim(), hashPassword(password), role, proId, now);
+  return { id, name: name.trim(), email: email.toLowerCase().trim(), role, pro_id: proId, created_at: now };
 }
