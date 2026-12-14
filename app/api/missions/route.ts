@@ -37,12 +37,27 @@ export async function POST(req: Request) {
   if (description.length < 5) {
     return NextResponse.json({ error: "Décrivez votre besoin en quelques mots." }, { status: 422 });
   }
+  if (description.length > 500) {
+    return NextResponse.json({ error: "Description trop longue (500 caractères max)." }, { status: 422 });
+  }
+
+  // Ne conserve que les champs connus (évite de stocker du JSON arbitraire)
+  const str = (k: string) => (typeof body[k] === "string" ? (body[k] as string).slice(0, 200) : "");
+  const clean = {
+    type: str("type"),
+    description,
+    creneau: str("creneau"),
+    proId: str("proId"),
+    date: str("date"),
+    payMethod: str("payMethod"),
+    estimation: typeof body.estimation === "number" && Number.isFinite(body.estimation) ? Math.round(body.estimation) : null,
+  };
 
   const mission: Mission = {
     id: `MY-${Date.now().toString(36).toUpperCase()}`,
     code: genCode(),
     createdAt: new Date().toISOString(),
-    body,
+    body: clean,
   };
 
   const missions = readMissions();

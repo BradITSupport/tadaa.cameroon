@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ARTISANS, EVENTS, PROS, RESTAURANTS, formatFCFA, stars } from "@/lib/data";
 
 type Mission = { id: string; code: string; description: string; createdAt: string };
+type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
 type Avis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
 
 function load<T>(key: string, fallback: T): T {
@@ -18,6 +19,8 @@ const ADDRESSES = [
 
 export default function ComptePage() {
   const [missions, setMissions] = useState<Mission[]>([]);
+  const [resas, setResas] = useState<Resa[]>([]);
+  const [billets, setBillets] = useState<string[]>([]);
   const [favs, setFavs] = useState<string[]>([]);
   const [avis, setAvis] = useState<Avis[]>([]);
   const [proId, setProId] = useState(PROS[0].id);
@@ -28,6 +31,8 @@ export default function ComptePage() {
 
   useEffect(() => {
     setMissions(load("yeye-missions", []));
+    setResas(load<Resa[]>("yeye-resas", []));
+    setBillets(load<string[]>("yeye-tickets", []));
     setFavs(load("yeye-favs", []));
     setAvis(load("yeye-avis", []));
     setHydrated(true);
@@ -106,6 +111,32 @@ export default function ComptePage() {
                 <div className="mc-top">
                   <div><b>{it.name ?? it.title}</b><div className="mc-sub">{it.craft ?? it.cuisine ?? it.job ?? it.where ?? ""}</div></div>
                   {priceTxt && <span className="price">{priceTxt}</span>}
+                </div>
+              </div>
+            );
+          })}
+
+          <h2 style={{ marginTop: 28 }}>🍽️ Mes réservations</h2>
+          {resas.length === 0 && <div className="mini-card"><p className="mc-sub">Aucune table réservée pour l'instant.</p></div>}
+          {resas.map((r) => (
+            <div className="mini-card" key={r.id}>
+              <div className="mc-top">
+                <div><b>{r.resto}</b><div className="mc-sub">{r.date} · {r.slot} · {r.guests} pers. · {r.id}</div></div>
+                <span className="badge">Confirmée ✓</span>
+              </div>
+            </div>
+          ))}
+
+          <h2 style={{ marginTop: 28 }}>🎟️ Mes billets</h2>
+          {billets.length === 0 && <div className="mini-card"><p className="mc-sub">Aucun billet pour l'instant. <a href="/#evenements" style={{ color: "var(--terra)", fontWeight: 800 }}>Voir les événements →</a></p></div>}
+          {billets.map((id) => {
+            const e = EVENTS.find((x) => x.id === id);
+            if (!e) return null;
+            return (
+              <div className="mini-card" key={id}>
+                <div className="mc-top">
+                  <div><b>{e.emoji} {e.title}</b><div className="mc-sub">{e.day} {e.month} · {e.time} · {e.where}</div></div>
+                  <span className="badge">Billet ✓</span>
                 </div>
               </div>
             );

@@ -32,6 +32,7 @@ type Toast = { msg: string; kind: "ok" | "warn"; action?: { label: string; fn: (
 type Cart = Record<string, number>;
 type Detail = { type: "artisan" | "pro" | "event" | "resto"; id: string } | null;
 type SavedMission = { id: string; code: string; description: string; createdAt: string };
+type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
 
 type MissionForm = {
   type: string;
@@ -100,6 +101,7 @@ export default function Site() {
   const [cart, setCart] = useState<Cart>({});
   const [favs, setFavs] = useState<Set<string>>(new Set());
   const [missions, setMissions] = useState<SavedMission[]>([]);
+  const [resas, setResas] = useState<Resa[]>([]);
   const [craft, setCraft] = useState<string>("Tous");
   const [sortBy, setSortBy] = useState<"pertinence" | "prix-asc" | "prix-desc" | "note">("pertinence");
   const [detail, setDetail] = useState<Detail>(null);
@@ -140,6 +142,7 @@ export default function Site() {
     setCart(load("yeye-cart", {}));
     setFavs(new Set(load<string[]>("yeye-favs", [])));
     setMissions(load("yeye-missions", []));
+    setResas(load<Resa[]>("yeye-resas", []));
     setRsvps(new Set(load<string[]>("yeye-rsvp", [])));
     setTicketed(new Set(load<string[]>("yeye-tickets", [])));
     setZone(load<Quartier>("yeye-zone", "Tous"));
@@ -152,6 +155,7 @@ export default function Site() {
   useEffect(() => { save("yeye-cart", cart); }, [cart]);
   useEffect(() => { save("yeye-favs", [...favs]); }, [favs]);
   useEffect(() => { save("yeye-missions", missions); }, [missions]);
+  useEffect(() => { save("yeye-resas", resas); }, [resas]);
   useEffect(() => { save("yeye-rsvp", [...rsvps]); }, [rsvps]);
 
   // Verrouillage du scroll quand une couche est ouverte
@@ -163,16 +167,16 @@ export default function Site() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anyOverlay]);
 
-  // Animations d'apparition au scroll
+  // Animations d'apparition au scroll (se relance quand les listes changent :
+  // les cartes sont rendues après le skeleton et à chaque filtre)
   useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>(".reveal");
     const io = new IntersectionObserver(
       (entries) => entries.forEach((en) => en.isIntersecting && en.target.classList.add("in")),
       { threshold: 0.12 }
     );
-    els.forEach((el) => io.observe(el));
+    document.querySelectorAll<HTMLElement>(".reveal:not(.in)").forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [loading, query, craft, sortBy, zone]);
 
   // Bouton retour en haut
   useEffect(() => {
@@ -274,22 +278,24 @@ export default function Site() {
   };
 
   const toggleFav = (id: string) => {
+    const has = favs.has(id);
     setFavs((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) { next.delete(id); showToast("Retiré des favoris"); }
-      else { next.add(id); showToast("Ajouté aux favoris ❤️", "ok"); }
+      if (has) next.delete(id); else next.add(id);
       return next;
     });
+    showToast(has ? "Retiré des favoris" : "Ajouté aux favoris ❤️");
   };
 
   const toggleRsvp = (id: string) => {
+    const has = rsvps.has(id);
+    const e = EVENTS.find((x) => x.id === id);
     setRsvps((prev) => {
       const next = new Set(prev);
-      const e = EVENTS.find((x) => x.id === id);
-      if (next.has(id)) { next.delete(id); showToast("Participation annulée"); }
-      else { next.add(id); showToast(`C'est noté ! On se voit ${e ? `le ${e.day} ${e.month}` : ""} 🎉`); }
+      if (has) next.delete(id); else next.add(id);
       return next;
     });
+    showToast(has ? "Participation annulée" : `C'est noté ! On se voit ${e ? `le ${e.day} ${e.month}` : ""} 🎉`);
   };
 
   const subscribeNewsletter = (e: React.FormEvent) => {
@@ -375,6 +381,13 @@ export default function Site() {
     }
   };
 
+  const openResto = (r: Restaurant) => {
+    setResto(r);
+    setRestoDate("");
+    setRestoSlot("");
+    setRestoGuests(2);
+  };
+
   const reserveResto = () => {
     if (!resto || !restoDate || !restoSlot) {
       showToast("Choisissez une date et un horaire 📅", "warn");
@@ -384,6 +397,11 @@ export default function Site() {
     setRestoDate("");
     setRestoSlot("");
     burst();
+    setResas((prev) => [{
+      id: `RS-${Date.now().toString(36).toUpperCase()}`,
+      resto: resto.name, date: restoDate, slot: restoSlot, guests: restoGuests,
+      createdAt: new Date().toISOString(),
+    }, ...prev]);
     addNotif("🍽️", "Table réservée", `${resto.name} · ${restoDate} à ${restoSlot} pour ${restoGuests} pers.`);
     showToast(`Table réservée chez ${resto.name} pour ${restoGuests} personne${restoGuests > 1 ? "s" : ""} 🎉`);
   };
@@ -461,7 +479,7 @@ export default function Site() {
           favs={favs} onFav={toggleFav} onAdd={addToCart} onOpen={(a) => setDetail({ type: "artisan", id: a.id })}
           onCraft={setCraft} onSort={setSortBy} empty={artisans.length === 0}
         />
-        <CuisineSection restaurants={restaurants} favs={favs} loading={loading} onFav={toggleFav} onReserve={setResto} onOpen={(r) => setDetail({ type: "resto", id: r.id })} empty={restaurants.length === 0} />
+        <CuisineSection restaurants={restaurants} favs={favs} loading={loading} onFav={toggleFav} onReserve={openResto} onOpen={(r) => setDetail({ type: "resto", id: r.id })} empty={restaurants.length === 0} />
         <EventsSection events={events} favs={favs} rsvps={rsvps} loading={loading} ticketed={ticketed} onFav={toggleFav} onRsvp={toggleRsvp} onOpen={(e) => setDetail({ type: "event", id: e.id })} onAgenda={() => setAgendaOpen(true)} empty={events.length === 0} />
         <ServicesSection pros={pros} favs={favs} loading={loading} onFav={toggleFav} onMission={openMission} onOpen={(p) => setDetail({ type: "pro", id: p.id })} empty={pros.length === 0} />
 
@@ -666,7 +684,7 @@ export default function Site() {
       {detail && (
         <div className="modal-back on" onClick={closeModal}>
           <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <DetailModal detail={detail} onClose={closeModal} onReserve={setResto} onMission={openMission} onRsvp={toggleRsvp} rsvps={rsvps} onAdd={addToCart} ticketed={ticketed} onTicket={(e) => setTicket({ event: e, method: "Mobile Money" })} />
+            <DetailModal detail={detail} onClose={closeModal} onReserve={openResto} onMission={openMission} onRsvp={toggleRsvp} rsvps={rsvps} onAdd={addToCart} ticketed={ticketed} onTicket={(e) => setTicket({ event: e, method: "Mobile Money" })} />
           </div>
         </div>
       )}
