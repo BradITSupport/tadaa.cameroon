@@ -88,15 +88,19 @@ export default function ComptePage() {
 
           <h2 style={{ marginTop: 28 }}>❤️ Mes favoris</h2>
           {favItems.length === 0 && <div className="mini-card"><p className="mc-sub">Touchez le cœur sur vos coups de cœur pour les retrouver ici.</p></div>}
-          {favItems.map((it: any, i) => (
-            <div className="mini-card" key={i}>
-              <div className="mc-top">
-                <div><b>{it.name ?? it.title}</b><div className="mc-sub">{it.craft ?? it.cuisine ?? it.job ?? it.where ?? ""}</div></div>
-                {"price" in it && <span className="price">{formatFCFA(it.price)}</span>}
-                {"priceLabel" in it && <span className="price">{it.priceLabel}</span>}
+          {favItems.map((it: any, i) => {
+            const priceTxt = "priceLabel" in it ? it.priceLabel
+              : "price" in it ? (typeof it.price === "number" ? formatFCFA(it.price) : it.price)
+              : "priceFrom" in it ? `dès ${formatFCFA(it.priceFrom)}` : null;
+            return (
+              <div className="mini-card" key={i}>
+                <div className="mc-top">
+                  <div><b>{it.name ?? it.title}</b><div className="mc-sub">{it.craft ?? it.cuisine ?? it.job ?? it.where ?? ""}</div></div>
+                  {priceTxt && <span className="price">{priceTxt}</span>}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="compte-col">

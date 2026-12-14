@@ -67,13 +67,13 @@ function Heart({ on, onClick }: { on: boolean; onClick: () => void }) {
 // Composant principal
 // ============================================================
 export default function Site() {
-  const [cart, setCart] = useState<Cart>(() => load("yeye-cart", {}));
-  const [favs, setFavs] = useState<Set<string>>(() => new Set(load<string[]>("yeye-favs", [])));
-  const [missions, setMissions] = useState<SavedMission[]>(() => load("yeye-missions", []));
+  const [cart, setCart] = useState<Cart>({});
+  const [favs, setFavs] = useState<Set<string>>(new Set());
+  const [missions, setMissions] = useState<SavedMission[]>([]);
   const [craft, setCraft] = useState<string>("Tous");
   const [sortBy, setSortBy] = useState<"pertinence" | "prix-asc" | "prix-desc" | "note">("pertinence");
   const [detail, setDetail] = useState<Detail>(null);
-  const [rsvps, setRsvps] = useState<Set<string>>(() => new Set(load<string[]>("yeye-rsvp", [])));
+  const [rsvps, setRsvps] = useState<Set<string>>(new Set());
   const [missionsOpen, setMissionsOpen] = useState(false);
   const [newsletter, setNewsletter] = useState("");
   const [showTop, setShowTop] = useState(false);
@@ -86,8 +86,9 @@ export default function Site() {
   const [cands, setCands] = useState<Candidature[]>(PRO_CANDIDATURES);
   const [agendaOpen, setAgendaOpen] = useState(false);
   const [ticket, setTicket] = useState<{ event: EventItem; method: string } | null>(null);
-  const [ticketed, setTicketed] = useState<Set<string>>(() => new Set(load<string[]>("yeye-tickets", [])));
+  const [ticketed, setTicketed] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [favOpen, setFavOpen] = useState(false);
   const [missionOpen, setMissionOpen] = useState(false);
@@ -103,6 +104,17 @@ export default function Site() {
   const [toast, setToast] = useState<Toast>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Hydratation : charge le localStorage après le montage (évite le mismatch SSR)
+  useEffect(() => {
+    setCart(load("yeye-cart", {}));
+    setFavs(new Set(load<string[]>("yeye-favs", [])));
+    setMissions(load("yeye-missions", []));
+    setRsvps(new Set(load<string[]>("yeye-rsvp", [])));
+    setTicketed(new Set(load<string[]>("yeye-tickets", [])));
+    if (load<string>("yeye-theme", "light") === "dark") setDark(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Persistance
   useEffect(() => { save("yeye-cart", cart); }, [cart]);
@@ -139,9 +151,6 @@ export default function Site() {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     save("yeye-theme", dark ? "dark" : "light");
   }, [dark]);
-  useEffect(() => {
-    if (load<string>("yeye-theme", "light") === "dark") setDark(true);
-  }, []);
 
   // Tickets persistés
   useEffect(() => { save("yeye-tickets", [...ticketed]); }, [ticketed]);
@@ -185,6 +194,7 @@ export default function Site() {
     setZoneOpen(false);
     setAgendaOpen(false);
     setTicket(null);
+    setSearchOpen(false);
   };
 
   const addNotif = (icon: string, title: string, body: string) => {
@@ -295,7 +305,6 @@ export default function Site() {
     setMissionResult(null);
     setWizStep(0);
     setMissionOpen(true);
-    document.body.style.overflow = "hidden";
   };
   const closeModal = () => {
     setMissionOpen(false);
@@ -319,7 +328,7 @@ export default function Site() {
       ]);
       setWizStep(3);
       burst();
-      addNotif("🛠️", "Mission publiée", `Réf. ${data.id} · les pros répondent sous 48 h.`);
+      addNotif("🛠️", "Mission publiée", `N° ${data.id} · les pros répondent sous 48 h.`);
     } catch {
       showToast("Oups, problème réseau. Réessayez.", "warn");
     } finally {
@@ -381,6 +390,7 @@ export default function Site() {
         onReadAll={() => setNotifs((prev) => prev.map((n) => ({ ...n, read: true })))}
         unreadCount={notifs.filter((n) => !n.read).length}
         onPro={() => setProOpen(true)}
+        searchOpen={searchOpen}
       />
 
       <main>
@@ -705,6 +715,7 @@ export default function Site() {
 
       {/* Navigation mobile basse */}
       <nav className="mobile-nav" aria-label="Navigation mobile">
+        <button onClick={() => setSearchOpen((v) => !v)} className={searchOpen ? "on" : ""} aria-label="Rechercher"><span className="mn-ico">🔍</span>Recherche</button>
         <a href="#hero" onClick={(e) => { e.preventDefault(); scrollTo("hero"); }}><span className="mn-ico">🏠</span>Accueil</a>
         <a href="#artisans" onClick={(e) => { e.preventDefault(); scrollTo("artisans"); }}><span className="mn-ico">🧺</span>Artisans</a>
         <a href="#cuisine" onClick={(e) => { e.preventDefault(); scrollTo("cuisine"); }}><span className="mn-ico">🍲</span>Cuisine</a>
@@ -719,15 +730,26 @@ export default function Site() {
 // Header
 // ============================================================
 function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, onMenu, onFavs, onCart, onMissions, onNav,
-  dark, onToggleDark, zone, onZone, zoneOpen, setZoneOpen, notifs, notifOpen, setNotifOpen, onReadAll, unreadCount, onPro }: {
+  dark, onToggleDark, zone, onZone, zoneOpen, setZoneOpen, notifs, notifOpen, setNotifOpen, onReadAll, unreadCount, onPro, searchOpen }: {
   favCount: number; cartCount: number; missionCount: number; menuOpen: boolean; query: string;
   onQuery: (v: string) => void; onMenu: () => void; onFavs: () => void; onCart: () => void;
   onMissions: () => void; onNav: (id: string) => void;
   dark: boolean; onToggleDark: () => void; zone: Quartier; onZone: (z: Quartier) => void;
   zoneOpen: boolean; setZoneOpen: (v: boolean) => void;
   notifs: Notif[]; notifOpen: boolean; setNotifOpen: (v: boolean) => void;
-  onReadAll: () => void; unreadCount: number; onPro: () => void;
+  onReadAll: () => void; unreadCount: number; onPro: () => void; searchOpen: boolean;
 }) {
+  // Ferme les panneaux au clic en dehors (le backdrop-filter du header piège le position:fixed)
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as HTMLElement;
+      if (zoneOpen && !t.closest(".zone-wrap")) setZoneOpen(false);
+      if (notifOpen && !t.closest(".notif-wrap")) setNotifOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [zoneOpen, notifOpen, setZoneOpen, setNotifOpen]);
+
   return (
     <header className="header">
       <div className="wrap header-in">
@@ -754,7 +776,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
               </div>
             )}
           </div>
-          <label className="search">
+          <label className={`search${searchOpen ? " mobile-on" : ""}`}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             <input id="globalSearch" type="search" placeholder="Plombier, foutou, concert…  ( / )" value={query} onChange={(e) => onQuery(e.target.value)} aria-label="Rechercher" />
           </label>
@@ -962,7 +984,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
             <article className="card reveal" key={a.id}>
               <div className="card-img" style={{ background: a.bg }} role="button" tabIndex={0} onClick={() => onOpen(a)} onKeyDown={(e) => e.key === "Enter" && onOpen(a)} aria-label={`Voir ${a.name}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`https://picsum.photos/seed/yeye-${a.id}/640/480`} alt={a.name} loading="lazy" />
+                <img src={`https://picsum.photos/seed/yeye-${a.id}/640/480`} alt={a.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                 <span className="emoji-badge" aria-hidden="true">{a.emoji}</span>
                 <Heart on={favs.has(a.id)} onClick={() => onFav(a.id)} />
               </div>
@@ -1215,7 +1237,7 @@ function MissionWizard({ step, mission, result, submitting, setMission, setStep,
         <div className="code-box">
           <div style={{ fontWeight: 800, fontSize: 13, color: "var(--ink-soft)" }}>VOTRE CODE DE FIN DE MISSION</div>
           <div className="code">{result.code}</div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink-soft)" }}>Réf. {result.id}</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink-soft)" }}>N° {result.id}</div>
         </div>
         <button className="btn btn-primary btn-lg" onClick={onClose}>Parfait, merci !</button>
       </div>
@@ -1341,7 +1363,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
       {artisan && (
         <div className="detail-hero" style={{ background: artisan.bg }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`https://picsum.photos/seed/yeye-${artisan.id}/800/400`} alt="" />
+          <img src={`https://picsum.photos/seed/yeye-${artisan.id}/800/400`} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} />
           <span className="emoji-badge" style={{ position: "absolute", bottom: 14, right: 14 }}>{artisan.emoji}</span>
         </div>
       )}

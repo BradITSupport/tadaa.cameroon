@@ -33,4 +33,4 @@ npm run lint     # eslint
 - Panier artisans avec quantités et total
 - Réservation de table restaurant (date, horaire, convives)
 - Wizard de mission en 3 étapes → POST `/api/missions` → code de fin à 6 chiffres
-- Design responsive, mobile-first, thème chaleureux sans aucune référence à l'IA
+- Design responsive, mobile-first, thème chaleureux et ludique
