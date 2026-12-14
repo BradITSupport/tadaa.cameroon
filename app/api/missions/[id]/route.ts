@@ -31,15 +31,23 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const isTargetedPro = user.role === "pro" && mission.pro_id != null && mission.pro_id === user.pro_id;
   const isAdmin = user.role === "admin";
 
-  const allowed =
+  const roleAllows =
     isAdmin ||
     (isTargetedPro && (status === "acceptee" || status === "refusee" || status === "terminee")) ||
     (isOwner && (status === "annulee" || status === "terminee"));
 
-  if (!allowed) return NextResponse.json({ error: "Action non autorisée sur cette mission." }, { status: 403 });
-  if (mission.status !== "ouverte" && !isAdmin && status !== mission.status) {
-    // Une mission acceptée/refusée ne repasse pas en 'ouverte' sans admin
-    if (status === "ouverte") return NextResponse.json({ error: "Ce statut ne peut plus être modifié." }, { status: 409 });
+  if (!roleAllows) return NextResponse.json({ error: "Action non autorisée sur cette mission." }, { status: 403 });
+
+  // Machine à états : ouverte → acceptee/refusee/annulee ; acceptee → terminee/annulee.
+  // Les statuts terminaux (refusee, terminee, annulee) sont définitifs hors admin.
+  const NEXT: Record<Status, Status[]> = {
+    ouverte: ["acceptee", "refusee", "annulee"],
+    acceptee: ["terminee", "annulee"],
+    refusee: [], terminee: [], annulee: [],
+  };
+  const current = mission.status as Status;
+  if (!isAdmin && status !== current && !(NEXT[current] ?? []).includes(status)) {
+    return NextResponse.json({ error: "Transition de statut impossible." }, { status: 409 });
   }
 
   db.prepare("UPDATE missions SET status = ? WHERE id = ?").run(status, id);

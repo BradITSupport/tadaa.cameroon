@@ -103,11 +103,18 @@ export default function ComptePage() {
           })));
         }).catch(() => {});
         fetch("/api/orders").then((r) => r.json()).then((d) => {
-          if (Array.isArray(d?.orders)) setOrders(d.orders as Order[]);
-        }).catch(() => {});
+          const srv = Array.isArray(d?.orders) ? (d.orders as Order[]) : [];
+          // Fusion avec le secours localStorage : les commandes dont l'envoi
+          // API a échoué restent visibles (dédup par id, le serveur fait foi).
+          const local = loadArr<Order>("tadaa-orders").filter(
+            (o) => o && typeof o.id === "string" && !srv.some((s) => s.id === o.id)
+          );
+          setOrders([...srv, ...local].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+        }).catch(() => setOrders(loadArr<Order>("tadaa-orders")));
         refreshConvs();
       } else {
         setMissions(loadArr<Mission>("tadaa-missions"));
+        setOrders(loadArr<Order>("tadaa-orders"));
       }
     }).catch(() => setMissions(loadArr<Mission>("tadaa-missions")));
 

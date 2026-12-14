@@ -43,11 +43,24 @@ export default function MessagesPanel({ missionId, missionCode, peerName, onClos
 
   useEffect(() => { load(); }, [load]);
 
-  // Polling léger : voir arriver les réponses sans recharger
+  // Polling léger : voir arriver les réponses sans recharger.
+  // En pause quand l'onglet est caché (perf + batterie).
   useEffect(() => {
-    const t = setInterval(() => load(true), 12000);
-    return () => clearInterval(t);
+    let t: ReturnType<typeof setInterval> | null = null;
+    const start = () => { if (!t) t = setInterval(() => load(true), 12000); };
+    const stop = () => { if (t) { clearInterval(t); t = null; } };
+    const onVis = () => (document.hidden ? stop() : (load(true), start()));
+    if (!document.hidden) start();
+    document.addEventListener("visibilitychange", onVis);
+    return () => { stop(); document.removeEventListener("visibilitychange", onVis); };
   }, [load]);
+
+  // Échap ferme le panneau
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs.length]);
 

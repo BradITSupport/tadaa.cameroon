@@ -49,9 +49,24 @@ export async function POST(req: Request) {
   }
 
   const db = getDb();
-  const id = `CD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-  db.prepare("INSERT INTO orders (id, user_id, items, total, created_at) VALUES (?, ?, ?, ?, ?)")
-    .run(id, user.id, JSON.stringify(items), total, new Date().toISOString());
+  // Id client possible (localStorage) pour la synchro multi-appareils,
+  // même garde-fou que les réservations : jamais l'id d'un autre compte.
+  const clientId = typeof body.id === "string" ? body.id : "";
+  let id = /^CD-[A-Z0-9-]+$/i.test(clientId)
+    ? clientId
+    : `CD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  const existing = db.prepare("SELECT user_id FROM orders WHERE id = ?").get(id) as { user_id: string } | undefined;
+  if (existing && existing.user_id !== user.id) {
+    id = `CD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  } else if (existing) {
+    return NextResponse.json({ id, total, duplicate: true }, { status: 200 });
+  }
+  try {
+    db.prepare("INSERT INTO orders (id, user_id, items, total, created_at) VALUES (?, ?, ?, ?, ?)")
+      .run(id, user.id, JSON.stringify(items), total, new Date().toISOString());
+  } catch {
+    return NextResponse.json({ id, total, duplicate: true }, { status: 200 });
+  }
 
   return NextResponse.json({ id, total, message: "Commande envoyée." }, { status: 201 });
 }

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
+import { RESTAURANTS } from "@/lib/data";
+import { rateLimit } from "@/lib/ratelimit";
 
 const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -28,17 +30,32 @@ export async function POST(req: Request) {
   const date = str(body.date, 40);
   const slot = str(body.slot, 40);
   const guests = typeof body.guests === "number" && Number.isInteger(body.guests) ? body.guests : 0;
-  if (!resto || !date || !slot || guests < 1 || guests > 20) {
+  // Le restaurant doit exister dans le catalogue (le client envoie le nom)
+  if (!RESTAURANTS.some((r) => r.name === resto) || !date || !slot || guests < 1 || guests > 20) {
     return NextResponse.json({ error: "Réservation incomplète." }, { status: 422 });
   }
+  // 20 réservations / heure par utilisateur
+  if (!rateLimit(`rs:${user.id}`, 20, 60 * 60_000)) {
+    return NextResponse.json({ error: "Trop de réservations. Réessayez plus tard." }, { status: 429 });
+  }
 
-  // L'id peut venir du client (localStorage) pour éviter les doublons à la synchro
+  // L'id peut venir du client (localStorage) pour éviter les doublons à la synchro.
+  // Attention : l'id est global — s'il appartient à un autre compte, on en régénère un.
   const clientId = str(body.id, 60);
-  const id = /^RS-[A-Z0-9-]+$/i.test(clientId)
+  const db = getDb();
+  let id = /^RS-[A-Z0-9-]+$/i.test(clientId)
     ? clientId
     : `RS-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+
+  const existing = db.prepare("SELECT user_id FROM reservations WHERE id = ?").get(id) as { user_id: string } | undefined;
+  if (existing && existing.user_id !== user.id) {
+    id = `RS-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  } else if (existing) {
+    return NextResponse.json({ id, duplicate: true }, { status: 200 });
+  }
+
   try {
-    getDb().prepare(
+    db.prepare(
       "INSERT INTO reservations (id, user_id, resto, date, slot, guests, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
     ).run(id, user.id, resto, date, slot, guests, new Date().toISOString());
   } catch {

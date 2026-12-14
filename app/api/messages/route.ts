@@ -3,6 +3,7 @@ import { getDb, type MissionRow, type User } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { notifyUsers } from "@/lib/notify";
 import { PROS } from "@/lib/data";
+import { rateLimit, clientIp } from "@/lib/ratelimit";
 
 type MsgRow = {
   id: number; mission_id: string; sender_id: string; body: string;
@@ -95,6 +96,10 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Non connecté" }, { status: 401 });
+  // 30 messages / min par utilisateur — anti flood
+  if (!rateLimit(`msg:${user.id}`, 30, 60_000)) {
+    return NextResponse.json({ error: "Trop de messages. Pausez un instant." }, { status: 429 });
+  }
 
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch {

@@ -131,6 +131,13 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "auth.proLinkGo": { fr: "Créez un compte pro →", en: "Create a pro account →" },
   "auth.errGeneric": { fr: "Une erreur est survenue.", en: "Something went wrong." },
   "auth.errNetwork": { fr: "Problème réseau. Réessayez.", en: "Network issue. Try again." },
+  // Menu utilisateur
+  "menu.proSpace": { fr: "Espace pro", en: "Pro space" },
+  "menu.admin": { fr: "Administration", en: "Administration" },
+  "menu.account": { fr: "Mon compte", en: "My account" },
+  "menu.logout": { fr: "Se déconnecter", en: "Sign out" },
+  "menu.missions": { fr: "Mes missions, réservations…", en: "My missions, bookings…" },
+  "menu.create": { fr: "Créer un compte", en: "Create an account" },
 };
 
 let lang: Lang = "fr";

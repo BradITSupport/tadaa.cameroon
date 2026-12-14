@@ -15,6 +15,7 @@ export function getDb(): DatabaseSync {
   db = new DatabaseSync(DB_FILE);
   db.exec(`
     PRAGMA journal_mode = WAL;
+    PRAGMA foreign_keys = ON;
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,

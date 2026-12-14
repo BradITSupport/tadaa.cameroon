@@ -23,6 +23,17 @@ function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
+// Purge des sessions expirées, au plus une fois par heure (évite la croissance infinie de la table)
+let lastSessionCleanup = 0;
+function cleanupSessions() {
+  const now = Date.now();
+  if (now - lastSessionCleanup < 3600_000) return;
+  lastSessionCleanup = now;
+  try {
+    getDb().prepare("DELETE FROM sessions WHERE expires_at < ?").run(new Date(now).toISOString());
+  } catch { /* table pas encore créée */ }
+}
+
 export async function createSession(userId: string): Promise<string> {
   const token = randomBytes(32).toString("hex");
   const expires = new Date(Date.now() + SESSION_DAYS * 86400_000).toISOString();
@@ -49,6 +60,7 @@ export async function destroySession() {
 }
 
 export async function getSessionUser(): Promise<User | null> {
+  cleanupSessions();
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;

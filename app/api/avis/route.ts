@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getDb, type AvisRow } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
+import { PROS } from "@/lib/data";
+import { rateLimit } from "@/lib/ratelimit";
 
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
@@ -21,6 +23,14 @@ export async function POST(req: Request) {
 
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Connectez-vous pour publier un avis." }, { status: 401 });
+  // Le pro doit exister dans le catalogue
+  if (!PROS.some((p) => p.id === proId)) {
+    return NextResponse.json({ error: "Pro inconnu." }, { status: 422 });
+  }
+  // 10 avis / heure par utilisateur
+  if (!rateLimit(`avis:${user.id}`, 10, 60 * 60_000)) {
+    return NextResponse.json({ error: "Trop d'avis envoyés. Réessayez plus tard." }, { status: 429 });
+  }
   const db = getDb();
 
   // Un seul avis par (user, pro) : remplacement

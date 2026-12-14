@@ -307,7 +307,7 @@ export default function Site() {
         }).catch(() => {});
         loadSrvNotifs();
         if (notifPoll.current) clearInterval(notifPoll.current);
-        notifPoll.current = setInterval(loadSrvNotifs, 60000);
+        notifPoll.current = setInterval(() => { if (!document.hidden) loadSrvNotifs(); }, 60000);
       }
     }).catch(() => {});
     fetch("/api/avis").then((r) => r.json()).then((d) => {
@@ -692,11 +692,22 @@ export default function Site() {
 
   const placeOrder = () => {
     const items = cartItems.map((i) => ({ id: i.artisan.id, qty: i.qty }));
-    // Persistance serveur : la commande suit le compte (guardAuth garantit la session)
+    // Id client : la commande est aussi gardée en localStorage (secours hors-ligne
+    // ou si l'API est injoignable) et /compte déduplique par id.
+    const orderId = `CD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const snapshot = {
+      id: orderId, total: cartTotal, status: "envoyee",
+      createdAt: new Date().toISOString(),
+      items: cartItems.map((i) => ({ id: i.artisan.id, name: i.artisan.name, price: i.artisan.price, qty: i.qty })),
+    };
+    try {
+      const prev = loadArr<Record<string, unknown>>("tadaa-orders", []);
+      save("tadaa-orders", [snapshot, ...prev.filter((o) => o.id !== orderId)].slice(0, 50));
+    } catch {}
     fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items }),
+      body: JSON.stringify({ id: orderId, items }),
     }).catch(() => {});
     setCart({});
     setCartOpen(false);
@@ -746,11 +757,11 @@ export default function Site() {
   const buyTicket = () => {
     if (!ticket || ticketed.has(ticket.event.id)) { setTicket(null); return; }
     setTicketed((prev) => new Set(prev).add(ticket.event.id));
-    // Persistance serveur du billet (snapshot de l'événement)
+    // Persistance serveur du billet (l'API recopie les données depuis le catalogue)
     fetch("/api/tickets", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ event: ticket.event }),
+      body: JSON.stringify({ eventId: ticket.event.id }),
     }).catch(() => {});
     addNotif("🎟️", "Billet confirmé", `${ticket.event.title} · ${ticket.event.day} ${ticket.event.month} · ${ticket.method}`);
     burst();
@@ -1235,9 +1246,9 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
             <button onClick={() => { onCart(); onMenu(); }}>🧺 {t("drawer.cart")}{cartCount > 0 ? ` (${cartCount})` : ""}</button>
             <button onClick={() => { onMissions(); onMenu(); }}>📋 {t("drawer.missions")}{missionCount > 0 ? ` (${missionCount})` : ""}</button>
             <button onClick={() => { onFavs(); onMenu(); }}>❤️ {t("drawer.favs")}{favCount > 0 ? ` (${favCount})` : ""}</button>
-            <button onClick={() => { onPro(); onMenu(); }}>🛠️ Espace pro</button>
-            <a href="/compte" onClick={onMenu}>👤 Mon compte</a>
-            {!user && <a href="/inscription" onClick={onMenu}>✨ Créer un compte</a>}
+            <button onClick={() => { onPro(); onMenu(); }}>🛠️ {t("menu.proSpace")}</button>
+            <a href="/compte" onClick={onMenu}>👤 {user ? t("menu.account") : t("auth.login")}</a>
+            {!user && <a href="/inscription" onClick={onMenu}>✨ {t("menu.create")}</a>}
           </div>
         </nav>
         <div className="header-actions">
@@ -1315,16 +1326,16 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
                 title={user.name}
               >{user.name.charAt(0).toUpperCase()}</button>
             ) : (
-              <a className="avatar avatar-guest" href="/connexion" aria-label="Se connecter" title="Connexion / Inscription">?</a>
+              <a className="avatar avatar-guest" href="/connexion" aria-label={t("auth.login")} title={t("auth.login")}>?</a>
             )}
             {user && userMenu && (
               <div className="user-menu" role="menu">
                 <div className="um-head"><b>{user.name}</b><span>{user.email}</span></div>
                 <a href={user.role === "pro" ? "/pro" : user.role === "admin" ? "/admin" : "/compte"} role="menuitem" onClick={() => setUserMenu(false)}>
-                  {user.role === "pro" ? "🛠️ Espace pro" : user.role === "admin" ? "🛡️ Administration" : "👤 Mon compte"}
+                  {user.role === "pro" ? `🛠️ ${t("menu.proSpace")}` : user.role === "admin" ? `🛡️ ${t("menu.admin")}` : `👤 ${t("menu.account")}`}
                 </a>
-                {user.role !== "admin" && <a href="/compte" role="menuitem" onClick={() => setUserMenu(false)}>📋 Mes missions & réservations</a>}
-                <button role="menuitem" onClick={logout}>🚪 Se déconnecter</button>
+                {user.role !== "admin" && <a href="/compte" role="menuitem" onClick={() => setUserMenu(false)}>📋 {t("menu.missions")}</a>}
+                <button role="menuitem" onClick={logout}>🚪 {t("menu.logout")}</button>
               </div>
             )}
           </div>

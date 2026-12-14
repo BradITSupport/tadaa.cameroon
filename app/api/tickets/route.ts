@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-
-const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+import { EVENTS } from "@/lib/data";
+import { rateLimit } from "@/lib/ratelimit";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -21,22 +21,26 @@ export async function GET() {
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Connectez-vous pour acheter un billet." }, { status: 401 });
+  // 10 billets / heure par utilisateur — anti spam
+  if (!rateLimit(`tk:${user.id}`, 10, 60 * 60_000)) {
+    return NextResponse.json({ error: "Trop de billets demandés. Réessayez plus tard." }, { status: 429 });
+  }
 
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch {
     return NextResponse.json({ error: "JSON invalide" }, { status: 400 });
   }
-  const ev = (body.event && typeof body.event === "object" ? body.event : {}) as Record<string, unknown>;
-  const eventId = str(ev.id, 40);
-  const title = str(ev.title);
-  if (!eventId || !title) {
-    return NextResponse.json({ error: "Événement manquant." }, { status: 422 });
+  const eventId = typeof body.eventId === "string" ? body.eventId.slice(0, 40) : "";
+  // Les données du billet viennent du catalogue serveur, jamais du client
+  const ev = EVENTS.find((e) => e.id === eventId);
+  if (!ev) {
+    return NextResponse.json({ error: "Événement introuvable." }, { status: 422 });
   }
 
   const id = `TK-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   getDb().prepare(
     `INSERT INTO tickets (id, user_id, event_id, title, day, month, time, where_, price, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(id, user.id, eventId, title, str(ev.day, 10), str(ev.month, 10), str(ev.time, 40), str(ev.where), str(ev.price, 40), new Date().toISOString());
+  ).run(id, user.id, ev.id, ev.title, ev.day, ev.month, ev.time, ev.where, ev.price ?? null, new Date().toISOString());
   return NextResponse.json({ id }, { status: 201 });
 }
