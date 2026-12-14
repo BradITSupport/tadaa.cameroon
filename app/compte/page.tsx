@@ -6,7 +6,7 @@ import Stars from "@/components/Stars";
 import AuthModal, { type AuthUser } from "@/components/AuthModal";
 
 type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null; created_at?: string };
-type Mission = { id: string; code: string; description: string; proId?: string; createdAt: string };
+type Mission = { id: string; code: string; description: string; proId?: string; status?: string; createdAt: string };
 type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
 type Avis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
 
@@ -69,8 +69,8 @@ export default function ComptePage() {
       if (u) {
         fetch("/api/missions?mine=1").then((r) => r.json()).then((d2) => {
           const rows = Array.isArray(d2?.missions) ? d2.missions : [];
-          setMissions(rows.map((m: { id: string; code: string; description?: string; proId?: string; createdAt?: string; created_at?: string }) => ({
-            id: m.id, code: m.code, description: m.description ?? "", proId: m.proId,
+          setMissions(rows.map((m: { id: string; code: string; description?: string; proId?: string; status?: string; createdAt?: string; created_at?: string }) => ({
+            id: m.id, code: m.code, description: m.description ?? "", proId: m.proId, status: m.status,
             createdAt: m.createdAt ?? m.created_at ?? new Date().toISOString(),
           })));
         }).catch(() => {});
@@ -116,6 +116,26 @@ export default function ComptePage() {
       return;
     }
     publishAvis();
+  };
+
+  const setMissionStatus = async (id: string, status: string) => {
+    try {
+      const res = await fetch(`/api/missions/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) setMissions((prev) => prev.map((m) => (m.id === id ? { ...m, status } : m)));
+      else showToast("Action impossible sur cette mission.");
+    } catch { showToast("Problème réseau."); }
+  };
+
+  const MISSION_STATUS: Record<string, { label: string; cls: string }> = {
+    ouverte: { label: "En attente de pro", cls: "" },
+    acceptee: { label: "Acceptée par le pro", cls: "acceptee" },
+    refusee: { label: "Refusée", cls: "refusee" },
+    terminee: { label: "Terminée ✓", cls: "acceptee" },
+    annulee: { label: "Annulée", cls: "refusee" },
   };
 
   const cancelResa = (id: string, resto: string) => {
@@ -171,21 +191,36 @@ export default function ComptePage() {
         <div className="compte-col">
           <h2>📋 Mes missions</h2>
           {missions.length === 0 && <div className="mini-card"><p className="mc-sub">Aucune mission pour l'instant. <a href="/#mission" style={{ color: "var(--terra)", fontWeight: 800 }}>Lancez votre première mission →</a></p></div>}
-          {missions.map((m) => (
-            <div className="mini-card" key={m.id}>
-              <div className="mc-top">
-                <div><b>{m.description}</b><div className="mc-sub">{m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}{m.proId ? ` · ${PROS.find((p) => p.id === m.proId)?.name ?? "Pro"}` : ""}</div></div>
-                <button
-                  className="code-mini"
-                  title="Copier le code de fin"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(m.code).catch(() => {});
-                    showToast(`Code ${m.code} copié 📋`);
-                  }}
-                >{m.code}</button>
+          {missions.map((m) => {
+            const st = MISSION_STATUS[m.status ?? "ouverte"] ?? MISSION_STATUS.ouverte;
+            return (
+              <div className="mini-card" key={m.id}>
+                <div className="mc-top">
+                  <div>
+                    <b>{m.description}</b>
+                    <div className="mc-sub">{m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}{m.proId ? ` · ${PROS.find((p) => p.id === m.proId)?.name ?? "Pro"}` : ""}</div>
+                    {m.status && <span className={`status-chip ${st.cls}`} style={{ marginTop: 6, display: "inline-block" }}>{st.label}</span>}
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
+                    <button
+                      className="code-mini"
+                      title="Copier le code de fin"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(m.code).catch(() => {});
+                        showToast(`Code ${m.code} copié 📋`);
+                      }}
+                    >{m.code}</button>
+                    {m.status === "acceptee" && (
+                      <button className="btn btn-ghost btn-sm" onClick={() => setMissionStatus(m.id, "terminee")}>Terminée ✓</button>
+                    )}
+                    {(m.status === "ouverte" || m.status === "acceptee") && (
+                      <button className="btn btn-ghost btn-sm" onClick={() => setMissionStatus(m.id, "annulee")}>Annuler</button>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           <h2 style={{ marginTop: 28 }}>❤️ Mes favoris</h2>
           {favItems.length === 0 && <div className="mini-card"><p className="mc-sub">Touchez le cœur sur vos coups de cœur pour les retrouver ici.</p></div>}

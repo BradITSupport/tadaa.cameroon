@@ -1,0 +1,46 @@
+import { NextResponse } from "next/server";
+import { getDb, type MissionRow } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth";
+
+const STATUSES = ["ouverte", "acceptee", "refusee", "terminee", "annulee"] as const;
+type Status = (typeof STATUSES)[number];
+
+// Le pro accepte/refuse ses missions ; le client annule ou clôt ; l'admin tout change
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "Non connecté" }, { status: 401 });
+
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "JSON invalide" }, { status: 400 });
+  }
+  const status = body.status as Status;
+  if (!STATUSES.includes(status)) {
+    return NextResponse.json({ error: "Statut invalide." }, { status: 422 });
+  }
+
+  const { id } = await params;
+  const db = getDb();
+  const mission = db.prepare("SELECT * FROM missions WHERE id = ?").get(id) as MissionRow | undefined;
+  if (!mission) return NextResponse.json({ error: "Mission introuvable." }, { status: 404 });
+
+  const isOwner = mission.user_id === user.id;
+  const isTargetedPro = user.role === "pro" && mission.pro_id != null && mission.pro_id === user.pro_id;
+  const isAdmin = user.role === "admin";
+
+  const allowed =
+    isAdmin ||
+    (isTargetedPro && (status === "acceptee" || status === "refusee" || status === "terminee")) ||
+    (isOwner && (status === "annulee" || status === "terminee"));
+
+  if (!allowed) return NextResponse.json({ error: "Action non autorisée sur cette mission." }, { status: 403 });
+  if (mission.status !== "ouverte" && !isAdmin && status !== mission.status) {
+    // Une mission acceptée/refusée ne repasse pas en 'ouverte' sans admin
+    if (status === "ouverte") return NextResponse.json({ error: "Ce statut ne peut plus être modifié." }, { status: 409 });
+  }
+
+  db.prepare("UPDATE missions SET status = ? WHERE id = ?").run(status, id);
+  return NextResponse.json({ ok: true, status });
+}

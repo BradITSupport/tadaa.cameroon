@@ -15,7 +15,7 @@ export async function GET() {
     "SELECT id, name, email, role, pro_id, created_at FROM users ORDER BY created_at DESC LIMIT 100"
   ).all();
   const missions = db.prepare(
-    `SELECT m.id, m.code, m.type, m.description, m.date, m.pay_method, m.estimation, m.created_at,
+    `SELECT m.id, m.code, m.type, m.description, m.date, m.pay_method, m.estimation, m.status, m.created_at,
             u.name AS user_name
      FROM missions m LEFT JOIN users u ON u.id = m.user_id
      ORDER BY m.created_at DESC LIMIT 100`

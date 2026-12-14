@@ -76,6 +76,7 @@ export async function GET(req: Request) {
         id: m.id, code: m.code, createdAt: m.created_at, type: m.type,
         description: m.description, creneau: m.creneau, proId: m.pro_id,
         date: m.date, payMethod: m.pay_method, estimation: m.estimation,
+        status: m.status,
       })),
     });
   }
@@ -107,6 +108,7 @@ export async function GET(req: Request) {
       date: m.date,
       payMethod: m.pay_method,
       estimation: m.estimation,
+      status: m.status,
     })),
   });
 }

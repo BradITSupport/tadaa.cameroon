@@ -7,7 +7,15 @@ import Stars from "@/components/Stars";
 type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null };
 type Mission = {
   id: string; code: string; description: string; type?: string; creneau?: string;
-  date?: string; payMethod?: string; estimation?: number | null; createdAt: string;
+  date?: string; payMethod?: string; estimation?: number | null; status?: string; createdAt: string;
+};
+
+const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
+  ouverte: { label: "En attente", cls: "" },
+  acceptee: { label: "Acceptée ✓", cls: "acceptee" },
+  refusee: { label: "Refusée", cls: "refusee" },
+  terminee: { label: "Terminée", cls: "acceptee" },
+  annulee: { label: "Annulée", cls: "refusee" },
 };
 type Avis = { id: number; proId: string; rating: number; comment: string; userName?: string; createdAt: string };
 
@@ -16,6 +24,21 @@ export default function ProPage() {
   const [missions, setMissions] = useState<Mission[]>([]);
   const [avis, setAvis] = useState<Avis[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const setStatus = async (id: string, status: string) => {
+    setBusy(id);
+    try {
+      const res = await fetch(`/api/missions/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) setMissions((prev) => prev.map((m) => (m.id === id ? { ...m, status } : m)));
+    } finally {
+      setBusy(null);
+    }
+  };
 
   useEffect(() => {
     fetch("/api/auth/me").then((r) => r.json()).then((d) => {
@@ -87,27 +110,41 @@ export default function ProPage() {
           {missions.length === 0 && (
             <div className="mini-card"><p className="mc-sub">Aucune mission pour l'instant. Les clients du quartier vous trouveront via votre profil.</p></div>
           )}
-          {missions.map((m) => (
-            <div className="mini-card" key={m.id}>
-              <div className="mc-top">
-                <div>
-                  <b>{m.description}</b>
-                  <div className="mc-sub">
-                    {m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}
-                    {m.creneau ? ` · ${m.creneau}` : ""}{m.date ? ` · ${m.date}` : ""}
+          {missions.map((m) => {
+            const st = STATUS_LABEL[m.status ?? "ouverte"] ?? STATUS_LABEL.ouverte;
+            return (
+              <div className="mini-card" key={m.id}>
+                <div className="mc-top">
+                  <div>
+                    <b>{m.description}</b>
+                    <div className="mc-sub">
+                      {m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}
+                      {m.creneau ? ` · ${m.creneau}` : ""}{m.date ? ` · ${m.date}` : ""}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: "right", flex: "none" }}>
+                    {m.estimation != null && <div className="price">{formatFCFA(m.estimation)}</div>}
+                    <span className={`status-chip ${st.cls}`} style={{ marginTop: 4, display: "inline-block" }}>{st.label}</span>
+                    <div style={{ marginTop: 6 }}>
+                      <button className="code-mini" title="Copier le code de fin"
+                        onClick={() => { navigator.clipboard?.writeText(m.code).catch(() => {}); }}>{m.code}</button>
+                    </div>
                   </div>
                 </div>
-                <div style={{ textAlign: "right", flex: "none" }}>
-                  {m.estimation != null && <div className="price">{formatFCFA(m.estimation)}</div>}
-                  <button
-                    className="code-mini"
-                    title="Copier le code de fin"
-                    onClick={() => { navigator.clipboard?.writeText(m.code).catch(() => {}); }}
-                  >{m.code}</button>
-                </div>
+                {(m.status ?? "ouverte") === "ouverte" && (
+                  <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                    <button className="btn btn-primary btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "acceptee")}>✓ Accepter</button>
+                    <button className="btn btn-ghost btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "refusee")}>Refuser</button>
+                  </div>
+                )}
+                {m.status === "acceptee" && (
+                  <div style={{ marginTop: 10 }}>
+                    <button className="btn btn-ghost btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "terminee")}>Mission terminée ✓</button>
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           <h2 style={{ marginTop: 28 }}>💰 Revenu estimé</h2>
           <div className="mini-card">

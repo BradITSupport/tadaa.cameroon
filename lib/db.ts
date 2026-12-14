@@ -41,6 +41,7 @@ export function getDb(): DatabaseSync {
       date TEXT,
       pay_method TEXT,
       estimation INTEGER,
+      status TEXT NOT NULL DEFAULT 'ouverte',
       created_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS avis (
@@ -63,6 +64,7 @@ export function getDb(): DatabaseSync {
   for (const ddl of [
     "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'",
     "ALTER TABLE users ADD COLUMN pro_id TEXT",
+    "ALTER TABLE missions ADD COLUMN status TEXT NOT NULL DEFAULT 'ouverte'",
   ]) {
     try { db.exec(ddl); } catch { /* colonne déjà présente */ }
   }
@@ -87,6 +89,6 @@ export type MissionRow = {
   id: string; code: string; user_id: string | null; type: string | null;
   description: string; creneau: string | null; pro_id: string | null;
   date: string | null; pay_method: string | null; estimation: number | null;
-  created_at: string;
+  status: string; created_at: string;
 };
 export type AvisRow = { id: number; user_id: string | null; pro_id: string; rating: number; comment: string; created_at: string };

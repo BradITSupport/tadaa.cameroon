@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 type AdminData = {
   stats: { users: number; missions: number; subs: number; avis: number; sessions: number };
   users: { id: string; name: string; email: string; role: string; pro_id: string | null; created_at: string }[];
-  missions: { id: string; code: string; type: string | null; description: string; date: string | null; pay_method: string | null; estimation: number | null; created_at: string; user_name: string | null }[];
+  missions: { id: string; code: string; type: string | null; description: string; date: string | null; pay_method: string | null; estimation: number | null; status?: string; created_at: string; user_name: string | null }[];
   subs: { email: string; created_at: string }[];
   avis: { id: number; pro_id: string; rating: number; comment: string; created_at: string; user_name: string | null }[];
 };
@@ -84,7 +84,7 @@ export default function AdminPage() {
           {data.missions.map((m) => (
             <div className="mini-card" key={m.id}>
               <div className="mc-top">
-                <div><b>{m.description}</b><div className="mc-sub">{m.user_name ?? "Invité"} · {fmtDate(m.created_at)} · {m.pay_method ?? ""}</div></div>
+                <div><b>{m.description}</b><div className="mc-sub">{m.user_name ?? "Invité"} · {fmtDate(m.created_at)} · {m.pay_method ?? ""}{m.status && m.status !== "ouverte" ? ` · ${m.status}` : ""}</div></div>
                 <div style={{ textAlign: "right", flex: "none" }}>
                   {m.estimation != null && <div className="price">{m.estimation.toLocaleString("fr-FR")} FCFA</div>}
                   <div className="mc-sub">{m.code}</div>
