@@ -48,6 +48,10 @@ export function getDb(): DatabaseSync {
       comment TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS subs (
+      email TEXT PRIMARY KEY,
+      created_at TEXT NOT NULL
+    );
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_missions_user ON missions(user_id);
     CREATE INDEX IF NOT EXISTS idx_avis_pro ON avis(pro_id);

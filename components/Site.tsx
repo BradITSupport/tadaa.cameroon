@@ -202,6 +202,7 @@ export default function Site() {
   const [localAvis, setLocalAvis] = useState<LocalAvis[]>([]);
   const [serverAvis, setServerAvis] = useState<LocalAvis[]>([]);
   const [user, setUser] = useState<{ name: string; email: string } | null>(null);
+  const [missionTotal, setMissionTotal] = useState<number | null>(null);
   const [agendaOpen, setAgendaOpen] = useState(false);
   const [ticket, setTicket] = useState<{ event: EventItem; method: string } | null>(null);
   const [ticketed, setTicketed] = useState<Set<string>>(new Set());
@@ -271,6 +272,9 @@ export default function Site() {
           proId: a.proId, proName: PROS.find((p) => p.id === a.proId)?.name ?? "Un pro",
           rating: a.rating, comment: a.comment, createdAt: a.createdAt ?? new Date().toISOString(),
         })));
+    }).catch(() => {});
+    fetch("/api/missions").then((r) => r.json()).then((d) => {
+      if (typeof d?.count === "number") setMissionTotal(d.count);
     }).catch(() => {});
   }, []);
 
@@ -429,6 +433,12 @@ export default function Site() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newsletter.trim())) { showToast("Entrez une adresse email valide 📧", "warn"); return; }
     const subs = load<string[]>("tadaa-subs", []);
     if (!subs.includes(newsletter.trim().toLowerCase())) save("tadaa-subs", [...subs, newsletter.trim().toLowerCase()]);
+    // Persistance serveur (best effort : la liste locale reste le fallback)
+    fetch("/api/newsletter", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: newsletter.trim().toLowerCase() }),
+    }).catch(() => {});
     setNewsletter("");
     burst();
     showToast("Bienvenue dans la newsletter ! Une fois par semaine, que du bon.");
@@ -632,7 +642,7 @@ export default function Site() {
       />
 
       <main>
-        <Hero onMission={openMission} />
+        <Hero onMission={openMission} missionTotal={missionTotal} />
 
         <section className="section" id="categories">
           <div className="wrap">
@@ -1114,7 +1124,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
 // ============================================================
 // Hero + ticker
 // ============================================================
-function Hero({ onMission }: { onMission: () => void }) {
+function Hero({ onMission, missionTotal }: { onMission: () => void; missionTotal: number | null }) {
   const { t } = useLang();
   return (
     <section className="hero" id="hero">
@@ -1141,6 +1151,9 @@ function Hero({ onMission }: { onMission: () => void }) {
               return (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1).replace(".", ",");
             })()}/5</b><span>{t("hero.statRating")}</span></div>
             <div className="hs"><b>{QUARTIERS.length - 1}</b><span>{t("hero.statZones")}</span></div>
+            {missionTotal != null && missionTotal > 0 && (
+              <div className="hs"><b>{missionTotal}</b><span>{t("hero.statMissions")}</span></div>
+            )}
           </div>
         </div>
         <div className="hero-art" aria-hidden="true">
@@ -1351,11 +1364,19 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
   const [evFilter, setEvFilter] = useState<"tous" | "weekend" | "gratuit">("tous");
   // Les dates réelles sont calculées côté client (new Date() interdit au prerender)
   const [weekendIds, setWeekendIds] = useState<Set<string>>(new Set());
+  const [newIds, setNewIds] = useState<Set<string>>(new Set());
   useEffect(() => {
     const [sat, sun] = weekendRange();
+    const soon = new Date();
+    soon.setDate(soon.getDate() + 7);
     setWeekendIds(new Set(EVENTS.filter((e) => {
       const d = eventDate(e);
       return d >= sat && d <= sun;
+    }).map((e) => e.id)));
+    setNewIds(new Set(EVENTS.filter((e) => {
+      const d = eventDate(e);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      return d >= today && d <= soon;
     }).map((e) => e.id)));
   }, []);
   const filtered = events.filter((e) => {
@@ -1390,7 +1411,7 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
                   <span className="mon">{e.month} · {e.time}</span>
                 </div>
                 <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&&(ev.preventDefault(),onOpen(e))}>
-                  <h3>{e.title}</h3>
+                  <h3>{e.title}{newIds.has(e.id) && <span className="new-tag">Nouveau</span>}</h3>
                   <div className="event-where">📍 {e.where}{ITEM_ZONE[e.id] ? ` · ${ITEM_ZONE[e.id]}` : ""} · {going} {t("interested")}</div>
                 </div>
                 <div className="event-foot">

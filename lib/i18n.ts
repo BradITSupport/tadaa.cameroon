@@ -30,6 +30,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "hero.statEvents": { fr: "événements à venir", en: "upcoming events" },
   "hero.statRating": { fr: "note moyenne", en: "average rating" },
   "hero.statZones": { fr: "quartiers couverts", en: "areas covered" },
+  "hero.statMissions": { fr: "missions publiées", en: "missions posted" },
   // Catégories
   "cats.t1": { fr: "Qu'est-ce qu'on fait", en: "What are we doing" },
   "cats.t2": { fr: "aujourd'hui ?", en: "today?" },
