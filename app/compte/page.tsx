@@ -12,6 +12,10 @@ function load<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try { const raw = window.localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
 }
+function loadArr<T>(key: string): T[] {
+  const v = load<unknown>(key, null);
+  return Array.isArray(v) ? (v as T[]) : [];
+}
 
 const ADDRESSES = [
   { label: "Maison", detail: "Rue Joffre, Akwa · Repère : pharmacie du coin", def: true },
@@ -38,11 +42,11 @@ export default function ComptePage() {
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
   useEffect(() => {
-    setMissions(load("yeye-missions", []));
-    setResas(load<Resa[]>("yeye-resas", []));
-    setBillets(load<string[]>("yeye-tickets", []));
-    setFavs(load("yeye-favs", []));
-    setAvis(load("yeye-avis", []));
+    setMissions(loadArr<Mission>("yeye-missions"));
+    setResas(loadArr<Resa>("yeye-resas"));
+    setBillets(loadArr<string>("yeye-tickets").filter((x) => typeof x === "string"));
+    setFavs(loadArr<string>("yeye-favs").filter((x) => typeof x === "string"));
+    setAvis(loadArr<Avis>("yeye-avis"));
     setHydrated(true);
   }, []);
 

@@ -28,9 +28,14 @@ npm run lint     # eslint
 
 ## Fonctionnalités
 
-- Recherche globale qui filtre artisans, restaurants, événements, pros et avis
-- Favoris (cœur) + tiroir "Mes favoris"
-- Panier artisans avec quantités et total
-- Réservation de table restaurant (date, horaire, convives)
-- Wizard de mission en 3 étapes → POST `/api/missions` → code de fin à 6 chiffres
-- Design responsive, mobile-first, thème chaleureux et ludique
+- **PWA** : manifest, service worker, installable sur mobile, nav basse dédiée
+- **Mode sombre** avec persistance et contraste vérifié
+- **Sélecteur de quartier** (Centre, Akwa, Bonanjo, Bali, Makepe) qui filtre tout le contenu
+- **Recherche globale** sur artisans, restaurants, événements, pros et avis
+- Favoris, panier artisans, réservation de table (créneaux filtrés par horaires d'ouverture)
+- Wizard de mission en 3 étapes → POST `/api/missions` → code de fin unique à 6 chiffres
+- Billetterie événements, agenda chronologique, notifications, mode pro (candidatures)
+- Espace membre `/compte` : missions, réservations (annulables), billets, avis, adresses
+- Blog `/blog` et pages légales `/legal`
+- Persistance `localStorage` de tout l'état utilisateur + missions en `data/missions.json`
+- Accessibilité : skip-link, `aria-*`, `prefers-reduced-motion`, raccourcis `/` et `Échap`

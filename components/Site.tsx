@@ -25,6 +25,11 @@ function load<T>(key: string, fallback: T): T {
 function save(key: string, value: unknown) {
   try { window.localStorage.setItem(key, JSON.stringify(value)); } catch {}
 }
+// Variante sûre : retourne [] si la valeur stockée n'est pas un tableau
+function loadArr<T>(key: string, fallback: T[]): T[] {
+  const v = load<unknown>(key, null);
+  return Array.isArray(v) ? (v as T[]) : fallback;
+}
 
 // ============================================================
 // Types & petits utilitaires
@@ -154,16 +159,22 @@ export default function Site() {
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
   // Hydratation : charge le localStorage après le montage (évite le mismatch SSR)
+  // Chaque valeur est validée : une entrée corrompue ne doit jamais crasher la page
   useEffect(() => {
-    setCart(load("yeye-cart", {}));
-    setFavs(new Set(load<string[]>("yeye-favs", [])));
-    setMissions(load("yeye-missions", []));
-    setResas(load<Resa[]>("yeye-resas", []));
-    setRsvps(new Set(load<string[]>("yeye-rsvp", [])));
-    setTicketed(new Set(load<string[]>("yeye-tickets", [])));
-    setZone(load<Quartier>("yeye-zone", "Tous"));
-    setNotifs(load<Notif[]>("yeye-notifs", SEED_NOTIFS));
-    setCands(load<Candidature[]>("yeye-cands", PRO_CANDIDATURES));
+    const rawCart = load<Record<string, unknown>>("yeye-cart", {});
+    setCart(Object.fromEntries(
+      Object.entries(rawCart && typeof rawCart === "object" ? rawCart : {})
+        .filter(([, q]) => typeof q === "number" && q > 0 && Number.isFinite(q))
+    ) as Cart);
+    setFavs(new Set(loadArr<string>("yeye-favs", []).filter((x) => typeof x === "string")));
+    setMissions(loadArr<SavedMission>("yeye-missions", []));
+    setResas(loadArr<Resa>("yeye-resas", []));
+    setRsvps(new Set(loadArr<string>("yeye-rsvp", []).filter((x) => typeof x === "string")));
+    setTicketed(new Set(loadArr<string>("yeye-tickets", []).filter((x) => typeof x === "string")));
+    const z = load<string>("yeye-zone", "Tous");
+    setZone((QUARTIERS as readonly string[]).includes(z) ? (z as Quartier) : "Tous");
+    setNotifs(loadArr<Notif>("yeye-notifs", SEED_NOTIFS));
+    setCands(loadArr<Candidature>("yeye-cands", PRO_CANDIDATURES));
     if (load<string>("yeye-theme", "light") === "dark") setDark(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -874,7 +885,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
         </nav>
         <div className="header-actions">
           <div className="zone-wrap">
-            <button className="zone-pill" onClick={() => setZoneOpen(!zoneOpen)} aria-haspopup="listbox" aria-expanded={zoneOpen}>
+            <button className="zone-pill" onClick={() => { setZoneOpen(!zoneOpen); setNotifOpen(false); }} aria-haspopup="listbox" aria-expanded={zoneOpen}>
               📍 {zone === "Tous" ? "Tout" : zone}
             </button>
             {zoneOpen && (
@@ -894,7 +905,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
             {dark ? "☀️" : "🌙"}
           </button>
           <div className="notif-wrap">
-            <button className="icon-btn" onClick={() => setNotifOpen(!notifOpen)} aria-label="Notifications" aria-expanded={notifOpen}>
+            <button className="icon-btn" onClick={() => { setNotifOpen(!notifOpen); setZoneOpen(false); }} aria-label="Notifications" aria-expanded={notifOpen}>
               🔔{unreadCount > 0 && <span className="badge-count">{unreadCount}</span>}
             </button>
             {notifOpen && (
