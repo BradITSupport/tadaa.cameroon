@@ -12,7 +12,7 @@ type AdminData = {
   subs: { email: string; created_at: string }[];
   avis: { id: number; pro_id: string; rating: number; comment: string; created_at: string; user_name: string | null }[];
   orders: { id: string; items: string; total: number; status: string; created_at: string; user_name: string | null; user_email: string | null }[];
-  reservations: { id: string; resto: string; date: string; slot: string; guests: number; created_at: string; user_name: string | null; user_email: string | null }[];
+  reservations: { id: string; resto: string; date: string; slot: string; guests: number; status: string; created_at: string; user_name: string | null; user_email: string | null }[];
   tickets: { id: string; event_id: string; title: string; day: string | null; month: string | null; time: string | null; where_: string | null; price: string | null; created_at: string; user_name: string | null; user_email: string | null }[];
 };
 
@@ -129,6 +129,17 @@ export default function AdminPage() {
     });
     if (res.ok) {
       setData((prev) => prev && { ...prev, orders: prev.orders.map((o) => (o.id === id ? { ...o, status } : o)) });
+    }
+  };
+
+  const setResaStatus = async (id: string, status: string) => {
+    const res = await fetch(`/api/admin/reservations/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      setData((prev) => prev && { ...prev, reservations: prev.reservations.map((r) => (r.id === id ? { ...r, status } : r)) });
     }
   };
 
@@ -293,6 +304,16 @@ export default function AdminPage() {
                 <div style={{ textAlign: "right", flex: "none" }}>
                   <div className="price">{t("page.guestsShort", { n: String(r.guests) })}</div>
                   <div className="mc-sub">{r.date} · {r.slot}</div>
+                  <select
+                    value={r.status ?? "confirmee"}
+                    onChange={(e) => setResaStatus(r.id, e.target.value)}
+                    style={{ padding: "4px 8px", borderRadius: 8, border: "2px solid var(--line)", font: "700 12px 'Nunito'", background: "var(--card)", marginTop: 4 }}
+                    aria-label={t("adm.resaStatus", { id: r.id })}
+                  >
+                    <option value="en_attente">{t("adm.stEnAttente")}</option>
+                    <option value="confirmee">{t("adm.stConfirmee")}</option>
+                    <option value="annulee">{t("adm.stAnnulee")}</option>
+                  </select>
                 </div>
               </div>
             </div>

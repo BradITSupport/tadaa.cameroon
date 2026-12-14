@@ -10,7 +10,7 @@ import MessagesPanel from "@/components/MessagesPanel";
 
 type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null; created_at?: string };
 type Mission = { id: string; code: string; description: string; proId?: string; status?: string; createdAt: string; payMethod?: string | null; estimation?: number | null };
-type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
+type Resa = { id: string; resto: string; date: string; slot: string; guests: number; status?: string; createdAt: string };
 type Avis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
 type Conv = { missionId: string; code: string; proId: string | null; status: string | null; msgCount: number; unread: number; lastBody: string | null; lastAt: string | null; proName: string; peerName: string };
 type Order = { id: string; total: number; status: string; createdAt: string; items: { id: string; name: string; price: number; qty: number }[] };
@@ -78,15 +78,14 @@ export default function ComptePage() {
       if (u) {
         // Synchro serveur : réservations et billets suivent le compte
         fetch("/api/reservations").then((r) => r.json()).then((d) => {
-          const rows = Array.isArray(d?.reservations) ? d.reservations : [];
+          const rows = (Array.isArray(d?.reservations) ? d.reservations : []) as Resa[];
           setResas((prev) => {
-            const ids = new Set(prev.map((x) => x.id));
-            const merged = rows
-              .filter((r: { id?: string }) => r.id && !ids.has(r.id))
-              .map((r: { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string }) => ({
-                id: r.id, resto: r.resto, date: r.date, slot: r.slot, guests: r.guests, createdAt: r.createdAt,
-              }));
-            return [...merged, ...prev];
+            // La version serveur fait foi (statut à jour) ; les locales servent de fallback hors-ligne
+            const srvById = new Map(rows.filter((r) => r.id).map((r) => [r.id, r]));
+            const merged = prev.map((x) => srvById.get(x.id) ?? x);
+            const seen = new Set(prev.map((x) => x.id));
+            const extra = [...srvById.values()].filter((r) => !seen.has(r.id));
+            return [...extra, ...merged];
           });
         }).catch(() => {});
         fetch("/api/tickets").then((r) => r.json()).then((d) => {
@@ -190,6 +189,12 @@ export default function ComptePage() {
     envoyee: t("page.orderSent"),
     preparee: t("adm.stPreparee"),
     livree: t("adm.stLivree"),
+    annulee: t("adm.stAnnulee"),
+  };
+
+  const RESA_STATUS: Record<string, string> = {
+    en_attente: t("adm.stEnAttente"),
+    confirmee: t("adm.stConfirmee"),
     annulee: t("adm.stAnnulee"),
   };
 
@@ -351,7 +356,9 @@ export default function ComptePage() {
           {resas.map((r) => (
             <div className="mini-card" key={r.id}>
               <div className="mc-top">
-                <div><b>{r.resto}</b><div className="mc-sub">{r.date} · {r.slot} · {r.guests} {r.guests > 1 ? t("common.people") : t("common.person")} · {r.id}</div></div>
+                <div><b>{r.resto}</b><div className="mc-sub">{r.date} · {r.slot} · {r.guests} {r.guests > 1 ? t("common.people") : t("common.person")} · {r.id}</div>
+                  {r.status && r.status !== "confirmee" && <span className={`badge${r.status === "annulee" ? " refusee" : ""}`} style={{ marginTop: 6, display: "inline-block" }}>{RESA_STATUS[r.status] ?? r.status}</span>}
+                </div>
                 <button className="icon-btn" onClick={() => cancelResa(r.id, r.resto)} aria-label={t("page.cancelResa", { name: r.resto })} title={t("page.cancel")}>✕</button>
               </div>
             </div>

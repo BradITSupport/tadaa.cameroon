@@ -11,9 +11,9 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Non connecté" }, { status: 401 });
   const rows = getDb().prepare(
     "SELECT * FROM reservations WHERE user_id = ? ORDER BY created_at DESC LIMIT 100"
-  ).all(user.id) as { id: string; resto: string; date: string; slot: string; guests: number; created_at: string }[];
+  ).all(user.id) as { id: string; resto: string; date: string; slot: string; guests: number; status: string; created_at: string }[];
   return NextResponse.json({
-    reservations: rows.map((r) => ({ id: r.id, resto: r.resto, date: r.date, slot: r.slot, guests: r.guests, createdAt: r.created_at })),
+    reservations: rows.map((r) => ({ id: r.id, resto: r.resto, date: r.date, slot: r.slot, guests: r.guests, status: r.status ?? "confirmee", createdAt: r.created_at })),
   });
 }
 

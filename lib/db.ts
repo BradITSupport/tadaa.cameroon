@@ -131,6 +131,7 @@ export function getDb(): DatabaseSync {
     "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'",
     "ALTER TABLE users ADD COLUMN pro_id TEXT",
     "ALTER TABLE missions ADD COLUMN status TEXT NOT NULL DEFAULT 'ouverte'",
+    "ALTER TABLE reservations ADD COLUMN status TEXT NOT NULL DEFAULT 'confirmee'",
   ]) {
     try { db.exec(ddl); } catch { /* colonne déjà présente */ }
   }

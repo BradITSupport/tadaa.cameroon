@@ -32,7 +32,7 @@ export async function GET() {
      ORDER BY o.created_at DESC LIMIT 100`
   ).all() as { id: string; items: string; total: number; status: string; created_at: string; user_name: string | null; user_email: string | null }[];
   const reservations = db.prepare(
-    `SELECT r.id, r.resto, r.date, r.slot, r.guests, r.created_at, u.name AS user_name, u.email AS user_email
+    `SELECT r.id, r.resto, r.date, r.slot, r.guests, r.status, r.created_at, u.name AS user_name, u.email AS user_email
      FROM reservations r LEFT JOIN users u ON u.id = r.user_id
      ORDER BY r.created_at DESC LIMIT 100`
   ).all();
