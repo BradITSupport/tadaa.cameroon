@@ -91,12 +91,23 @@ export function getDb(): DatabaseSync {
       read INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id TEXT NOT NULL,
+      icon TEXT NOT NULL,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      link TEXT,
+      read INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_missions_user ON missions(user_id);
     CREATE INDEX IF NOT EXISTS idx_avis_pro ON avis(pro_id);
     CREATE INDEX IF NOT EXISTS idx_resas_user ON reservations(user_id);
     CREATE INDEX IF NOT EXISTS idx_tickets_user ON tickets(user_id);
     CREATE INDEX IF NOT EXISTS idx_messages_mission ON messages(mission_id);
+    CREATE INDEX IF NOT EXISTS idx_notifs_user ON notifications(user_id, read);
   `);
   // Migration douce pour les bases créées avant les rôles
   for (const ddl of [

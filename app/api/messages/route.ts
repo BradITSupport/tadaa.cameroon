@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb, type MissionRow, type User } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
+import { notifyUsers } from "@/lib/notify";
 import { PROS } from "@/lib/data";
 
 type MsgRow = {
@@ -115,6 +116,22 @@ export async function POST(req: Request) {
   const info = db.prepare(
     "INSERT INTO messages (mission_id, sender_id, body, created_at) VALUES (?, ?, ?, ?)"
   ).run(missionId, user.id, text, new Date().toISOString());
+
+  // Prévenir l'autre partie : le client alerte les pros du fil, le pro alerte le client
+  const isClient = mission.user_id === user.id;
+  const preview = text.length > 80 ? `${text.slice(0, 80)}…` : text;
+  if (isClient) {
+    const pros = db.prepare("SELECT id FROM users WHERE role = 'pro' AND pro_id = ?").all(mission.pro_id) as { id: string }[];
+    notifyUsers(pros.map((p) => p.id), {
+      icon: "💬", title: "Nouveau message client",
+      body: `${user.name} · mission ${mission.code} : « ${preview} »`, link: "/pro",
+    });
+  } else {
+    notifyUsers([mission.user_id], {
+      icon: "💬", title: "Nouveau message du pro",
+      body: `${user.name} · mission ${mission.code} : « ${preview} »`, link: "/compte",
+    });
+  }
 
   return NextResponse.json({ id: Number(info.lastInsertRowid), ok: true }, { status: 201 });
 }

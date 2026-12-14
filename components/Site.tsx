@@ -227,7 +227,11 @@ export default function Site() {
   const [toast, setToast] = useState<Toast>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
+  const notifPoll = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    if (notifPoll.current) clearInterval(notifPoll.current);
+  }, []);
 
   // Hydratation : charge le localStorage après le montage (évite le mismatch SSR)
   // Chaque valeur est validée : une entrée corrompue ne doit jamais crasher la page
@@ -289,6 +293,22 @@ export default function Site() {
           const rows = Array.isArray(d?.events) ? d.events : [];
           setRsvps((prev) => new Set([...prev, ...rows.filter((x: unknown) => typeof x === "string")]));
         }).catch(() => {});
+        // Notifications serveur (persistées, multi-appareils)
+        // id négatif = notification serveur (les locales restent positives)
+        const loadSrvNotifs = () => fetch("/api/notifications").then((r) => r.json()).then((d) => {
+          const rows = Array.isArray(d?.notifications) ? d.notifications : [];
+          setNotifs((prev) => {
+            const srv = rows.map((n: { id: number; icon: string; title: string; body: string; link?: string | null; read: boolean; createdAt: string }) => ({
+              id: -n.id, icon: n.icon, title: n.title, body: n.body,
+              time: "", read: n.read, ts: Date.parse(n.createdAt) || Date.now(),
+              link: n.link ?? undefined,
+            }));
+            return [...srv, ...prev.filter((n) => n.id > 0)].slice(0, 50);
+          });
+        }).catch(() => {});
+        loadSrvNotifs();
+        if (notifPoll.current) clearInterval(notifPoll.current);
+        notifPoll.current = setInterval(loadSrvNotifs, 60000);
       }
     }).catch(() => {});
     fetch("/api/avis").then((r) => r.json()).then((d) => {
@@ -348,7 +368,7 @@ export default function Site() {
   // Tickets persistés
   useEffect(() => { save("tadaa-tickets", [...ticketed]); }, [ticketed]);
   useEffect(() => { save("tadaa-zone", zone); }, [zone]);
-  useEffect(() => { save("tadaa-notifs", notifs); }, [notifs]);
+  useEffect(() => { save("tadaa-notifs", notifs.filter((n) => n.id > 0)); }, [notifs]);
   useEffect(() => { save("tadaa-cands", cands); }, [cands]);
 
   // Skeleton : faux chargement initial
@@ -710,8 +730,18 @@ export default function Site() {
         notifs={notifs}
         notifOpen={notifOpen}
         setNotifOpen={setNotifOpen}
-        onReadAll={() => setNotifs((prev) => prev.map((n) => ({ ...n, read: true })))}
-        onReadOne={(id) => setNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))}
+        onReadAll={() => {
+          setNotifs((prev) => prev.map((n) => ({ ...n, read: true })));
+          fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ all: true }) }).catch(() => {});
+        }}
+        onReadOne={(id) => {
+          setNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+          if (id < 0) {
+            fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: [-id] }) }).catch(() => {});
+          }
+          const n = notifs.find((x) => x.id === id);
+          if (n?.link) window.location.href = n.link;
+        }}
         unreadCount={notifs.filter((n) => !n.read).length}
         onPro={() => { setCartOpen(false); setFavOpen(false); setMissionsOpen(false); setProOpen(true); }}
         searchOpen={searchOpen}

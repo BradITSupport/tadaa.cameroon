@@ -111,7 +111,7 @@ export const ITEM_ZONE: Record<string, Quartier> = {
 };
 
 // ---------- Notifications ----------
-export type Notif = { id: number; icon: string; title: string; body: string; time: string; read: boolean; ts?: number };
+export type Notif = { id: number; icon: string; title: string; body: string; time: string; read: boolean; ts?: number; link?: string };
 // Heure relative pour les notifs récentes ("il y a 5 min")
 export function relTime(ts: number): string {
   const m = Math.floor((Date.now() - ts) / 60000);
