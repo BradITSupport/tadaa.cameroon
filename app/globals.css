@@ -505,8 +505,9 @@ section{scroll-margin-top:90px}
 .code-mini{
   font-family:'Fraunces',serif;font-weight:700;letter-spacing:.12em;
   background:var(--mustard-soft);color:#8a6a1f;padding:6px 12px;border-radius:10px;font-size:14px;
-  flex:none;
+  flex:none;border:0;cursor:pointer;font-family:'Fraunces',serif;
 }
+.code-mini:hover{filter:brightness(.96)}
 
 /* Bouton retour en haut */
 .to-top{

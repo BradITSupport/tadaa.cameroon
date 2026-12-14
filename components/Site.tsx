@@ -51,6 +51,19 @@ const EMPTY_MISSION: MissionForm = {
   payMethod: "Mobile Money",
 };
 
+const MONTH_RANK: Record<string, number> = {
+  Jan: 1, Fév: 2, "Févr": 2, Mar: 3, Mars: 3, Avr: 4, Avril: 4, Mai: 5,
+  Juin: 6, Juil: 7, Juillet: 7, Août: 8, Aout: 8, Sept: 9, Septembre: 9,
+  Oct: 10, Octobre: 10, Nov: 11, Novembre: 11, Déc: 12, Dec: 12, Décembre: 12,
+};
+
+// Rang du mois "à venir" : un mois déjà passé cette année est projeté l'année prochaine
+function monthRank(month: string): number {
+  const r = MONTH_RANK[month] ?? 99;
+  const nowM = new Date().getMonth() + 1;
+  return r < nowM ? r + 12 : r;
+}
+
 function todayStr(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -117,6 +130,8 @@ export default function Site() {
     setMissions(load("yeye-missions", []));
     setRsvps(new Set(load<string[]>("yeye-rsvp", [])));
     setTicketed(new Set(load<string[]>("yeye-tickets", [])));
+    setZone(load<Quartier>("yeye-zone", "Tous"));
+    setNotifs(load<Notif[]>("yeye-notifs", SEED_NOTIFS));
     if (load<string>("yeye-theme", "light") === "dark") setDark(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -162,6 +177,8 @@ export default function Site() {
 
   // Tickets persistés
   useEffect(() => { save("yeye-tickets", [...ticketed]); }, [ticketed]);
+  useEffect(() => { save("yeye-zone", zone); }, [zone]);
+  useEffect(() => { save("yeye-notifs", notifs); }, [notifs]);
 
   // Skeleton : faux chargement initial
   useEffect(() => {
@@ -203,6 +220,7 @@ export default function Site() {
     setAgendaOpen(false);
     setTicket(null);
     setSearchOpen(false);
+    setMenuOpen(false);
   };
 
   const addNotif = (icon: string, title: string, body: string) => {
@@ -338,8 +356,8 @@ export default function Site() {
       setWizStep(3);
       burst();
       addNotif("🛠️", "Mission publiée", `N° ${data.id} · les pros répondent sous 48 h.`);
-    } catch {
-      showToast("Oups, problème réseau. Réessayez.", "warn");
+    } catch (err) {
+      showToast(err instanceof Error && err.message !== "Failed to fetch" ? err.message : "Oups, problème réseau. Réessayez.", "warn");
     } finally {
       setSubmitting(false);
     }
@@ -359,7 +377,7 @@ export default function Site() {
   };
 
   const buyTicket = () => {
-    if (!ticket) return;
+    if (!ticket || ticketed.has(ticket.event.id)) { setTicket(null); return; }
     setTicketed((prev) => new Set(prev).add(ticket.event.id));
     addNotif("🎟️", "Billet confirmé", `${ticket.event.title} · ${ticket.event.day} ${ticket.event.month} · ${ticket.method}`);
     burst();
@@ -397,6 +415,7 @@ export default function Site() {
         notifOpen={notifOpen}
         setNotifOpen={setNotifOpen}
         onReadAll={() => setNotifs((prev) => prev.map((n) => ({ ...n, read: true })))}
+        onReadOne={(id) => setNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))}
         unreadCount={notifs.filter((n) => !n.read).length}
         onPro={() => setProOpen(true)}
         searchOpen={searchOpen}
@@ -428,11 +447,11 @@ export default function Site() {
         <ArtisanSection
           artisans={artisans} crafts={crafts} craft={craft} sortBy={sortBy} loading={loading}
           favs={favs} onFav={toggleFav} onAdd={addToCart} onOpen={(a) => setDetail({ type: "artisan", id: a.id })}
-          onCraft={setCraft} onSort={setSortBy} empty={!q || artisans.length === 0}
+          onCraft={setCraft} onSort={setSortBy} empty={artisans.length === 0}
         />
-        <CuisineSection restaurants={restaurants} favs={favs} loading={loading} onFav={toggleFav} onReserve={setResto} onOpen={(r) => setDetail({ type: "resto", id: r.id })} empty={!q || restaurants.length === 0} />
-        <EventsSection events={events} favs={favs} rsvps={rsvps} loading={loading} ticketed={ticketed} onFav={toggleFav} onRsvp={toggleRsvp} onOpen={(e) => setDetail({ type: "event", id: e.id })} onAgenda={() => setAgendaOpen(true)} empty={!q || events.length === 0} />
-        <ServicesSection pros={pros} favs={favs} loading={loading} onFav={toggleFav} onMission={openMission} onOpen={(p) => setDetail({ type: "pro", id: p.id })} empty={!q || pros.length === 0} />
+        <CuisineSection restaurants={restaurants} favs={favs} loading={loading} onFav={toggleFav} onReserve={setResto} onOpen={(r) => setDetail({ type: "resto", id: r.id })} empty={restaurants.length === 0} />
+        <EventsSection events={events} favs={favs} rsvps={rsvps} loading={loading} ticketed={ticketed} onFav={toggleFav} onRsvp={toggleRsvp} onOpen={(e) => setDetail({ type: "event", id: e.id })} onAgenda={() => setAgendaOpen(true)} empty={events.length === 0} />
+        <ServicesSection pros={pros} favs={favs} loading={loading} onFav={toggleFav} onMission={openMission} onOpen={(p) => setDetail({ type: "pro", id: p.id })} empty={pros.length === 0} />
 
         <section className="section section-cta" id="mission">
           <div className="wrap cta-card">
@@ -457,7 +476,7 @@ export default function Site() {
           </div>
         </section>
 
-        <ReviewsSection reviews={reviews} empty={!q || reviews.length === 0} />
+        <ReviewsSection reviews={reviews} empty={reviews.length === 0} />
       </main>
 
       <Footer onNav={scrollTo} newsletter={newsletter} onNewsletter={setNewsletter} onSubscribe={subscribeNewsletter} />
@@ -496,7 +515,7 @@ export default function Site() {
           <button
             className="btn btn-primary btn-lg"
             disabled={cartItems.length === 0}
-            onClick={() => { setCartOpen(false); showToast("Commande envoyée aux artisans ✨ On vous tient au courant !"); }}
+            onClick={() => { setCart({}); setCartOpen(false); showToast("Commande envoyée aux artisans ✨ On vous tient au courant !"); }}
           >
             Commander ({cartCount})
           </button>
@@ -610,7 +629,11 @@ export default function Site() {
                 <b>{mi.description}</b>
                 <span>{mi.id} · {new Date(mi.createdAt).toLocaleDateString("fr-FR")}</span>
               </div>
-              <span className="code-mini">{mi.code}</span>
+              <button
+                className="code-mini"
+                title="Copier le code de fin"
+                onClick={() => { navigator.clipboard?.writeText(mi.code).catch(() => {}); showToast(`Code ${mi.code} copié 📋`); }}
+              >{mi.code}</button>
             </div>
           ))}
         </div>
@@ -684,10 +707,7 @@ export default function Site() {
             <h2>Agenda du quartier 📅</h2>
             <p className="sub">Tous les événements à venir, par date.</p>
             <div className="agenda-list">
-              {[...EVENTS].sort((a, b) => {
-                const mo = (m: string) => (m === "Jan" ? 1 : 12);
-                return mo(a.month) - mo(b.month) || Number(a.day) - Number(b.day);
-              }).map((e) => (
+              {[...events].sort((a, b) => monthRank(a.month) - monthRank(b.month) || Number(a.day) - Number(b.day)).map((e) => (
                 <div className="agenda-day" key={e.id}>
                   <div className="agenda-date"><b>{e.day}</b><span>{e.month}</span></div>
                   <div className="agenda-info">
@@ -743,14 +763,14 @@ export default function Site() {
 // Header
 // ============================================================
 function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, onMenu, onFavs, onCart, onMissions, onNav,
-  dark, onToggleDark, zone, onZone, zoneOpen, setZoneOpen, notifs, notifOpen, setNotifOpen, onReadAll, unreadCount, onPro, searchOpen }: {
+  dark, onToggleDark, zone, onZone, zoneOpen, setZoneOpen, notifs, notifOpen, setNotifOpen, onReadAll, onReadOne, unreadCount, onPro, searchOpen }: {
   favCount: number; cartCount: number; missionCount: number; menuOpen: boolean; query: string;
   onQuery: (v: string) => void; onMenu: () => void; onFavs: () => void; onCart: () => void;
   onMissions: () => void; onNav: (id: string) => void;
   dark: boolean; onToggleDark: () => void; zone: Quartier; onZone: (z: Quartier) => void;
   zoneOpen: boolean; setZoneOpen: (v: boolean) => void;
   notifs: Notif[]; notifOpen: boolean; setNotifOpen: (v: boolean) => void;
-  onReadAll: () => void; unreadCount: number; onPro: () => void; searchOpen: boolean;
+  onReadAll: () => void; onReadOne: (id: number) => void; unreadCount: number; onPro: () => void; searchOpen: boolean;
 }) {
   // Ferme les panneaux au clic en dehors (le backdrop-filter du header piège le position:fixed)
   useEffect(() => {
@@ -808,7 +828,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
                 </div>
                 {notifs.length === 0 && <div className="notif-empty">Aucune notification 🎈</div>}
                 {notifs.map((n) => (
-                  <div key={n.id} className={`notif-item${n.read ? "" : " unread"}`}>
+                  <div key={n.id} className={`notif-item${n.read ? "" : " unread"}`} onClick={() => onReadOne(n.id)} style={{ cursor: "pointer" }}>
                     <span className="ni-icon">{n.icon}</span>
                     <div className="ni-body">
                       <div className="ni-title">{n.title}</div>
@@ -1018,7 +1038,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
               </div>
             </article>
           ))}
-          {empty && <Empty text="Aucun artisan ne correspond. Essayez « Céramique », « Tissage » ou changez de quartier 📍" />}
+          {!loading && empty && <Empty text="Aucun artisan ne correspond. Essayez « Céramique », « Tissage » ou changez de quartier 📍" />}
         </div>
       </div>
     </section>
@@ -1055,7 +1075,7 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
               </div>
             </article>
           ))}
-          {empty && <Empty text="Aucun restaurant trouvé. Essayez « sauce », « grillade » ou « patisserie » 🍲" />}
+          {!loading && empty && <Empty text="Aucun restaurant trouvé. Essayez « sauce », « grillade » ou « patisserie » 🍲" />}
         </div>
       </div>
     </section>
@@ -1108,7 +1128,7 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
               </article>
             );
           })}
-          {empty && <Empty text="Aucun événement ici. Élargissez à « Tout le quartier » ou cette semaine 🎉" />}
+          {!loading && empty && <Empty text="Aucun événement ici. Élargissez à « Tout le quartier » ou cette semaine 🎉" />}
         </div>
       </div>
     </section>
@@ -1149,7 +1169,7 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
               </div>
             </article>
           ))}
-          {empty && <Empty text="Aucun pro trouvé. Essayez « plombier », « ménage » ou « jardinier » 🔧" />}
+          {!loading && empty && <Empty text="Aucun pro trouvé. Essayez « plombier », « ménage » ou « jardinier » 🔧" />}
         </div>
       </div>
     </section>
@@ -1464,7 +1484,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
             <div className="line"><span>Accès</span><span>Ouvert à tous</span></div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {event.tagType === "pay" && (
+            {event.price && (
               ticketed.has(event.id) ? (
                 <div className="summary-box" style={{ textAlign: "center", fontWeight: 800, color: "var(--sage)" }}>🎟️ Billet confirmé, à bientôt !</div>
               ) : (
