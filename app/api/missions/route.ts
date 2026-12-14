@@ -56,6 +56,13 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  const missions = readMissions();
-  return NextResponse.json({ count: missions.length, missions: missions.slice(-20).reverse() });
+  const missions = readMissions().slice(-20).reverse();
+  const summary = missions.map((m) => ({
+    id: m.id,
+    code: m.code,
+    createdAt: m.createdAt,
+    type: typeof m.body?.type === "string" ? m.body.type : null,
+    date: typeof m.body?.date === "string" ? m.body.date : null,
+  }));
+  return NextResponse.json({ count: missions.length, missions: summary });
 }

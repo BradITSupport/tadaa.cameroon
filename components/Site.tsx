@@ -51,6 +51,11 @@ const EMPTY_MISSION: MissionForm = {
   payMethod: "Mobile Money",
 };
 
+function todayStr(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 function Heart({ on, onClick }: { on: boolean; onClick: () => void }) {
   return (
     <button
@@ -122,11 +127,14 @@ export default function Site() {
   useEffect(() => { save("yeye-missions", missions); }, [missions]);
   useEffect(() => { save("yeye-rsvp", [...rsvps]); }, [rsvps]);
 
-  // Verrouillage du scroll quand une modale est ouverte
+  // Verrouillage du scroll quand une couche est ouverte
+  const anyOverlay = missionOpen || !!detail || !!resto || !!ticket || agendaOpen
+    || cartOpen || favOpen || missionsOpen || proOpen;
   useEffect(() => {
-    document.body.style.overflow = missionOpen || detail || resto ? "hidden" : "";
+    document.body.style.overflow = anyOverlay ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
-  }, [missionOpen, detail, resto]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anyOverlay]);
 
   // Animations d'apparition au scroll
   useEffect(() => {
@@ -321,6 +329,7 @@ export default function Site() {
         body: JSON.stringify(mission),
       });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Erreur serveur");
       setMissionResult(data);
       setMissions((prev) => [
         { id: data.id, code: data.code, description: mission.description.slice(0, 80), createdAt: new Date().toISOString() },
@@ -533,6 +542,7 @@ export default function Site() {
             <button className="modal-close" onClick={closeModal} aria-label="Fermer">✕</button>
             <MissionWizard
               step={wizStep}
+              zone={zone}
               mission={mission}
               result={missionResult}
               submitting={submitting}
@@ -561,12 +571,12 @@ export default function Site() {
             </div>
             <div className="field">
               <label htmlFor="rd">Date</label>
-              <input id="rd" type="date" value={restoDate} onChange={(e) => setRestoDate(e.target.value)} min={new Date().toISOString().slice(0, 10)} />
+              <input id="rd" type="date" value={restoDate} onChange={(e) => setRestoDate(e.target.value)} min={todayStr()} />
             </div>
             <div className="field">
               <label>Horaire</label>
               <div className="slot-grid">
-                {["12h30", "13h30", "19h", "20h", "21h", "12h", "13h", "19h30"].map((s) => (
+                {["12h", "12h30", "13h", "13h30", "19h", "19h30", "20h", "21h"].map((s) => (
                   <button key={s} className={`slot${restoSlot === s ? " on" : ""}`} onClick={() => setRestoSlot(s)}>{s}</button>
                 ))}
               </div>
@@ -674,7 +684,10 @@ export default function Site() {
             <h2>Agenda du quartier 📅</h2>
             <p className="sub">Tous les événements à venir, par date.</p>
             <div className="agenda-list">
-              {[...EVENTS].sort((a, b) => Number(a.day) - Number(b.day)).map((e) => (
+              {[...EVENTS].sort((a, b) => {
+                const mo = (m: string) => (m === "Jan" ? 1 : 12);
+                return mo(a.month) - mo(b.month) || Number(a.day) - Number(b.day);
+              }).map((e) => (
                 <div className="agenda-day" key={e.id}>
                   <div className="agenda-date"><b>{e.day}</b><span>{e.month}</span></div>
                   <div className="agenda-info">
@@ -765,7 +778,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
         <div className="header-actions">
           <div className="zone-wrap">
             <button className="zone-pill" onClick={() => setZoneOpen(!zoneOpen)} aria-haspopup="listbox" aria-expanded={zoneOpen}>
-              📍 {zone}
+              📍 {zone === "Tous" ? "Tout" : zone}
             </button>
             {zoneOpen && (
               <div className="zone-menu" role="listbox">
@@ -845,6 +858,12 @@ function Hero({ onMission }: { onMission: () => void }) {
             <span><b>✓</b> Pros vérifiés</span>
             <span><b>✓</b> Paiement sécurisé</span>
             <span><b>✓</b> Avis 100 % locaux</span>
+          </div>
+          <div className="hero-stats">
+            <div className="hs"><b>{ARTISANS.length + PROS.length}</b><span>talents &amp; pros</span></div>
+            <div className="hs"><b>{EVENTS.length}</b><span>événements / mois</span></div>
+            <div className="hs"><b>4,8/5</b><span>note moyenne</span></div>
+            <div className="hs"><b>{QUARTIERS.length - 1}</b><span>quartiers couverts</span></div>
           </div>
         </div>
         <div className="hero-art" aria-hidden="true">
@@ -990,7 +1009,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
               </div>
               <div className="card-body">
                 <h3><button className="linklike" onClick={() => onOpen(a)}>{a.name}</button></h3>
-                <div className="card-meta">{a.craft} · <span className="stars">{stars(a.rating)}</span> ({a.reviews})</div>
+                <div className="card-meta">{a.craft} · <span className="stars">{stars(a.rating)}</span> ({a.reviews}) · 📍 {ITEM_ZONE[a.id]}</div>
                 <p style={{ fontSize: 13.5, color: "var(--ink-soft)", fontWeight: 700 }}>{a.desc}</p>
                 <div className="card-foot">
                   <span className="price">{a.priceLabel}</span>
@@ -1031,7 +1050,7 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
               </div>
               <div className="rest-dish"><b>Menu du jour :</b> {r.dish} · {formatFCFA(r.dishPrice)}</div>
               <div className="rest-foot">
-                <span className="card-meta"><span className="stars">{stars(r.rating)}</span> {r.rating} ({r.reviews}) · {r.open}</span>
+                <span className="card-meta"><span className="stars">{stars(r.rating)}</span> {r.rating} ({r.reviews}) · {r.open} · 📍 {ITEM_ZONE[r.id]}</span>
                 <button className="btn btn-primary btn-sm" onClick={() => onReserve(r)}>Réserver</button>
               </div>
             </article>
@@ -1071,7 +1090,7 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
                 </div>
                 <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => ev.key === "Enter" && onOpen(e)}>
                   <h3>{e.title}</h3>
-                  <div className="event-where">📍 {e.where} · {going} intéressés</div>
+                  <div className="event-where">📍 {e.where} · {ITEM_ZONE[e.id]} · {going} intéressés</div>
                 </div>
                 <div className="event-foot">
                   <span className={`event-tag ${e.tagType === "free" ? "free" : e.tagType === "pay" ? "pay" : ""}`}>{e.tag}</span>
@@ -1115,7 +1134,7 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
                 <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => e.key === "Enter" && onOpen(p)} aria-label={`Voir ${p.name}`}>{p.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(p)}>{p.name}</button></h3>
-                  <div className="card-meta">{p.job} · <span className="stars">{stars(p.rating)}</span> ({p.reviews})</div>
+                  <div className="card-meta">{p.job} · <span className="stars">{stars(p.rating)}</span> ({p.reviews}) · 📍 {ITEM_ZONE[p.id]}</div>
                 </div>
                 <Heart on={favs.has(p.id)} onClick={() => onFav(p.id)} />
               </div>
@@ -1220,13 +1239,20 @@ function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
 // ============================================================
 // Wizard mission (3 étapes + succès)
 // ============================================================
-function MissionWizard({ step, mission, result, submitting, setMission, setStep, onSubmit, onClose }: {
-  step: number; mission: MissionForm; result: { code: string; id: string } | null;
+function MissionWizard({ step, zone, mission, result, submitting, setMission, setStep, onSubmit, onClose }: {
+  step: number; zone: Quartier; mission: MissionForm; result: { code: string; id: string } | null;
   submitting: boolean; setMission: (m: MissionForm) => void; setStep: (n: number) => void;
   onSubmit: () => void; onClose: () => void;
 }) {
   const m = mission;
   const set = (patch: Partial<MissionForm>) => setMission({ ...m, ...patch });
+
+  // Coefficient selon le créneau (grille de référence)
+  const coef = m.creneau.includes("majoré") ? 1.5
+    : m.creneau === "Week-end" ? 1.15
+    : m.creneau.startsWith("Soir") ? 1.25 : 1;
+  const BASE = 15000;
+  const total = Math.round(BASE * coef);
 
   if (step === 3 && result) {
     return (
@@ -1238,6 +1264,13 @@ function MissionWizard({ step, mission, result, submitting, setMission, setStep,
           <div style={{ fontWeight: 800, fontSize: 13, color: "var(--ink-soft)" }}>VOTRE CODE DE FIN DE MISSION</div>
           <div className="code">{result.code}</div>
           <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink-soft)" }}>N° {result.id}</div>
+          <button
+            className="btn btn-ghost"
+            style={{ marginTop: 10 }}
+            onClick={() => { navigator.clipboard?.writeText(result.code).catch(() => {}); }}
+          >
+            📋 Copier le code
+          </button>
         </div>
         <button className="btn btn-primary btn-lg" onClick={onClose}>Parfait, merci !</button>
       </div>
@@ -1286,9 +1319,9 @@ function MissionWizard({ step, mission, result, submitting, setMission, setStep,
           <p className="sub">Étape 2/3 · Les pros vérifiés de votre zone proposent leur prix.</p>
           <div className="field">
             <label htmlFor="w-date">Date souhaitée</label>
-            <input id="w-date" type="date" value={m.date} onChange={(e) => set({ date: e.target.value })} min={new Date().toISOString().slice(0, 10)} />
+            <input id="w-date" type="date" value={m.date} onChange={(e) => set({ date: e.target.value })} min={todayStr()} />
           </div>
-          {PROS.slice(0, 4).map((p) => (
+          {PROS.filter((p) => zone === "Tous" || ITEM_ZONE[p.id] === zone).slice(0, 4).map((p) => (
             <div key={p.id} className={`pro-choice${m.proId === p.id ? " on" : ""}`} onClick={() => set({ proId: p.id })} role="button" tabIndex={0}
               onKeyDown={(e) => e.key === "Enter" && set({ proId: p.id })}>
               <div className="pro-ava" style={{ background: p.bg }}>{p.emoji}</div>
@@ -1316,9 +1349,9 @@ function MissionWizard({ step, mission, result, submitting, setMission, setStep,
             <div className="line"><span>Créneau</span><span>{m.creneau}</span></div>
             <div className="line"><span>Pro choisi</span><span>{PROS.find((p) => p.id === m.proId)?.name}</span></div>
             <div className="line"><span>Date</span><span>{m.date || "Dès que possible"}</span></div>
-            <div className="line"><span>Main-d'œuvre estimée</span><span>{formatFCFA(15000)}</span></div>
-            <div className="line"><span>Coefficient créneau</span><span>× 1,00</span></div>
-            <div className="line total"><span>Total à réserver</span><span>{formatFCFA(15000)}</span></div>
+            <div className="line"><span>Main-d'œuvre estimée</span><span>{formatFCFA(BASE)}</span></div>
+            <div className="line"><span>Coefficient créneau ({m.creneau})</span><span>× {coef.toFixed(2).replace(".", ",")}</span></div>
+            <div className="line total"><span>Total à réserver</span><span>{formatFCFA(total)}</span></div>
           </div>
           <div className="field">
             <label>Moyen de paiement</label>
@@ -1331,7 +1364,7 @@ function MissionWizard({ step, mission, result, submitting, setMission, setStep,
           <div className="wiz-nav">
             <button className="btn btn-ghost" onClick={() => setStep(1)}>← Retour</button>
             <button className="btn btn-primary btn-lg" disabled={submitting} onClick={onSubmit}>
-              {submitting ? "Réservation en cours…" : "Réserver (15 000 FCFA)"}
+              {submitting ? "Réservation en cours…" : `Réserver (${formatFCFA(total)})`}
             </button>
           </div>
         </>
