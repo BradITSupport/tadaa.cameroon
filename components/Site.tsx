@@ -266,7 +266,30 @@ export default function Site() {
   useEffect(() => {
     fetch("/api/auth/me").then((r) => r.json()).then((d) => {
       const u = d?.user;
-      if (u?.name) setUser({ name: u.name, email: u.email ?? "", role: u.role, proId: u.pro_id ?? null });
+      if (u?.name) {
+        setUser({ name: u.name, email: u.email ?? "", role: u.role, proId: u.pro_id ?? null });
+        // Synchro serveur : réservations, billets et RSVP suivent le compte
+        fetch("/api/reservations").then((r) => r.json()).then((d) => {
+          const rows = Array.isArray(d?.reservations) ? d.reservations : [];
+          setResas((prev) => {
+            const ids = new Set(prev.map((x) => x.id));
+            const merged = rows
+              .filter((r: { id?: string }) => r.id && !ids.has(r.id))
+              .map((r: { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string }) => ({
+                id: r.id, resto: r.resto, date: r.date, slot: r.slot, guests: r.guests, createdAt: r.createdAt,
+              }));
+            return [...prev, ...merged];
+          });
+        }).catch(() => {});
+        fetch("/api/tickets").then((r) => r.json()).then((d) => {
+          const rows = Array.isArray(d?.tickets) ? d.tickets : [];
+          setTicketed((prev) => new Set([...prev, ...rows.map((t: { eventId?: string }) => t.eventId).filter(Boolean)]));
+        }).catch(() => {});
+        fetch("/api/rsvp").then((r) => r.json()).then((d) => {
+          const rows = Array.isArray(d?.events) ? d.events : [];
+          setRsvps((prev) => new Set([...prev, ...rows.filter((x: unknown) => typeof x === "string")]));
+        }).catch(() => {});
+      }
     }).catch(() => {});
     fetch("/api/avis").then((r) => r.json()).then((d) => {
       const rows = Array.isArray(d?.avis) ? d.avis : [];
@@ -441,6 +464,12 @@ export default function Site() {
   const toggleRsvp = (id: string) => {
     const has = rsvps.has(id);
     const e = EVENTS.find((x) => x.id === id);
+    // Persistance serveur (best effort : invité = localStorage seul)
+    fetch("/api/rsvp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventId: id, going: !has }),
+    }).catch(() => {});
     setRsvps((prev) => {
       const next = new Set(prev);
       if (has) next.delete(id); else next.add(id);
@@ -573,11 +602,18 @@ export default function Site() {
     setRestoDate("");
     setRestoSlot("");
     burst();
+    const resaId = `RS-${Date.now().toString(36).toUpperCase()}`;
     setResas((prev) => [{
-      id: `RS-${Date.now().toString(36).toUpperCase()}`,
+      id: resaId,
       resto: resto.name, date: restoDate, slot: restoSlot, guests: restoGuests,
       createdAt: new Date().toISOString(),
     }, ...prev]);
+    // Persistance serveur (best effort : le localStorage reste le fallback invité)
+    fetch("/api/reservations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: resaId, resto: resto.name, date: restoDate, slot: restoSlot, guests: restoGuests }),
+    }).catch(() => {});
     addNotif("🍽️", "Table réservée", `${resto.name} · ${restoDate} à ${restoSlot} pour ${restoGuests} pers.`);
     showToast(`Table réservée chez ${resto.name} pour ${restoGuests} personne${restoGuests > 1 ? "s" : ""} 🎉`);
   };
@@ -631,6 +667,12 @@ export default function Site() {
   const buyTicket = () => {
     if (!ticket || ticketed.has(ticket.event.id)) { setTicket(null); return; }
     setTicketed((prev) => new Set(prev).add(ticket.event.id));
+    // Persistance serveur du billet (snapshot de l'événement)
+    fetch("/api/tickets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: ticket.event }),
+    }).catch(() => {});
     addNotif("🎟️", "Billet confirmé", `${ticket.event.title} · ${ticket.event.day} ${ticket.event.month} · ${ticket.method}`);
     burst();
     showToast(`Billet pour « ${ticket.event.title} » confirmé ! Bonne soirée 🎉`);

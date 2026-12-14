@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 type AdminData = {
-  stats: { users: number; missions: number; subs: number; avis: number; sessions: number };
+  stats: { users: number; missions: number; subs: number; avis: number; sessions: number; reservations: number; tickets: number; rsvps: number };
   users: { id: string; name: string; email: string; role: string; pro_id: string | null; created_at: string }[];
   missions: { id: string; code: string; type: string | null; description: string; date: string | null; pay_method: string | null; estimation: number | null; status?: string; created_at: string; user_name: string | null }[];
   subs: { email: string; created_at: string }[];
@@ -51,6 +51,9 @@ export default function AdminPage() {
     { n: stats.missions, l: "Missions", ico: "🛠️" },
     { n: stats.subs, l: "Newsletter", ico: "📧" },
     { n: stats.avis, l: "Avis", ico: "⭐" },
+    { n: stats.reservations, l: "Réservations", ico: "🍽️" },
+    { n: stats.tickets, l: "Billets", ico: "🎟️" },
+    { n: stats.rsvps, l: "Participations", ico: "🙋" },
     { n: stats.sessions, l: "Sessions actives", ico: "🔑" },
   ];
 

@@ -67,6 +67,27 @@ export default function ComptePage() {
       const u = d?.user as User | null;
       setUser(u);
       if (u) {
+        // Synchro serveur : réservations et billets suivent le compte
+        fetch("/api/reservations").then((r) => r.json()).then((d) => {
+          const rows = Array.isArray(d?.reservations) ? d.reservations : [];
+          setResas((prev) => {
+            const ids = new Set(prev.map((x) => x.id));
+            const merged = rows
+              .filter((r: { id?: string }) => r.id && !ids.has(r.id))
+              .map((r: { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string }) => ({
+                id: r.id, resto: r.resto, date: r.date, slot: r.slot, guests: r.guests, createdAt: r.createdAt,
+              }));
+            return [...merged, ...prev];
+          });
+        }).catch(() => {});
+        fetch("/api/tickets").then((r) => r.json()).then((d) => {
+          const rows = Array.isArray(d?.tickets) ? d.tickets : [];
+          setBillets((prev) => {
+            const s = new Set(prev);
+            rows.forEach((t: { eventId?: string }) => { if (t.eventId) s.add(t.eventId); });
+            return [...s];
+          });
+        }).catch(() => {});
         fetch("/api/missions?mine=1").then((r) => r.json()).then((d2) => {
           const rows = Array.isArray(d2?.missions) ? d2.missions : [];
           setMissions(rows.map((m: { id: string; code: string; description?: string; proId?: string; status?: string; createdAt?: string; created_at?: string }) => ({
@@ -142,6 +163,8 @@ export default function ComptePage() {
     const next = resas.filter((r) => r.id !== id);
     setResas(next);
     try { localStorage.setItem("tadaa-resas", JSON.stringify(next)); } catch {}
+    // Suppression côté serveur aussi (best effort)
+    fetch(`/api/reservations/${id}`, { method: "DELETE" }).catch(() => {});
     showToast(`Réservation chez ${resto} annulée.`);
   };
 

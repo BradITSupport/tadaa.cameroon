@@ -56,9 +56,38 @@ export function getDb(): DatabaseSync {
       email TEXT PRIMARY KEY,
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS reservations (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      resto TEXT NOT NULL,
+      date TEXT NOT NULL,
+      slot TEXT NOT NULL,
+      guests INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS tickets (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      event_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      day TEXT,
+      month TEXT,
+      time TEXT,
+      where_ TEXT,
+      price TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS rsvps (
+      user_id TEXT NOT NULL,
+      event_id TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, event_id)
+    );
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_missions_user ON missions(user_id);
     CREATE INDEX IF NOT EXISTS idx_avis_pro ON avis(pro_id);
+    CREATE INDEX IF NOT EXISTS idx_resas_user ON reservations(user_id);
+    CREATE INDEX IF NOT EXISTS idx_tickets_user ON tickets(user_id);
   `);
   // Migration douce pour les bases créées avant les rôles
   for (const ddl of [
