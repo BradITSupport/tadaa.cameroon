@@ -859,10 +859,9 @@ body::after{
 }
 ::selection{background:var(--mustard);color:var(--ink)}
 :focus-visible{outline:3px solid var(--mustard);outline-offset:2px;border-radius:6px}
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:var(--cream2)}
-::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;border:2px solid var(--cream2)}
-::-webkit-scrollbar-thumb:hover{background:var(--mustard)}
+/* Scrollbar invisible : le site défile sans barre noire à droite */
+html{scrollbar-width:none;-ms-overflow-style:none}
+::-webkit-scrollbar{width:0;height:0;display:none}
 
 /* Titres : souligné ondulé main */
 .sec-head h2 em,.hero h1 em,.cta-copy h2 em{
@@ -1178,10 +1177,7 @@ body::after{
 .user-menu button{color:var(--terra)}
 
 /* ===== Carrousels PC : drag + molette ===== */
-.drag-scroll{cursor:grab;scrollbar-width:thin;scrollbar-color:var(--mustard) var(--sand)}
-.drag-scroll::-webkit-scrollbar{height:8px}
-.drag-scroll::-webkit-scrollbar-thumb{background:var(--mustard);border-radius:99px}
-.drag-scroll::-webkit-scrollbar-track{background:var(--sand);border-radius:99px}
+.drag-scroll{cursor:grab}
 
 /* ===== Respiration desktop ===== */
 @media (min-width:1200px){
