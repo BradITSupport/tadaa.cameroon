@@ -11,6 +11,9 @@ type AdminData = {
   missions: { id: string; code: string; type: string | null; description: string; date: string | null; pay_method: string | null; estimation: number | null; status?: string; created_at: string; user_name: string | null }[];
   subs: { email: string; created_at: string }[];
   avis: { id: number; pro_id: string; rating: number; comment: string; created_at: string; user_name: string | null }[];
+  orders: { id: string; items: string; total: number; status: string; created_at: string; user_name: string | null; user_email: string | null }[];
+  reservations: { id: string; resto: string; date: string; slot: string; guests: number; created_at: string; user_name: string | null; user_email: string | null }[];
+  tickets: { id: string; event_id: string; title: string; day: string | null; month: string | null; time: string | null; where_: string | null; price: string | null; created_at: string; user_name: string | null; user_email: string | null }[];
 };
 
 const ROLE_LABEL: Record<string, string> = { user: "adm.roleUser", pro: "adm.rolePro", admin: "adm.roleAdmin" };
@@ -222,6 +225,64 @@ export default function AdminPage() {
                 <div style={{ textAlign: "right", flex: "none" }}>
                   {m.estimation != null && <div className="price">{formatFCFA(m.estimation, lang)}</div>}
                   <div className="mc-sub">{m.code}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          <h2 style={{ marginTop: 28 }}>{t("adm.orders")} ({data.orders.length})</h2>
+          {data.orders.length === 0 && <div className="mini-card"><p className="mc-sub">{t("adm.empty")}</p></div>}
+          {data.orders.map((o) => {
+            let items: { name?: string; qty?: number; price?: number }[] = [];
+            try { items = JSON.parse(o.items); } catch { /* ignore */ }
+            return (
+              <div className="mini-card" key={o.id}>
+                <div className="mc-top">
+                  <div>
+                    <b>{o.user_name ?? t("adm.guestShort")}</b>
+                    <div className="mc-sub">{o.user_email ?? ""} · {fmtDate(o.created_at)} · {o.id}</div>
+                    <div className="mc-sub" style={{ marginTop: 4 }}>
+                      {items.map((it, i) => `${it.qty ?? 1}× ${it.name ?? "?"}`).join(" · ")}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: "right", flex: "none" }}>
+                    <div className="price">{formatFCFA(o.total, lang)}</div>
+                    <span className="badge">{o.status}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          <h2 style={{ marginTop: 28 }}>{t("adm.reservations")} ({data.reservations.length})</h2>
+          {data.reservations.length === 0 && <div className="mini-card"><p className="mc-sub">{t("adm.empty")}</p></div>}
+          {data.reservations.map((r) => (
+            <div className="mini-card" key={r.id}>
+              <div className="mc-top">
+                <div>
+                  <b>{r.resto}</b>
+                  <div className="mc-sub">{r.user_name ?? t("adm.guestShort")} · {fmtDate(r.created_at)} · {r.id}</div>
+                </div>
+                <div style={{ textAlign: "right", flex: "none" }}>
+                  <div className="price">{t("page.guestsShort", { n: String(r.guests) })}</div>
+                  <div className="mc-sub">{r.date} · {r.slot}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          <h2 style={{ marginTop: 28 }}>{t("adm.ticketsList")} ({data.tickets.length})</h2>
+          {data.tickets.length === 0 && <div className="mini-card"><p className="mc-sub">{t("adm.empty")}</p></div>}
+          {data.tickets.map((tk) => (
+            <div className="mini-card" key={tk.id}>
+              <div className="mc-top">
+                <div>
+                  <b>{tk.title}</b>
+                  <div className="mc-sub">{tk.user_name ?? t("adm.guestShort")} · {fmtDate(tk.created_at)} · {tk.id}</div>
+                </div>
+                <div style={{ textAlign: "right", flex: "none" }}>
+                  {tk.price && <div className="price">{tk.price}</div>}
+                  <div className="mc-sub">{[tk.day, tk.month, tk.time].filter(Boolean).join(" ")}</div>
                 </div>
               </div>
             </div>

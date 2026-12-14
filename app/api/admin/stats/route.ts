@@ -26,6 +26,21 @@ export async function GET() {
      FROM avis a LEFT JOIN users u ON u.id = a.user_id
      ORDER BY a.created_at DESC LIMIT 100`
   ).all();
+  const orders = db.prepare(
+    `SELECT o.id, o.items, o.total, o.status, o.created_at, u.name AS user_name, u.email AS user_email
+     FROM orders o LEFT JOIN users u ON u.id = o.user_id
+     ORDER BY o.created_at DESC LIMIT 100`
+  ).all() as { id: string; items: string; total: number; status: string; created_at: string; user_name: string | null; user_email: string | null }[];
+  const reservations = db.prepare(
+    `SELECT r.id, r.resto, r.date, r.slot, r.guests, r.created_at, u.name AS user_name, u.email AS user_email
+     FROM reservations r LEFT JOIN users u ON u.id = r.user_id
+     ORDER BY r.created_at DESC LIMIT 100`
+  ).all();
+  const ticketsList = db.prepare(
+    `SELECT t.id, t.event_id, t.title, t.day, t.month, t.time, t.where_, t.price, t.created_at, u.name AS user_name, u.email AS user_email
+     FROM tickets t LEFT JOIN users u ON u.id = t.user_id
+     ORDER BY t.created_at DESC LIMIT 100`
+  ).all();
 
   return NextResponse.json({
     stats: {
@@ -40,6 +55,6 @@ export async function GET() {
       orders: count("orders"),
       messages: count("messages"),
     },
-    users, missions, subs, avis,
+    users, missions, subs, avis, orders, reservations, tickets: ticketsList,
   });
 }
