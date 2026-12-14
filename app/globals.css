@@ -1176,3 +1176,19 @@ body::after{
 }
 .user-menu a:hover,.user-menu button:hover{background:var(--cream2)}
 .user-menu button{color:var(--terra)}
+
+/* ===== Carrousels PC : drag + molette ===== */
+.drag-scroll{cursor:grab;scrollbar-width:thin;scrollbar-color:var(--mustard) var(--sand)}
+.drag-scroll::-webkit-scrollbar{height:8px}
+.drag-scroll::-webkit-scrollbar-thumb{background:var(--mustard);border-radius:99px}
+.drag-scroll::-webkit-scrollbar-track{background:var(--sand);border-radius:99px}
+
+/* ===== Respiration desktop ===== */
+@media (min-width:1200px){
+  .section{padding:96px 0}
+  .sec-head{margin-bottom:44px}
+  .hero{padding:72px 0 0}
+}
+@media (min-width:1200px) and (max-width:1399px){
+  .wrap{padding:0 32px}
+}

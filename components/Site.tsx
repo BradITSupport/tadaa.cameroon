@@ -351,6 +351,53 @@ export default function Site() {
     return () => io.disconnect();
   }, [loading, query, craft, sortBy, zone]);
 
+  // Carrousels horizontaux : drag à la souris + molette -> scroll fluide sur PC
+  useEffect(() => {
+    const cleanups: (() => void)[] = [];
+    document.querySelectorAll<HTMLElement>(".drag-scroll").forEach((el) => {
+      let down = false, startX = 0, startL = 0, moved = false;
+      const onDown = (e: PointerEvent) => {
+        if (e.pointerType !== "mouse") return;
+        down = true; moved = false;
+        startX = e.clientX; startL = el.scrollLeft;
+        el.style.cursor = "grabbing";
+      };
+      const onMove = (e: PointerEvent) => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 5) moved = true;
+        el.scrollLeft = startL - dx;
+      };
+      const onUp = () => { down = false; el.style.cursor = ""; };
+      const onClick = (e: MouseEvent) => {
+        if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+      };
+      const onWheel = (e: WheelEvent) => {
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        const max = el.scrollWidth - el.clientWidth;
+        if (max <= 0) return;
+        const next = el.scrollLeft + e.deltaY;
+        if ((e.deltaY > 0 && el.scrollLeft < max - 1) || (e.deltaY < 0 && el.scrollLeft > 1)) {
+          e.preventDefault();
+          el.scrollBy({ left: e.deltaY, behavior: "smooth" });
+        }
+      };
+      el.addEventListener("pointerdown", onDown);
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      el.addEventListener("click", onClick, true);
+      el.addEventListener("wheel", onWheel, { passive: false });
+      cleanups.push(() => {
+        el.removeEventListener("pointerdown", onDown);
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        el.removeEventListener("click", onClick, true);
+        el.removeEventListener("wheel", onWheel);
+      });
+    });
+    return () => cleanups.forEach((fn) => fn());
+  }, []);
+
   // Mode sombre : applique le thème et persiste
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -1546,7 +1593,7 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
             <button key={k} className={`chip${evFilter === k ? " on" : ""}`} aria-pressed={evFilter === k} onClick={() => setEvFilter(k)}>{label}</button>
           ))}
         </div>
-        <div className="event-scroll">
+        <div className="event-scroll drag-scroll">
           {loading && Array.from({ length: 4 }).map((_, i) => <div key={i} className="skel" style={{ flex: "0 0 300px", height: 220, borderRadius: "var(--r-lg)" }} />)}
           {!loading && filtered.map((e, i) => {
             const going = e.going + (rsvps.has(e.id) ? 1 : 0);
