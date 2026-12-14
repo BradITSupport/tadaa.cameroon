@@ -95,7 +95,23 @@ export default function AdminPage() {
         </div>
 
         <div className="compte-col">
-          <h2>📧 Inscrits newsletter ({data.subs.length})</h2>
+          <h2>📧 Inscrits newsletter ({data.subs.length}){" "}
+            {data.subs.length > 0 && (
+              <button
+                className="btn btn-ghost btn-sm"
+                style={{ fontSize: 12 }}
+                onClick={() => {
+                  const csv = "email,date_inscription\n" + data.subs.map((s) => `${s.email},${s.created_at}`).join("\n");
+                  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+                  const a = document.createElement("a");
+                  a.href = URL.createObjectURL(blob);
+                  a.download = "tadaa-inscrits.csv";
+                  a.click();
+                  URL.revokeObjectURL(a.href);
+                }}
+              >⬇ CSV</button>
+            )}
+          </h2>
           {data.subs.length === 0 && <div className="mini-card"><p className="mc-sub">Aucun inscrit pour l'instant.</p></div>}
           {data.subs.map((s) => (
             <div className="mini-card" key={s.email}>

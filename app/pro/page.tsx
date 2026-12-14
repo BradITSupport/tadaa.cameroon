@@ -7,7 +7,7 @@ import Stars from "@/components/Stars";
 type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null };
 type Mission = {
   id: string; code: string; description: string; type?: string; creneau?: string;
-  date?: string; payMethod?: string; estimation?: number | null; status?: string; createdAt: string;
+  date?: string; payMethod?: string; estimation?: number | null; status?: string; clientName?: string | null; createdAt: string;
 };
 
 const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
@@ -81,7 +81,8 @@ export default function ProPage() {
   }
 
   const pro = PROS.find((p) => p.id === user.pro_id);
-  const totalEst = missions.reduce((n, m) => n + (m.estimation ?? 0), 0);
+  const activeMissions = missions.filter((m) => m.status !== "refusee" && m.status !== "annulee");
+  const totalEst = activeMissions.reduce((n, m) => n + (m.estimation ?? 0), 0);
   const avgRating = avis.length ? avis.reduce((n, a) => n + a.rating, 0) / avis.length : null;
 
   return (
@@ -118,7 +119,7 @@ export default function ProPage() {
                   <div>
                     <b>{m.description}</b>
                     <div className="mc-sub">
-                      {m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}
+                      {m.clientName ?? "Un client"} · {m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}
                       {m.creneau ? ` · ${m.creneau}` : ""}{m.date ? ` · ${m.date}` : ""}
                     </div>
                   </div>
@@ -149,7 +150,7 @@ export default function ProPage() {
           <h2 style={{ marginTop: 28 }}>💰 Revenu estimé</h2>
           <div className="mini-card">
             <div className="mc-top">
-              <div><b>{formatFCFA(totalEst)}</b><div className="mc-sub">Total des estimations de vos {missions.length} mission{missions.length > 1 ? "s" : ""}</div></div>
+              <div><b>{formatFCFA(totalEst)}</b><div className="mc-sub">Total des estimations de vos {activeMissions.length} mission{activeMissions.length > 1 ? "s" : ""} en cours ou terminées</div></div>
               <span className="badge">En FCFA</span>
             </div>
           </div>

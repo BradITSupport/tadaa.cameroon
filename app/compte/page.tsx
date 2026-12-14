@@ -213,6 +213,15 @@ export default function ComptePage() {
                     {m.status === "acceptee" && (
                       <button className="btn btn-ghost btn-sm" onClick={() => setMissionStatus(m.id, "terminee")}>Terminée ✓</button>
                     )}
+                    {m.status === "terminee" && m.proId && (
+                      <button
+                        className="btn btn-primary btn-sm"
+                        onClick={() => {
+                          setProId(m.proId!);
+                          document.getElementById("avis-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                        }}
+                      >⭐ Noter {PROS.find((p) => p.id === m.proId)?.name ?? "le pro"}</button>
+                    )}
                     {(m.status === "ouverte" || m.status === "acceptee") && (
                       <button className="btn btn-ghost btn-sm" onClick={() => setMissionStatus(m.id, "annulee")}>Annuler</button>
                     )}
@@ -276,7 +285,7 @@ export default function ComptePage() {
               Les avis sont réservés aux membres : <a href="#" onClick={(e) => { e.preventDefault(); setAuthMode("login"); setAuthOpen(true); }} style={{ color: "var(--terra)", fontWeight: 800 }}>connectez-vous</a> ou <a href="/inscription" style={{ color: "var(--terra)", fontWeight: 800 }}>créez un compte</a> pour publier.
             </p>
           )}
-          <form className="avis-form mini-card" onSubmit={submitAvis}>
+          <form className="avis-form mini-card" id="avis-form" onSubmit={submitAvis}>
             <div className="field">
               <label htmlFor="avis-pro">Pour quel pro ?</label>
               <select id="avis-pro" value={proId} onChange={(e) => setProId(e.target.value)}>

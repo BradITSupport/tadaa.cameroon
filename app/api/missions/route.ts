@@ -68,15 +68,17 @@ export async function GET(req: Request) {
     if (!user) return NextResponse.json({ error: "Non connecté" }, { status: 401 });
     if (user.role !== "pro" || !user.pro_id) return NextResponse.json({ error: "Réservé aux pros" }, { status: 403 });
     const rows = db.prepare(
-      "SELECT * FROM missions WHERE pro_id = ? ORDER BY created_at DESC LIMIT 100"
-    ).all(user.pro_id) as unknown as MissionRow[];
+      `SELECT m.*, u.name AS client_name FROM missions m
+       LEFT JOIN users u ON u.id = m.user_id
+       WHERE m.pro_id = ? ORDER BY m.created_at DESC LIMIT 100`
+    ).all(user.pro_id) as unknown as (MissionRow & { client_name: string | null })[];
     return NextResponse.json({
       count: rows.length,
       missions: rows.map((m) => ({
         id: m.id, code: m.code, createdAt: m.created_at, type: m.type,
         description: m.description, creneau: m.creneau, proId: m.pro_id,
         date: m.date, payMethod: m.pay_method, estimation: m.estimation,
-        status: m.status,
+        status: m.status, clientName: m.client_name,
       })),
     });
   }
