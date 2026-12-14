@@ -38,7 +38,7 @@ export default function LegalPage() {
           <h2 style={{ fontSize: 20, marginBottom: 10 }}>Nous contacter</h2>
           <p className="mc-sub" style={{ fontSize: 14, lineHeight: 1.7 }}>
             Une question, une suggestion, une envie de rejoindre Tadaa comme pro ou artisan ?
-            Écrivez-nous à <b>bonjour@yeye-quartier.cm</b> ou passez directement au
+            Écrivez-nous à <b>bonjour@tadaa.cm</b> ou passez directement au
             marché artisanal le dimanche matin, on y est toujours.
           </p>
         </div>

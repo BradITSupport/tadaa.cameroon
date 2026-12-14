@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from "node:crypto";
 import { getDb, type User } from "./db";
 
-const SESSION_COOKIE = "yeye_session";
+const SESSION_COOKIE = "tadaa_session";
 const SESSION_DAYS = 30;
 
 export function hashPassword(password: string): string {

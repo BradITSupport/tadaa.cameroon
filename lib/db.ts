@@ -2,9 +2,9 @@ import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 
-// Base SQLite locale : data/yeye.db (créée au premier accès)
+// Base SQLite locale : data/tadaa.db (créée au premier accès)
 const DATA_DIR = path.join(process.cwd(), "data");
-const DB_FILE = path.join(DATA_DIR, "yeye.db");
+const DB_FILE = path.join(DATA_DIR, "tadaa.db");
 
 let db: DatabaseSync | null = null;
 

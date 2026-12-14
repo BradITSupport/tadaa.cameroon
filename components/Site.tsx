@@ -128,7 +128,7 @@ function eventICS(e: EventItem): string {
   return [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tadaa//Quartier//FR", "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
-    `UID:${e.id}@yeye-quartier`,
+    `UID:${e.id}@tadaa`,
     `DTSTAMP:${stamp}`,
     `DTSTART;TZID=Africa/Douala:${dt(startH)}`,
     `DTEND;TZID=Africa/Douala:${dt(endH)}`,
@@ -207,22 +207,32 @@ export default function Site() {
   // Hydratation : charge le localStorage après le montage (évite le mismatch SSR)
   // Chaque valeur est validée : une entrée corrompue ne doit jamais crasher la page
   useEffect(() => {
-    const rawCart = load<Record<string, unknown>>("yeye-cart", {});
+    // Migration une seule fois : clés legacy "yeye-*" -> "tadaa-*"
+    for (const k of ["cart", "favs", "missions", "resas", "rsvp", "tickets", "zone", "notifs", "cands", "avis", "subs", "theme", "lang"]) {
+      try {
+        const old = window.localStorage.getItem(`yeye-${k}`);
+        if (old !== null && window.localStorage.getItem(`tadaa-${k}`) === null) {
+          window.localStorage.setItem(`tadaa-${k}`, old);
+        }
+        window.localStorage.removeItem(`yeye-${k}`);
+      } catch {}
+    }
+    const rawCart = load<Record<string, unknown>>("tadaa-cart", {});
     setCart(Object.fromEntries(
       Object.entries(rawCart && typeof rawCart === "object" ? rawCart : {})
         .filter(([, q]) => typeof q === "number" && q > 0 && Number.isFinite(q))
     ) as Cart);
-    setFavs(new Set(loadArr<string>("yeye-favs", []).filter((x) => typeof x === "string")));
-    setMissions(loadArr<SavedMission>("yeye-missions", []));
-    setResas(loadArr<Resa>("yeye-resas", []));
-    setRsvps(new Set(loadArr<string>("yeye-rsvp", []).filter((x) => typeof x === "string")));
-    setTicketed(new Set(loadArr<string>("yeye-tickets", []).filter((x) => typeof x === "string")));
-    const z = load<string>("yeye-zone", "Tous");
+    setFavs(new Set(loadArr<string>("tadaa-favs", []).filter((x) => typeof x === "string")));
+    setMissions(loadArr<SavedMission>("tadaa-missions", []));
+    setResas(loadArr<Resa>("tadaa-resas", []));
+    setRsvps(new Set(loadArr<string>("tadaa-rsvp", []).filter((x) => typeof x === "string")));
+    setTicketed(new Set(loadArr<string>("tadaa-tickets", []).filter((x) => typeof x === "string")));
+    const z = load<string>("tadaa-zone", "Tous");
     setZone((QUARTIERS as readonly string[]).includes(z) ? (z as Quartier) : "Tous");
-    setNotifs(loadArr<Notif>("yeye-notifs", SEED_NOTIFS));
-    setCands(loadArr<Candidature>("yeye-cands", PRO_CANDIDATURES));
-    setLocalAvis(loadArr<LocalAvis>("yeye-avis", []));
-    if (load<string>("yeye-theme", "light") === "dark") setDark(true);
+    setNotifs(loadArr<Notif>("tadaa-notifs", SEED_NOTIFS));
+    setCands(loadArr<Candidature>("tadaa-cands", PRO_CANDIDATURES));
+    setLocalAvis(loadArr<LocalAvis>("tadaa-avis", []));
+    if (load<string>("tadaa-theme", "light") === "dark") setDark(true);
     initLang();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -245,11 +255,11 @@ export default function Site() {
   }, []);
 
   // Persistance
-  useEffect(() => { save("yeye-cart", cart); }, [cart]);
-  useEffect(() => { save("yeye-favs", [...favs]); }, [favs]);
-  useEffect(() => { save("yeye-missions", missions); }, [missions]);
-  useEffect(() => { save("yeye-resas", resas); }, [resas]);
-  useEffect(() => { save("yeye-rsvp", [...rsvps]); }, [rsvps]);
+  useEffect(() => { save("tadaa-cart", cart); }, [cart]);
+  useEffect(() => { save("tadaa-favs", [...favs]); }, [favs]);
+  useEffect(() => { save("tadaa-missions", missions); }, [missions]);
+  useEffect(() => { save("tadaa-resas", resas); }, [resas]);
+  useEffect(() => { save("tadaa-rsvp", [...rsvps]); }, [rsvps]);
 
   // Verrouillage du scroll quand une couche est ouverte
   const anyOverlay = missionOpen || !!detail || !!resto || !!ticket || agendaOpen
@@ -281,14 +291,14 @@ export default function Site() {
   // Mode sombre : applique le thème et persiste
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
-    save("yeye-theme", dark ? "dark" : "light");
+    save("tadaa-theme", dark ? "dark" : "light");
   }, [dark]);
 
   // Tickets persistés
-  useEffect(() => { save("yeye-tickets", [...ticketed]); }, [ticketed]);
-  useEffect(() => { save("yeye-zone", zone); }, [zone]);
-  useEffect(() => { save("yeye-notifs", notifs); }, [notifs]);
-  useEffect(() => { save("yeye-cands", cands); }, [cands]);
+  useEffect(() => { save("tadaa-tickets", [...ticketed]); }, [ticketed]);
+  useEffect(() => { save("tadaa-zone", zone); }, [zone]);
+  useEffect(() => { save("tadaa-notifs", notifs); }, [notifs]);
+  useEffect(() => { save("tadaa-cands", cands); }, [cands]);
 
   // Skeleton : faux chargement initial
   useEffect(() => {
@@ -397,8 +407,8 @@ export default function Site() {
   const subscribeNewsletter = (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newsletter.trim())) { showToast("Entrez une adresse email valide 📧", "warn"); return; }
-    const subs = load<string[]>("yeye-subs", []);
-    if (!subs.includes(newsletter.trim().toLowerCase())) save("yeye-subs", [...subs, newsletter.trim().toLowerCase()]);
+    const subs = load<string[]>("tadaa-subs", []);
+    if (!subs.includes(newsletter.trim().toLowerCase())) save("tadaa-subs", [...subs, newsletter.trim().toLowerCase()]);
     setNewsletter("");
     showToast("Bienvenue dans la newsletter ! Une fois par semaine, que du bon.");
   };
@@ -525,7 +535,7 @@ export default function Site() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `yeye-${e.id}.ics`;
+    a.download = `tadaa-${e.id}.ics`;
     document.body.appendChild(a);
     a.click();
     a.remove();

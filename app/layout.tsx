@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{document.documentElement.dataset.theme=localStorage.getItem('yeye-theme')==='dark'?'dark':'light'}catch(e){}",
+            __html: "try{var t=localStorage.getItem('tadaa-theme')||localStorage.getItem('yeye-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}",
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

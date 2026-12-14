@@ -112,7 +112,7 @@ const listeners = new Set<() => void>();
 export function setLang(l: Lang) {
   if (l === lang) return;
   lang = l;
-  try { window.localStorage.setItem("yeye-lang", l); } catch {}
+  try { window.localStorage.setItem("tadaa-lang", l); } catch {}
   document.documentElement.lang = l;
   listeners.forEach((f) => f());
 }
@@ -120,7 +120,7 @@ export function setLang(l: Lang) {
 export function initLang() {
   if (typeof window === "undefined") return;
   try {
-    const saved = window.localStorage.getItem("yeye-lang");
+    const saved = window.localStorage.getItem("tadaa-lang") ?? window.localStorage.getItem("yeye-lang");
     if (saved === "en" || saved === "fr") lang = saved;
   } catch {}
   document.documentElement.lang = lang;

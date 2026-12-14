@@ -44,10 +44,20 @@ export default function ComptePage() {
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
   useEffect(() => {
-    setResas(loadArr<Resa>("yeye-resas"));
-    setBillets(loadArr<string>("yeye-tickets").filter((x) => typeof x === "string"));
-    setFavs(loadArr<string>("yeye-favs").filter((x) => typeof x === "string"));
-    setAvis(loadArr<Avis>("yeye-avis"));
+    // Migration une seule fois : clés legacy "yeye-*" -> "tadaa-*"
+    for (const k of ["resas", "tickets", "favs", "avis", "missions"]) {
+      try {
+        const old = window.localStorage.getItem(`yeye-${k}`);
+        if (old !== null && window.localStorage.getItem(`tadaa-${k}`) === null) {
+          window.localStorage.setItem(`tadaa-${k}`, old);
+        }
+        window.localStorage.removeItem(`yeye-${k}`);
+      } catch {}
+    }
+    setResas(loadArr<Resa>("tadaa-resas"));
+    setBillets(loadArr<string>("tadaa-tickets").filter((x) => typeof x === "string"));
+    setFavs(loadArr<string>("tadaa-favs").filter((x) => typeof x === "string"));
+    setAvis(loadArr<Avis>("tadaa-avis"));
 
     // Auth + missions serveur (si connecté)
     fetch("/api/auth/me").then((r) => r.json()).then((d) => {
@@ -62,9 +72,9 @@ export default function ComptePage() {
           })));
         }).catch(() => {});
       } else {
-        setMissions(loadArr<Mission>("yeye-missions"));
+        setMissions(loadArr<Mission>("tadaa-missions"));
       }
-    }).catch(() => setMissions(loadArr<Mission>("yeye-missions")));
+    }).catch(() => setMissions(loadArr<Mission>("tadaa-missions")));
 
     setHydrated(true);
   }, []);
@@ -83,7 +93,7 @@ export default function ComptePage() {
     // Un seul avis par pro : un nouvel avis remplace l'ancien
     const next = [item, ...avis.filter((a) => a.proId !== proId)];
     setAvis(next);
-    try { localStorage.setItem("yeye-avis", JSON.stringify(next)); } catch {}
+    try { localStorage.setItem("tadaa-avis", JSON.stringify(next)); } catch {}
     // Persistance serveur (best effort : la démo locale reste fonctionnelle hors-ligne)
     fetch("/api/avis", {
       method: "POST",
@@ -97,14 +107,14 @@ export default function ComptePage() {
   const cancelResa = (id: string, resto: string) => {
     const next = resas.filter((r) => r.id !== id);
     setResas(next);
-    try { localStorage.setItem("yeye-resas", JSON.stringify(next)); } catch {}
+    try { localStorage.setItem("tadaa-resas", JSON.stringify(next)); } catch {}
     showToast(`Réservation chez ${resto} annulée.`);
   };
 
   const removeFav = (id: string) => {
     const next = favs.filter((f) => f !== id);
     setFavs(next);
-    try { localStorage.setItem("yeye-favs", JSON.stringify(next)); } catch {}
+    try { localStorage.setItem("tadaa-favs", JSON.stringify(next)); } catch {}
     showToast("Retiré des favoris.");
   };
 
