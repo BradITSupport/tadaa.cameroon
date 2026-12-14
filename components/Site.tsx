@@ -430,6 +430,7 @@ export default function Site() {
     const subs = load<string[]>("tadaa-subs", []);
     if (!subs.includes(newsletter.trim().toLowerCase())) save("tadaa-subs", [...subs, newsletter.trim().toLowerCase()]);
     setNewsletter("");
+    burst();
     showToast("Bienvenue dans la newsletter ! Une fois par semaine, que du bon.");
   };
 
@@ -1165,7 +1166,7 @@ function Hero({ onMission }: { onMission: () => void }) {
               <circle cx="60" cy="-4" r="9" fill="#F4A261" />
               <circle cx="35" cy="-8" r="10" fill="#E9C46A" />
             </g>
-            <g fill="#E9C46A">
+            <g className="hero-sparkles" fill="#E9C46A">
               <path d="M110 90 q4 10 14 14 q-10 4 -14 14 q-4 -10 -14 -14 q10 -4 14 -14z" />
               <path d="M410 140 q3 8 11 11 q-8 3 -11 11 q-3 -8 -11 -11 q8 -3 11 -11z" />
               <circle cx="440" cy="230" r="7" />
@@ -1229,7 +1230,7 @@ function HowItWorks() {
         </div>
         <div className="steps-grid">
           {steps.map((s, i) => (
-            <div className="step-card reveal" key={s.title} style={{ transitionDelay: `${i * 120}ms` }}>
+            <div className="step-card reveal" key={s.title} style={{ "--rd": `${i * 120}ms` } as React.CSSProperties}>
               <span className="step-num">{i + 1}</span>
               <span className="step-emoji">{s.emoji}</span>
               <h3>{s.title}</h3>
@@ -1277,8 +1278,8 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
         </div>
         <div className="card-grid">
           {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="skel skel-card" />)}
-          {!loading && artisans.map((a) => (
-            <article className="card reveal" key={a.id}>
+          {!loading && artisans.map((a, i) => (
+            <article className="card reveal" key={a.id} style={{ "--rd": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties}>
               <div className="card-img" style={{ background: a.bg }} onClick={() => onOpen(a)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`https://picsum.photos/seed/tadaa-${a.id}/640/480`} alt={a.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
@@ -1317,8 +1318,8 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
         </div>
         <div className="rest-grid">
           {loading && Array.from({ length: 4 }).map((_, i) => <div key={i} className="skel skel-row" />)}
-          {!loading && restaurants.map((r) => (
-            <article className="rest-card reveal" key={r.id}>
+          {!loading && restaurants.map((r, i) => (
+            <article className="rest-card reveal" key={r.id} style={{ "--rd": `${Math.min(i, 8) * 70}ms` } as React.CSSProperties}>
               <div className="rest-head">
                 <div className="rest-ava" style={{ background: r.bg }} role="button" tabIndex={0} onClick={() => onOpen(r)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onOpen(r))} aria-label={`Voir ${r.name}`}>{r.emoji}</div>
                 <div style={{ flex: 1 }}>
@@ -1379,11 +1380,11 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
         </div>
         <div className="event-scroll">
           {loading && Array.from({ length: 4 }).map((_, i) => <div key={i} className="skel" style={{ flex: "0 0 300px", height: 220, borderRadius: "var(--r-lg)" }} />)}
-          {!loading && filtered.map((e) => {
+          {!loading && filtered.map((e, i) => {
             const going = e.going + (rsvps.has(e.id) ? 1 : 0);
             const rsvped = rsvps.has(e.id);
             return (
-              <article className="event-card reveal" key={e.id}>
+              <article className="event-card reveal" key={e.id} style={{ "--rd": `${Math.min(i, 8) * 70}ms` } as React.CSSProperties}>
                 <div className="event-date" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&&(ev.preventDefault(),onOpen(e))}>
                   <span className="day">{e.day}</span>
                   <span className="mon">{e.month} · {e.time}</span>
@@ -1430,8 +1431,8 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
         </div>
         <div className="pro-grid">
           {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="skel skel-row" />)}
-          {!loading && pros.map((p) => (
-            <article className="pro-card reveal" key={p.id}>
+          {!loading && pros.map((p, i) => (
+            <article className="pro-card reveal" key={p.id} style={{ "--rd": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties}>
               <div className="pro-top">
                 <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onOpen(p))} aria-label={`Voir ${p.name}`}>{p.emoji}</div>
                 <div style={{ flex: 1 }}>
@@ -1469,7 +1470,7 @@ function ReviewsSection({ reviews, empty }: { reviews: Review[]; empty: boolean 
         </div>
         <div className="review-grid">
           {reviews.map((r, i) => (
-            <article className="review-card reveal" key={i} style={{ transitionDelay: `${i * 90}ms` }}>
+            <article className="review-card reveal" key={i} style={{ "--rd": `${i * 90}ms` } as React.CSSProperties}>
               <div className="review-head">
                 <div className="review-ava" style={{ background: r.bg }}>{r.name.charAt(0)}</div>
                 <div>

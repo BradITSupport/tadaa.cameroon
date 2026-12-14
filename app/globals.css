@@ -460,11 +460,14 @@ section{scroll-margin-top:90px}
    Améliorations UX/UI : Tadaa v2
    ============================================================ */
 
-/* Apparition au scroll */
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
-.reveal.in{opacity:1;transform:none}
+/* Apparition au scroll : animation one-shot (ne retarde pas le survol).
+   Le décalai se règle via --rd (ex. style={{"--rd":"120ms"}}) */
+.reveal{opacity:0;transform:translateY(26px)}
+.reveal.in{opacity:1;transform:none;animation:revealIn .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--rd,0s)}
+@keyframes revealIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
-  .reveal{opacity:1;transform:none;transition:none}
+  .reveal{opacity:1;transform:none}
+  .reveal.in{animation:none}
   .ticker-track{animation:none}
   .confetti-canvas{display:none}
   .ticker-track{animation:none}
@@ -1012,3 +1015,11 @@ body::after{
 }
 @keyframes haloSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.hero-halo{animation:none}}
+
+/* Étincelles du hero : scintillement décalé */
+.hero-sparkles>*{transform-box:fill-box;transform-origin:center;animation:sparkle 3.2s ease-in-out infinite}
+.hero-sparkles>*:nth-child(2){animation-delay:.8s}
+.hero-sparkles>*:nth-child(3){animation-delay:1.6s}
+.hero-sparkles>*:nth-child(4){animation-delay:2.4s}
+@keyframes sparkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.hero-sparkles>*{animation:none}}
