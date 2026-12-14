@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ARTISANS, EVENTS, PROS, RESTAURANTS, formatFCFA } from "@/lib/data";
 import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
+import { useCatalog } from "@/lib/useCatalog";
 import Stars from "@/components/Stars";
 import AuthModal, { type AuthUser } from "@/components/AuthModal";
 import MessagesPanel from "@/components/MessagesPanel";
@@ -31,13 +32,14 @@ const ADDRESSES = [
 
 export default function ComptePage() {
   const { t, lang } = useLang();
+  useCatalog();
   const [missions, setMissions] = useState<Mission[]>([]);
   const [resas, setResas] = useState<Resa[]>([]);
   const [billets, setBillets] = useState<string[]>([]);
   const [favs, setFavs] = useState<string[]>([]);
   const [avis, setAvis] = useState<Avis[]>([]);
   const [user, setUser] = useState<User | null>(null);
-  const [proId, setProId] = useState(PROS[0].id);
+  const [proId, setProId] = useState(PROS[0]?.id ?? "");
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [toast, setToast] = useState("");
@@ -137,7 +139,8 @@ export default function ComptePage() {
 
   const pendingAvis = useRef(false);
   const publishAvis = () => {
-    const pro = PROS.find((p) => p.id === proId)!;
+    const pro = PROS.find((p) => p.id === proId);
+    if (!pro) return;
     const item: Avis = { id: Date.now(), proId, proName: pro.name, rating, comment: comment.trim(), createdAt: new Date().toISOString() };
     // Un seul avis par pro : un nouvel avis remplace l'ancien
     const next = [item, ...avis.filter((a) => a.proId !== proId)];

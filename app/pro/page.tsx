@@ -6,6 +6,7 @@ import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import Stars from "@/components/Stars";
 import MessagesPanel from "@/components/MessagesPanel";
+import { useCatalog } from "@/lib/useCatalog";
 
 type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null };
 type Conv = { missionId: string; code: string; proId: string | null; status: string | null; msgCount: number; unread: number; lastBody: string | null; lastAt: string | null; proName: string; peerName: string };
@@ -25,6 +26,7 @@ type Avis = { id: number; proId: string; rating: number; comment: string; userNa
 
 export default function ProPage() {
   const { t, lang } = useLang();
+  useCatalog();
   const [user, setUser] = useState<User | null>(null);
   const [missions, setMissions] = useState<Mission[]>([]);
   const [avis, setAvis] = useState<Avis[]>([]);

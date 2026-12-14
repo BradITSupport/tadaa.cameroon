@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { PROS, formatFCFA } from "@/lib/data";
 import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
+import { useCatalog } from "@/lib/useCatalog";
 
 type AdminData = {
   stats: { users: number; missions: number; subs: number; avis: number; sessions: number; reservations: number; tickets: number; rsvps: number; orders: number; messages: number };
@@ -20,6 +21,7 @@ const ROLE_LABEL: Record<string, string> = { user: "adm.roleUser", pro: "adm.rol
 
 export default function AdminPage() {
   const { t, lang } = useLang();
+  useCatalog();
   const locale = lang === "en" ? "en-US" : "fr-FR";
   const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
   const [data, setData] = useState<AdminData | null>(null);
@@ -206,7 +208,7 @@ export default function AdminPage() {
 
           <h2>{t("adm.users")} ({data.users.length})</h2>
           {data.users.map((u) => {
-            const draft = roleDraft[u.id] ?? { role: u.role, proId: u.pro_id ?? PROS[0].id };
+            const draft = roleDraft[u.id] ?? { role: u.role, proId: u.pro_id ?? PROS[0]?.id ?? "" };
             const dirty = draft.role !== u.role || (draft.role === "pro" && draft.proId !== u.pro_id);
             return (
               <div className="mini-card" key={u.id}>

@@ -5,13 +5,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { PROS } from "@/lib/data";
 import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
+import { useCatalog } from "@/lib/useCatalog";
 
 function InscriptionForm() {
   const { t, lang } = useLang();
+  useCatalog();
   const router = useRouter();
   const params = useSearchParams();
   const [role, setRole] = useState<"user" | "pro">(params.get("role") === "pro" ? "pro" : "user");
-  const [proId, setProId] = useState(PROS[0].id);
+  const [proId, setProId] = useState(PROS[0]?.id ?? "");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
