@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ARTISANS, EVENTS, PROS, RESTAURANTS, formatFCFA } from "@/lib/data";
 import Stars from "@/components/Stars";
 
-type Mission = { id: string; code: string; description: string; createdAt: string };
+type Mission = { id: string; code: string; description: string; proId?: string; createdAt: string };
 type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
 type Avis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
 
@@ -104,7 +104,7 @@ export default function ComptePage() {
           {missions.map((m) => (
             <div className="mini-card" key={m.id}>
               <div className="mc-top">
-                <div><b>{m.description}</b><div className="mc-sub">{m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}</div></div>
+                <div><b>{m.description}</b><div className="mc-sub">{m.id} · {new Date(m.createdAt).toLocaleDateString("fr-FR")}{m.proId ? ` · ${PROS.find((p) => p.id === m.proId)?.name ?? "Pro"}` : ""}</div></div>
                 <button
                   className="code-mini"
                   title="Copier le code de fin"

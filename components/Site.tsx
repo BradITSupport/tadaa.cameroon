@@ -37,7 +37,8 @@ function loadArr<T>(key: string, fallback: T[]): T[] {
 type Toast = { msg: string; kind: "ok" | "warn"; action?: { label: string; fn: () => void } } | null;
 type Cart = Record<string, number>;
 type Detail = { type: "artisan" | "pro" | "event" | "resto"; id: string } | null;
-type SavedMission = { id: string; code: string; description: string; createdAt: string };
+type SavedMission = { id: string; code: string; description: string; proId?: string; createdAt: string };
+type LocalAvis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
 type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
 
 type MissionForm = {
@@ -96,6 +97,32 @@ function slotHour(slot: string): number {
   return Number(h) + (Number(m) || 0) / 60;
 }
 
+// Convertit un événement en fichier .ics (jour/mois -> date réelle, année courante ou suivante)
+function eventICS(e: EventItem): string {
+  const now = new Date();
+  const mn = MONTH_RANK[e.month] ?? now.getMonth() + 1;
+  let year = now.getFullYear();
+  if (mn < now.getMonth() + 1) year++;
+  const day = String(Number(e.day)).padStart(2, "0");
+  const month = String(mn).padStart(2, "0");
+  const tm = e.time.match(/(\d+)h(?:\s*-\s*(\d+)h)?/);
+  const startH = tm ? Number(tm[1]) : 9;
+  const endH = tm && tm[2] ? Number(tm[2]) : startH + 2;
+  const dt = (h: number) => `${year}${month}${day}T${String(h).padStart(2, "0")}0000`;
+  const stamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  return [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Yéyé//Quartier//FR", "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:${e.id}@yeye-quartier`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART;TZID=Africa/Douala:${dt(startH)}`,
+    `DTEND;TZID=Africa/Douala:${dt(endH)}`,
+    `SUMMARY:${e.title}`,
+    `LOCATION:${e.where}`,
+    "END:VEVENT", "END:VCALENDAR",
+  ].join("\r\n");
+}
+
 function todayStr(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -136,6 +163,7 @@ export default function Site() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [proOpen, setProOpen] = useState(false);
   const [cands, setCands] = useState<Candidature[]>(PRO_CANDIDATURES);
+  const [localAvis, setLocalAvis] = useState<LocalAvis[]>([]);
   const [agendaOpen, setAgendaOpen] = useState(false);
   const [ticket, setTicket] = useState<{ event: EventItem; method: string } | null>(null);
   const [ticketed, setTicketed] = useState<Set<string>>(new Set());
@@ -175,6 +203,7 @@ export default function Site() {
     setZone((QUARTIERS as readonly string[]).includes(z) ? (z as Quartier) : "Tous");
     setNotifs(loadArr<Notif>("yeye-notifs", SEED_NOTIFS));
     setCands(loadArr<Candidature>("yeye-cands", PRO_CANDIDATURES));
+    setLocalAvis(loadArr<LocalAvis>("yeye-avis", []));
     if (load<string>("yeye-theme", "light") === "dark") setDark(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -375,7 +404,13 @@ export default function Site() {
   const restaurants = RESTAURANTS.filter((r) => match(r.name, r.cuisine, r.dish) && inZone(r.id));
   const events = EVENTS.filter((e) => match(e.title, e.where) && inZone(e.id));
   const pros = PROS.filter((p) => match(p.name, p.job, ...p.services) && inZone(p.id));
-  const reviews = REVIEWS.filter((r) => match(r.name, r.text));
+  // Les avis laissés sur /compte remontent dans le fil : la boucle est bouclée
+  const userReviews: Review[] = localAvis.map((a) => ({
+    name: "Vous (Awa M.)", text: a.comment, rating: a.rating,
+    context: `Avis pour ${a.proName} · ${new Date(a.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`,
+    bg: "linear-gradient(135deg,#E9C46A,#E76F51)",
+  }));
+  const reviews = [...userReviews, ...REVIEWS].filter((r) => match(r.name, r.text));
 
   const openMission = (prefill?: { proId?: string; description?: string }) => {
     setMission({ ...EMPTY_MISSION, proId: prefill?.proId ?? "", description: prefill?.description ?? "" });
@@ -407,7 +442,7 @@ export default function Site() {
       if (!res.ok) throw new Error(data.error || "Erreur serveur");
       setMissionResult(data);
       setMissions((prev) => [
-        { id: data.id, code: data.code, description: mission.description.slice(0, 80), createdAt: new Date().toISOString() },
+        { id: data.id, code: data.code, description: mission.description.slice(0, 80), proId: mission.proId || undefined, createdAt: new Date().toISOString() },
         ...prev,
       ]);
       setWizStep(3);
@@ -443,6 +478,38 @@ export default function Site() {
     }, ...prev]);
     addNotif("🍽️", "Table réservée", `${resto.name} · ${restoDate} à ${restoSlot} pour ${restoGuests} pers.`);
     showToast(`Table réservée chez ${resto.name} pour ${restoGuests} personne${restoGuests > 1 ? "s" : ""} 🎉`);
+  };
+
+  const downloadICS = (e: EventItem) => {
+    const blob = new Blob([eventICS(e)], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `yeye-${e.id}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast(`📅 « ${e.title} » ajouté à votre agenda`);
+  };
+
+  // Démo mode pro : simule l'arrivée d'une candidature entrante
+  const simulateCand = () => {
+    const clients = ["Nadège P.", "Alain T.", "Sandrine L.", "Moïse E.", "Clarisse B."];
+    const jobs = ["Fuite sous l'évier", "Tableau électrique", "Gros ménage", "Taille de haie", "Installation lampe"];
+    const zones: Quartier[] = ["Centre", "Akwa", "Bonanjo", "Bali", "Makepe"];
+    const c: Candidature = {
+      id: Date.now(),
+      client: clients[Math.floor(Math.random() * clients.length)],
+      job: jobs[Math.floor(Math.random() * jobs.length)],
+      zone: zones[Math.floor(Math.random() * zones.length)],
+      budget: `${(4 + Math.floor(Math.random() * 20)) * 1000} FCFA`,
+      date: "Cette semaine",
+      status: "nouvelle",
+    };
+    setCands((prev) => [c, ...prev]);
+    addNotif("🛠️", "Nouvelle candidature", `${c.client} · ${c.job} · ${c.zone}.`);
+    showToast("Nouvelle candidature reçue ! 🎉");
   };
 
   const buyTicket = () => {
@@ -710,7 +777,7 @@ export default function Site() {
               <span className="ci-emoji">🛠️</span>
               <div className="ci-info">
                 <b>{mi.description}</b>
-                <span>{mi.id} · {new Date(mi.createdAt).toLocaleDateString("fr-FR")}</span>
+                <span>{mi.id} · {new Date(mi.createdAt).toLocaleDateString("fr-FR")}{mi.proId ? ` · ${PROS.find((p) => p.id === mi.proId)?.name ?? "Pro"}` : ""}</span>
               </div>
               <button
                 className="code-mini"
@@ -731,7 +798,7 @@ export default function Site() {
       {detail && (
         <div className="modal-back on" onClick={closeModal}>
           <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <DetailModal detail={detail} onClose={closeModal} onReserve={openResto} onMission={(p) => openMission({ proId: p?.id })} onRsvp={toggleRsvp} rsvps={rsvps} onAdd={addToCart} ticketed={ticketed} onTicket={(e) => setTicket({ event: e, method: "Mobile Money" })} />
+            <DetailModal detail={detail} onClose={closeModal} onReserve={openResto} onMission={(p) => openMission({ proId: p?.id })} onRsvp={toggleRsvp} rsvps={rsvps} onAdd={addToCart} ticketed={ticketed} onTicket={(e) => setTicket({ event: e, method: "Mobile Money" })} onICS={downloadICS} />
           </div>
         </div>
       )}
@@ -784,6 +851,7 @@ export default function Site() {
               </div>
             </div>
           ))}
+          <button className="btn btn-ghost btn-sm" style={{ marginTop: 8 }} onClick={simulateCand}>📥 Simuler une candidature</button>
         </div>
       </aside>
 
@@ -802,6 +870,7 @@ export default function Site() {
                     <b><span className="event-emoji">{e.emoji}</span>{e.title}</b>
                     <span>{e.time} · 📍 {e.where} · {e.going} intéressés · {e.price ?? "Gratuit"}</span>
                   </div>
+                  <button className="icon-btn" onClick={() => downloadICS(e)} aria-label={`Ajouter ${e.title} à mon agenda`} title="Ajouter à mon agenda" style={{ flex: "none" }}>📅</button>
                 </div>
               ))}
             </div>
@@ -1485,11 +1554,11 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
 // ============================================================
 // Modale de détail (artisan, pro, événement, restaurant)
 // ============================================================
-function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onAdd, ticketed, onTicket }: {
+function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onAdd, ticketed, onTicket, onICS }: {
   detail: NonNullable<Detail>; onClose: () => void;
   onReserve: (r: Restaurant) => void; onMission: (p?: Pro) => void;
   onRsvp: (id: string) => void; rsvps: Set<string>; onAdd: (a: Artisan) => void;
-  ticketed: Set<string>; onTicket: (e: EventItem) => void;
+  ticketed: Set<string>; onTicket: (e: EventItem) => void; onICS: (e: EventItem) => void;
 }) {
   const artisan = detail.type === "artisan" ? ARTISANS.find((a) => a.id === detail.id) : undefined;
   const pro = detail.type === "pro" ? PROS.find((p) => p.id === detail.id) : undefined;
@@ -1588,6 +1657,9 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
               onClick={() => onRsvp(event.id)}
             >
               {rsvps.has(event.id) ? "✓ Vous participez · annuler" : "Je participe 🎉"}
+            </button>
+            <button className="btn btn-ghost btn-lg" style={{ width: "100%" }} onClick={() => onICS(event)}>
+              📅 Ajouter à mon agenda
             </button>
           </div>
         </>
