@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yéyé — La bonne vie du quartier</title>
+<meta name="description" content="Artisans, restaurants, événements et services à domicile : tout le quartier réuni sur une seule plateforme conviviale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ======== HEADER ======== -->
+<header class="header" id="header">
+  <div class="wrap header-in">
+    <a class="logo" href="#/" aria-label="Yéyé — accueil">
+      <span class="logo-mark">Y</span>
+      <span class="logo-word">Yéyé</span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Navigation principale">
+      <a href="#/" data-nav="home" class="nav-link on">Accueil</a>
+      <a href="#/artisans" data-nav="artisans" class="nav-link">Artisans</a>
+      <a href="#/cuisine" data-nav="cuisine" class="nav-link">Cuisine</a>
+      <a href="#/evenements" data-nav="evenements" class="nav-link">Événements</a>
+      <a href="#/services" data-nav="services" class="nav-link">Services</a>
+    </nav>
+
+    <div class="header-actions">
+      <label class="search">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="search" id="searchInput" placeholder="Plombier, foutou, concert…" aria-label="Rechercher">
+      </label>
+      <button class="icon-btn" id="favBtn" aria-label="Mes favoris">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9C1 8.5 3 5 6.5 5c2 0 3.5 1 4.5 2.5C12 6 13.5 5 15.5 5 19 5 21 8.5 20.5 12c-1 4.3-8.5 9-8.5 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span class="badge-count" id="favCount">0</span>
+      </button>
+      <button class="avatar" id="profileBtn" aria-label="Mon profil">A</button>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ======== HERO ======== -->
+  <section class="hero" id="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="pill">🇨🇲 Fait avec amour, quartier par quartier</span>
+        <h1>La bonne vie<br><em>du quartier</em>,<br>au même endroit.</h1>
+        <p class="lede">Artisans qui fabriquent, cuisinières qui régale, concerts qui font danser et pros de confiance pour la maison. Yéyé rassemble tout ça — simplement, chaleureusement, sans prise de tête.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#mission">✨ Je lance une mission</a>
+          <a class="btn btn-ghost" href="#artisans">Explorer les talents</a>
+        </div>
+        <div class="hero-trust">
+          <span><b>✓</b> Pros vérifiés</span>
+          <span><b>✓</b> Paiement sécurisé</span>
+          <span><b>✓</b> Avis 100 % locaux</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 520 480" class="hero-svg">
+          <defs>
+            <linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4A261"/><stop offset="1" stop-color="#E76F51"/></linearGradient>
+            <linearGradient id="hg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9C46A"/><stop offset="1" stop-color="#F4A261"/></linearGradient>
+            <linearGradient id="hg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A9E7E"/><stop offset="1" stop-color="#588157"/></linearGradient>
+          </defs>
+          <circle cx="260" cy="240" r="210" fill="#FDF0E0"/>
+          <circle cx="260" cy="240" r="210" fill="none" stroke="#E76F51" stroke-width="3" stroke-dasharray="4 10"/>
+          <!-- Maison -->
+          <g transform="translate(150,170)">
+            <rect x="0" y="60" width="160" height="120" rx="10" fill="url(#hg1)"/>
+            <path d="M-15 70 L80 10 L175 70 Z" fill="#E9C46A"/>
+            <rect x="60" y="110" width="40" height="70" rx="6" fill="#FFF8F0"/>
+            <circle cx="80" cy="145" r="4" fill="#E76F51"/>
+            <rect x="18" y="95" width="30" height="30" rx="4" fill="#BFE3D0"/>
+            <rect x="112" y="95" width="30" height="30" rx="4" fill="#BFE3D0"/>
+          </g>
+          <!-- Pot de fleurs -->
+          <g transform="translate(360,300)">
+            <path d="M0 40 h70 l-8 55 h-54 Z" fill="#C97B4A"/>
+            <path d="M35 40 C35 10 15 5 10 0 C30 0 35 15 35 40" fill="#588157"/>
+            <path d="M35 40 C35 5 55 0 60 5 C50 15 45 30 35 40" fill="#7A9E7E"/>
+            <circle cx="12" cy="-2" r="9" fill="#E76F51"/>
+            <circle cx="60" cy="-4" r="9" fill="#F4A261"/>
+            <circle cx="35" cy="-8" r="10" fill="#E9C46A"/>
+          </g>
+          <!-- Étoiles & sparkles -->
+          <g fill="#E9C46A">
+            <path d="M110 90 q4 10 14 14 q-10 4 -14 14 q-4 -10 -14 -14 q10 -4 14 -14z"/>
+            <path d="M410 140 q3 8 11 11 q-8 3 -11 11 q-3 -8 -11 -11 q8 -3 11 -11z"/>
+            <circle cx="440" cy="230" r="7"/>
+            <circle cx="90" cy="330" r="6"/>
+          </g>
+          <!-- Chat -->
+          <g transform="translate(70,360)">
+            <ellipse cx="35" cy="45" rx="34" ry="26" fill="#8D6E63"/>
+            <circle cx="35" cy="18" r="20" fill="#8D6E63"/>
+            <path d="M18 8 L14 0 L26 6Z" fill="#8D6E63"/>
+            <path d="M52 8 L56 0 L44 6Z" fill="#8D6E63"/>
+            <path d="M20 7 L17 3 L25 6Z" fill="#F4A261"/>
+            <path d="M50 7 L53 3 L45 6Z" fill="#F4A261"/>
+            <circle cx="28" cy="16" r="3" fill="#FFF8F0"/>
+            <circle cx="42" cy="16" r="3" fill="#FFF8F0"/>
+            <path d="M34 22 q1 3 -2 4 M36 22 q1 3 3 3" stroke="#FFF8F0" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M0 45 q-20 4 -18 16" stroke="#8D6E63" stroke-width="7" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- Café -->
+          <g transform="translate(300,60)">
+            <rect x="0" y="0" width="34" height="30" rx="6" fill="#FFF8F0" stroke="#E76F51" stroke-width="3"/>
+            <path d="M34 8 h8 a8 8 0 0 1 0 16 h-8" fill="none" stroke="#E76F51" stroke-width="3"/>
+            <path d="M10 -6 q4 -6 0 -12 M18 -6 q4 -6 0 -12" stroke="#C97B4A" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Ticker -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+  </section>
+
+  <!-- ======== CATÉGORIES ======== -->
+  <section class="section" id="categories">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Qu'est-ce qu'on fait <em>aujourd'hui ?</em></h2>
+        <p>Quatre raisons de se connecter. Une seule pour tout trouver.</p>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+  </section>
+
+  <!-- ======== ARTISANS ======== -->
+  <section class="section section-alt" id="artisans">
+    <div class="wrap">
+      <div class="sec-head row-head">
+        <div>
+          <h2>Artisans &amp; créations</h2>
+          <p>Fait main, fait local, fait avec amour.</p>
+        </div>
+        <div class="chips" id="artisanChips"></div>
+      </div>
+      <div class="card-grid" id="artisanGrid"></div>
+    </div>
+  </section>
+
+  <!-- ======== CUISINE ======== -->
+  <section class="section" id="cuisine">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Cuisine &amp; tables du coin</h2>
+        <p>Le meilleur de la rue, sans file d'attente.</p>
+      </div>
+      <div class="rest-grid" id="restGrid"></div>
+    </div>
+  </section>
+
+  <!-- ======== ÉVÉNEMENTS ======== -->
+  <section class="section section-alt" id="evenements">
+    <div class="wrap">
+      <div class="sec-head row-head">
+        <div>
+          <h2>Événements du quartier</h2>
+          <p>Sortir sans chercher. On vous prévient.</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="#/evenements">Tout voir →</a>
+      </div>
+      <div class="event-scroll" id="eventScroll"></div>
+    </div>
+  </section>
+
+  <!-- ======== SERVICES À DOMICILE ======== -->
+  <section class="section" id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Services à domicile</h2>
+        <p>Des pros du coin, vérifiés et notés par les voisins.</p>
+      </div>
+      <div class="pro-grid" id="proGrid"></div>
+    </div>
+  </section>
+
+  <!-- ======== MISSION EXPRESS (CTA) ======== -->
+  <section class="section section-cta" id="mission">
+    <div class="wrap cta-card">
+      <div class="cta-art" aria-hidden="true">
+        <svg viewBox="0 0 200 200" width="180" height="180">
+          <circle cx="100" cy="100" r="90" fill="#FFF3E2"/>
+          <path d="M55 105 l20-25 15 18 20-30 20 25 15-12 20 24" fill="none" stroke="#E76F51" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="55" cy="105" r="8" fill="#E9C46A"/>
+          <circle cx="170" cy="105" r="8" fill="#7A9E7E"/>
+        </svg>
+      </div>
+      <div class="cta-copy">
+        <h2>Besoin d'un coup de main <em>maintenant ?</em></h2>
+        <p>Décrivez votre besoin en 3 écrans. Les pros du bon métier vous répondent avec leur prix. Vous choisissez, vous payez en ligne, et tout le monde est content.</p>
+        <ul class="cta-list">
+          <li>Grille de prix claire, jamais de surprise</li>
+          <li>Code de fin de mission : vous ne payez qu'à la fin</li>
+          <li>Avis possibles seulement après une vraie mission</li>
+        </ul>
+        <button class="btn btn-primary btn-lg" id="openMission">Lancer ma mission →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== AVIS ======== -->
+  <section class="section section-alt" id="avis">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Ce que disent les voisins</h2>
+        <p>Des avis qui comptent, parce qu'ils sont vérifiés.</p>
+      </div>
+      <div class="review-grid" id="reviewGrid"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ======== FOOTER ======== -->
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="logo" href="#/"><span class="logo-mark">Y</span><span class="logo-word">Yéyé</span></a>
+      <p class="footer-tag">La bonne vie du quartier, au même endroit.</p>
+    </div>
+    <nav class="footer-col" aria-label="Liens artisans">
+      <h4>Artisans</h4>
+      <a href="#artisans">Céramique</a><a href="#artisans">Tissage</a><a href="#artisans">Savon &amp; cosmétiques</a><a href="#artisans">Couture</a>
+    </nav>
+    <nav class="footer-col" aria-label="Liens cuisine">
+      <h4>Cuisine</h4>
+      <a href="#cuisine">Menu du jour</a><a href="#cuisine">Plats faits maison</a><a href="#cuisine">Pâtisseries</a><a href="#cuisine">Réserver une table</a>
+    </nav>
+    <nav class="footer-col" aria-label="Liens services">
+      <h4>Services</h4>
+      <a href="#services">Plomberie</a><a href="#services">Ménage</a><a href="#services">Garde d'enfants</a><a href="#services">Jardinage</a>
+    </nav>
+    <nav class="footer-col" aria-label="Liens événements">
+      <h4>Événements</h4>
+      <a href="#evenements">Concerts</a><a href="#evenements">Marchés</a><a href="#evenements">Ateliers</a><a href="#evenements">Football du quartier</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 Yéyé — Fait avec ❤️ dans notre quartier</span>
+    <span class="footer-links"><a href="#">Mentions légales</a><a href="#">Confidentialité</a><a href="#">Nous contacter</a></span>
+  </div>
+</footer>
+
+<!-- ======== PANIER (artisans) ======== -->
+<aside class="drawer" id="cartDrawer" aria-label="Mon panier">
+  <div class="drawer-head">
+    <h3>Mon panier</h3>
+    <button class="icon-btn" data-close="cartDrawer" aria-label="Fermer">✕</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot" id="cartFoot"></div>
+</aside>
+<div class="overlay" id="cartOverlay"></div>
+
+<!-- ======== FAVORIS ======== -->
+<aside class="drawer" id="favDrawer" aria-label="Mes favoris">
+  <div class="drawer-head">
+    <h3>Mes favoris ❤️</h3>
+    <button class="icon-btn" data-close="favDrawer" aria-label="Fermer">✕</button>
+  </div>
+  <div class="drawer-body" id="favBody"></div>
+</aside>
+<div class="overlay" id="favOverlay"></div>
+
+<!-- ======== MISSION WIZARD ======== -->
+<div class="modal-back" id="missionModal" role="dialog" aria-modal="true" aria-label="Nouvelle mission">
+  <div class="modal modal-wide">
+    <button class="modal-close" data-close="missionModal" aria-label="Fermer">✕</button>
+    <div class="wizard-steps" id="wizSteps"></div>
+    <div class="wizard-body" id="wizBody"></div>
+  </div>
+</div>
+
+<!-- ======== RÉSERVATION RESTAURANT ======== -->
+<div class="modal-back" id="restoModal" role="dialog" aria-modal="true" aria-label="Réservation">
+  <div class="modal">
+    <button class="modal-close" data-close="restoModal" aria-label="Fermer">✕</button>
+    <div id="restoBody"></div>
+  </div>
+</div>
+
+<!-- ======== TOAST ======== -->
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
