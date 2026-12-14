@@ -170,7 +170,7 @@ export default function ComptePage() {
               <label>Votre note</label>
               <div className="stars-input">
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <button type="button" key={n} className={n <= rating ? "on" : ""} onClick={() => setRating(n)} aria-label={`${n} étoile${n > 1 ? "s" : ""}`}>★</button>
+                  <button type="button" key={n} className={n <= rating ? "on" : ""} onClick={() => setRating(n)} aria-label={`${n} étoile${n > 1 ? "s" : ""}`} aria-pressed={n === rating}>★</button>
                 ))}
               </div>
             </div>
