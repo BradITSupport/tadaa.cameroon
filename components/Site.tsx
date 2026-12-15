@@ -42,7 +42,7 @@ type Toast = { msg: string; kind: "ok" | "warn"; action?: { label: string; fn: (
 type Cart = Record<string, number>;
 type Detail = { type: "artisan" | "pro" | "event" | "resto"; id: string } | null;
 type SavedMission = { id: string; code: string; description: string; proId?: string; createdAt: string };
-type LocalAvis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
+type LocalAvis = { id: number; proId: string; kind?: string; proName: string; rating: number; comment: string; createdAt: string };
 type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
 
 type MissionForm = {
@@ -320,10 +320,16 @@ export default function Site() {
       const rows = Array.isArray(d?.avis) ? d.avis : [];
       setServerAvis(rows
         .filter((a: { proId?: string; rating?: number; comment?: string }) => a.proId && a.comment)
-        .map((a: { proId: string; rating: number; comment: string; createdAt?: string }) => ({
-          proId: a.proId, proName: PROS.find((p) => p.id === a.proId)?.name ?? "Un pro",
-          rating: a.rating, comment: a.comment, createdAt: a.createdAt ?? new Date().toISOString(),
-        })));
+        .map((a: { proId: string; targetKind?: string; rating: number; comment: string; createdAt?: string }) => {
+          const kind = a.targetKind ?? "pro";
+          const proName = kind === "artisan" ? ARTISANS.find((x) => x.id === a.proId)?.name
+            : kind === "resto" ? RESTAURANTS.find((x) => x.id === a.proId)?.name
+            : PROS.find((p) => p.id === a.proId)?.name ?? "Un pro";
+          return {
+            proId: a.proId, kind, proName: proName ?? "Un pro",
+            rating: a.rating, comment: a.comment, createdAt: a.createdAt ?? new Date().toISOString(),
+          };
+        }));
     }).catch(() => {});
     fetch("/api/missions").then((r) => r.json()).then((d) => {
       if (typeof d?.count === "number") setMissionTotal(d.count);
@@ -615,8 +621,8 @@ export default function Site() {
   const pros = PROS.filter((p) => match(p.name, p.job, ...p.services) && inZone(p.id));
   // Les avis laissés sur /compte remontent dans le fil : la boucle est bouclée
   // (locaux + publiés via l'API ; dédupliqués par pro + commentaire)
-  const seenAvis = new Set(localAvis.map((a) => `${a.proId}|${a.comment}`));
-  const userReviews: Review[] = [...localAvis, ...serverAvis.filter((a) => !seenAvis.has(`${a.proId}|${a.comment}`))].map((a) => ({
+  const seenAvis = new Set(localAvis.map((a) => `${a.kind ?? "pro"}|${a.proId}|${a.comment}`));
+  const userReviews: Review[] = [...localAvis, ...serverAvis.filter((a) => !seenAvis.has(`${a.kind ?? "pro"}|${a.proId}|${a.comment}`))].map((a) => ({
     name: user ? user.name : t("rev.you"), text: a.comment, rating: a.rating,
     context: t("rev.forPro", { name: dt(a.proName, lang) }) + ` · ${new Date(a.createdAt).toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "numeric", month: "short" })}`,
     bg: "linear-gradient(135deg,#E9C46A,#E76F51)",

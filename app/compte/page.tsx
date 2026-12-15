@@ -12,7 +12,7 @@ import MessagesPanel from "@/components/MessagesPanel";
 type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null; created_at?: string };
 type Mission = { id: string; code: string; description: string; proId?: string; status?: string; createdAt: string; payMethod?: string | null; estimation?: number | null };
 type Resa = { id: string; resto: string; date: string; slot: string; guests: number; status?: string; createdAt: string };
-type Avis = { id: number; proId: string; proName: string; rating: number; comment: string; createdAt: string };
+type Avis = { id: number; proId: string; kind?: string; proName: string; rating: number; comment: string; createdAt: string };
 type Conv = { missionId: string; code: string; proId: string | null; status: string | null; msgCount: number; unread: number; lastBody: string | null; lastAt: string | null; proName: string; peerName: string };
 type Order = { id: string; total: number; status: string; createdAt: string; items: { id: string; name: string; price: number; qty: number }[] };
 
@@ -40,6 +40,7 @@ export default function ComptePage() {
   const [avis, setAvis] = useState<Avis[]>([]);
   const [user, setUser] = useState<User | null>(null);
   const [proId, setProId] = useState(PROS[0]?.id ?? "");
+  const [avisKind, setAvisKind] = useState<"pro" | "artisan" | "resto">("pro");
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [toast, setToast] = useState("");
@@ -139,18 +140,21 @@ export default function ComptePage() {
 
   const pendingAvis = useRef(false);
   const publishAvis = () => {
-    const pro = PROS.find((p) => p.id === proId);
-    if (!pro) return;
-    const item: Avis = { id: Date.now(), proId, proName: pro.name, rating, comment: comment.trim(), createdAt: new Date().toISOString() };
-    // Un seul avis par pro : un nouvel avis remplace l'ancien
-    const next = [item, ...avis.filter((a) => a.proId !== proId)];
+    const target = avisKind === "pro" ? PROS.find((p) => p.id === proId)
+      : avisKind === "artisan" ? ARTISANS.find((a) => a.id === proId)
+      : RESTAURANTS.find((r) => r.id === proId);
+    if (!target) return;
+    const targetName = "name" in target ? target.name : proId;
+    const item: Avis = { id: Date.now(), proId, kind: avisKind, proName: targetName, rating, comment: comment.trim(), createdAt: new Date().toISOString() };
+    // Un seul avis par cible : un nouvel avis remplace l'ancien
+    const next = [item, ...avis.filter((a) => !(a.proId === proId && (a.kind ?? "pro") === avisKind))];
     setAvis(next);
     try { localStorage.setItem("tadaa-avis", JSON.stringify(next)); } catch {}
     // Persistance serveur (best effort : la démo locale reste fonctionnelle hors-ligne)
     fetch("/api/avis", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ proId, rating, comment: comment.trim() }),
+      body: JSON.stringify({ targetKind: avisKind, targetId: proId, rating, comment: comment.trim() }),
     }).catch(() => {});
     setComment(""); setRating(5);
     showToast(t("page.avisThanks"));
@@ -411,8 +415,20 @@ export default function ComptePage() {
           <form className="avis-form mini-card" id="avis-form" onSubmit={submitAvis}>
             <div className="field">
               <label htmlFor="avis-pro">{t("page.forWhichPro")}</label>
-              <select id="avis-pro" value={proId} onChange={(e) => setProId(e.target.value)}>
-                {PROS.map((p) => <option key={p.id} value={p.id}>{p.name} · {dt(p.job, lang)}</option>)}
+              <select id="avis-pro" value={`${avisKind}:${proId}`} onChange={(e) => {
+                const [k, id] = e.target.value.split(":");
+                setAvisKind(k as "pro" | "artisan" | "resto");
+                setProId(id);
+              }}>
+                <optgroup label={t("page.avisPros")}>
+                  {PROS.map((p) => <option key={`pro:${p.id}`} value={`pro:${p.id}`}>{p.name} · {dt(p.job, lang)}</option>)}
+                </optgroup>
+                <optgroup label={t("page.avisArtisans")}>
+                  {ARTISANS.map((a) => <option key={`artisan:${a.id}`} value={`artisan:${a.id}`}>{a.name} · {dt(a.craft, lang)}</option>)}
+                </optgroup>
+                <optgroup label={t("page.avisCuisine")}>
+                  {RESTAURANTS.map((r) => <option key={`resto:${r.id}`} value={`resto:${r.id}`}>{r.name} · {dt(r.cuisine, lang)}</option>)}
+                </optgroup>
               </select>
             </div>
             <div className="field">

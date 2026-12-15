@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PROS, formatFCFA } from "@/lib/data";
+import { ARTISANS, PROS, RESTAURANTS, formatFCFA } from "@/lib/data";
 import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import { useCatalog } from "@/lib/useCatalog";
@@ -11,13 +11,21 @@ type AdminData = {
   users: { id: string; name: string; email: string; role: string; pro_id: string | null; created_at: string }[];
   missions: { id: string; code: string; type: string | null; description: string; date: string | null; pay_method: string | null; estimation: number | null; status?: string; created_at: string; user_name: string | null }[];
   subs: { email: string; created_at: string }[];
-  avis: { id: number; pro_id: string; rating: number; comment: string; created_at: string; user_name: string | null }[];
+  avis: { id: number; pro_id: string; target_kind?: string; rating: number; comment: string; created_at: string; user_name: string | null }[];
   orders: { id: string; items: string; total: number; status: string; created_at: string; user_name: string | null; user_email: string | null }[];
   reservations: { id: string; resto: string; date: string; slot: string; guests: number; status: string; created_at: string; user_name: string | null; user_email: string | null }[];
   tickets: { id: string; event_id: string; title: string; day: string | null; month: string | null; time: string | null; where_: string | null; price: string | null; created_at: string; user_name: string | null; user_email: string | null }[];
 };
 
 const ROLE_LABEL: Record<string, string> = { user: "adm.roleUser", pro: "adm.rolePro", admin: "adm.roleAdmin" };
+
+// Résout le nom de la cible d'un avis (pro, artisan ou resto)
+function avisTargetName(a: { pro_id: string; target_kind?: string }) {
+  const kind = a.target_kind ?? "pro";
+  if (kind === "artisan") return ARTISANS.find((x) => x.id === a.pro_id)?.name ?? a.pro_id;
+  if (kind === "resto") return RESTAURANTS.find((x) => x.id === a.pro_id)?.name ?? a.pro_id;
+  return PROS.find((p) => p.id === a.pro_id)?.name ?? a.pro_id;
+}
 
 export default function AdminPage() {
   const { t, lang } = useLang();
@@ -456,7 +464,7 @@ export default function AdminPage() {
           {data.avis.map((a) => (
             <div className="mini-card" key={a.id}>
               <div className="mc-top">
-                <div style={{ flex: 1 }}><b>{"★".repeat(a.rating)}{"☆".repeat(5 - a.rating)}</b><div className="mc-sub">{a.user_name ?? t("adm.anonymous")} → {PROS.find((p) => p.id === a.pro_id)?.name ?? a.pro_id} · {fmtDate(a.created_at)}</div></div>
+                <div style={{ flex: 1 }}><b>{"★".repeat(a.rating)}{"☆".repeat(5 - a.rating)}</b><div className="mc-sub">{a.user_name ?? t("adm.anonymous")} → {avisTargetName(a)} · {fmtDate(a.created_at)}</div></div>
                 <button className="icon-btn" title={t("adm.catDel")} onClick={() => deleteAvis(a.id)}>🗑️</button>
               </div>
               <p className="mc-sub" style={{ marginTop: 6 }}>{a.comment}</p>

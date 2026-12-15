@@ -64,7 +64,7 @@ export default function ProPage() {
           setMissions(Array.isArray(d2?.missions) ? d2.missions : []);
         }).catch(() => {});
         fetch("/api/avis").then((r) => r.json()).then((d3) => {
-          setAvis((Array.isArray(d3?.avis) ? d3.avis : []).filter((a: Avis) => a.proId === u.pro_id));
+          setAvis((Array.isArray(d3?.avis) ? d3.avis : []).filter((a: Avis & { targetKind?: string }) => a.proId === u.pro_id && (a.targetKind ?? "pro") === "pro"));
         }).catch(() => {});
         refreshConvs();
       }

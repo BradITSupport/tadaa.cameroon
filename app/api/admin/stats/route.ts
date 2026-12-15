@@ -22,7 +22,7 @@ export async function GET() {
   ).all();
   const subs = db.prepare("SELECT email, created_at FROM subs ORDER BY created_at DESC LIMIT 100").all();
   const avis = db.prepare(
-    `SELECT a.id, a.pro_id, a.rating, a.comment, a.created_at, u.name AS user_name
+    `SELECT a.id, a.pro_id, a.target_kind, a.rating, a.comment, a.created_at, u.name AS user_name
      FROM avis a LEFT JOIN users u ON u.id = a.user_id
      ORDER BY a.created_at DESC LIMIT 100`
   ).all();

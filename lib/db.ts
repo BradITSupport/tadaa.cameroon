@@ -135,6 +135,7 @@ export function getDb(): DatabaseSync {
     "ALTER TABLE users ADD COLUMN pro_id TEXT",
     "ALTER TABLE missions ADD COLUMN status TEXT NOT NULL DEFAULT 'ouverte'",
     "ALTER TABLE reservations ADD COLUMN status TEXT NOT NULL DEFAULT 'confirmee'",
+    "ALTER TABLE avis ADD COLUMN target_kind TEXT NOT NULL DEFAULT 'pro'",
   ]) {
     try { db.exec(ddl); } catch { /* colonne déjà présente */ }
   }
@@ -187,4 +188,4 @@ export type MissionRow = {
   date: string | null; pay_method: string | null; estimation: number | null;
   status: string; created_at: string;
 };
-export type AvisRow = { id: number; user_id: string | null; pro_id: string; rating: number; comment: string; created_at: string };
+export type AvisRow = { id: number; user_id: string | null; pro_id: string; target_kind: string; rating: number; comment: string; created_at: string };
