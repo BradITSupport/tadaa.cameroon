@@ -631,6 +631,18 @@ export default function Site() {
   // Recherche sans aucun résultat : un seul état vide global au lieu de 5
   const globalEmpty = !!q && !artisans.length && !restaurants.length && !events.length && !pros.length && !reviews.length;
 
+  // Avis propres à la fiche ouverte (artisan, pro ou resto), dédupliqués
+  const detailAvis: LocalAvis[] = (() => {
+    if (!detail || detail.type === "event") return [];
+    const kind = detail.type === "resto" ? "resto" : detail.type === "artisan" ? "artisan" : "pro";
+    const seen = new Set<string>();
+    return [...localAvis, ...serverAvis]
+      .filter((a) => (a.kind ?? "pro") === kind && a.proId === detail.id)
+      .filter((a) => !seen.has(a.comment) && seen.add(a.comment) !== undefined)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, 3);
+  })();
+
   const openMission = (prefill?: { proId?: string; description?: string }) => {
     setMission({ ...EMPTY_MISSION, proId: prefill?.proId ?? "", description: prefill?.description ?? "" });
     setMissionResult(null);
@@ -1101,7 +1113,7 @@ export default function Site() {
       {detail && (
         <div className="modal-back on" onClick={closeModal} onKeyDown={trapTab}>
           <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <DetailModal detail={detail} onClose={closeModal} onReserve={openResto} onMission={(p) => openMission({ proId: p?.id })} onRsvp={handleRsvp} rsvps={rsvps} onAdd={addToCart} ticketed={ticketed} onTicket={(e) => setTicket({ event: e, method: "Mobile Money" })} onICS={downloadICS} />
+            <DetailModal detail={detail} onClose={closeModal} onReserve={openResto} onMission={(p) => openMission({ proId: p?.id })} onRsvp={handleRsvp} rsvps={rsvps} onAdd={addToCart} ticketed={ticketed} onTicket={(e) => setTicket({ event: e, method: "Mobile Money" })} onICS={downloadICS} avis={detailAvis} />
           </div>
         </div>
       )}
@@ -2028,11 +2040,12 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
 // ============================================================
 // Modale de détail (artisan, pro, événement, restaurant)
 // ============================================================
-function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onAdd, ticketed, onTicket, onICS }: {
+function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onAdd, ticketed, onTicket, onICS, avis }: {
   detail: NonNullable<Detail>; onClose: () => void;
   onReserve: (r: Restaurant) => void; onMission: (p?: Pro) => void;
   onRsvp: (id: string) => void; rsvps: Set<string>; onAdd: (a: Artisan) => void;
   ticketed: Set<string>; onTicket: (e: EventItem) => void; onICS: (e: EventItem) => void;
+  avis: LocalAvis[];
 }) {
   const { t, lang } = useLang();
   const artisan = detail.type === "artisan" ? ARTISANS.find((a) => a.id === detail.id) : undefined;
@@ -2151,6 +2164,21 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
           </div>
           <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => { onReserve(resto); onClose(); }}>{t("det.reserveTable")}</button>
         </>
+      )}
+
+      {avis.length > 0 && (
+        <div style={{ marginTop: 20 }}>
+          <p style={{ fontWeight: 800, fontSize: 14, marginBottom: 10 }}>{t("det.recentAvis")}</p>
+          {avis.map((a) => (
+            <div className="review-card" key={`${a.kind ?? "pro"}-${a.proId}-${a.id}`} style={{ marginBottom: 10 }}>
+              <div className="review-head">
+                <div className="review-ava" style={{ background: "linear-gradient(135deg,#E9C46A,#E76F51)" }}>★</div>
+                <div><b style={{ fontSize: 14 }}><Stars rating={a.rating} style={{ fontSize: 12 }} /></b><span className="mc-sub" style={{ marginLeft: 6 }}>{new Date(a.createdAt).toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", { day: "numeric", month: "short" })}</span></div>
+              </div>
+              <p>&laquo;&nbsp;{a.comment}&nbsp;&raquo;</p>
+            </div>
+          ))}
+        </div>
       )}
     </>
   );

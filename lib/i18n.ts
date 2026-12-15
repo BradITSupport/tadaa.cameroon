@@ -212,6 +212,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "typeRegulier": { fr: "Récurrent ×0,85", en: "Recurring ×0.85" },
   // Modale détail
   "det.reviewsCount": { fr: "avis", en: "reviews" },
+  "det.recentAvis": { fr: "Avis récents", en: "Recent reviews" },
   "det.yearsExp": { fr: "ans d'expérience", en: "years of experience" },
   "det.artisanDesc": { fr: "Chaque pièce est unique et faite à la commande dans notre quartier. Livraison offerte dès 10 000 FCFA.", en: "Every piece is unique and made to order in our neighborhood. Free delivery over 10,000 FCFA." },
   "det.from": { fr: "À partir de", en: "From" },
