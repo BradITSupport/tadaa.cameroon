@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   }
 
   // L'id peut venir du client (localStorage) pour éviter les doublons à la synchro.
-  // Attention : l'id est global — s'il appartient à un autre compte, on en régénère un.
+  // Attention : l'id est global, s'il appartient à un autre compte, on en régénère un.
   const clientId = str(body.id, 60);
   const db = getDb();
   let id = /^RS-[A-Z0-9-]+$/i.test(clientId)

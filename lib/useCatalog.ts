@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ARTISANS, CATEGORIES, EVENTS, PROS, RESTAURANTS, TICKER_ITEMS } from "./data";
 
 // Hydrate les tableaux catalogue (artisans, restos, événements, pros) depuis
-// /api/catalog — le contenu est géré par l'admin en base. Les tableaux de
+// /api/catalog : le contenu est géré par l'admin en base. Les tableaux de
 // lib/data.ts servent de fallback tant que la réponse n'est pas arrivée.
 // Le state tick force un re-render après la mutation en place.
 export function useCatalog() {

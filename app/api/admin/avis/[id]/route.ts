@@ -9,7 +9,7 @@ async function adminOnly() {
   return null;
 }
 
-// DELETE /api/admin/avis/[id] — modération : retire un avis de la plateforme
+// DELETE /api/admin/avis/[id] : modération, retire un avis de la plateforme
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await adminOnly();
   if (denied) return denied;

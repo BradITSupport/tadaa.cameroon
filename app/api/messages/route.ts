@@ -97,7 +97,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Non connecté" }, { status: 401 });
-  // 30 messages / min par utilisateur — anti flood
+  // 30 messages / min par utilisateur, anti flood
   if (!rateLimit(`msg:${user.id}`, 30, 60_000)) {
     return NextResponse.json({ error: "Trop de messages. Pausez un instant." }, { status: 429 });
   }

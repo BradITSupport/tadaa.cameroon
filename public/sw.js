@@ -1,5 +1,5 @@
 /* Tadaa Service Worker : network-first partout, cache = fallback hors-ligne.
-   IMPORTANT : les chunks /_next/ changent à chaque build — les servir
+   IMPORTANT : les chunks /_next/ changent à chaque build, les servir
    depuis un cache périmé provoquait des erreurs d'hydratation React. */
 const CACHE = "tadaa-v3";
 const ASSETS = ["/", "/compte", "/blog", "/legal", "/manifest.webmanifest", "/icon.svg", "/icon-maskable.svg"];

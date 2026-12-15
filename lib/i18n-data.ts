@@ -98,7 +98,7 @@ const MAP: Record<string, string> = {
   "Prestation unique": "One-off job", "Un coup de main, une fois": "A one-time hand",
   "Récurrent": "Recurring", "Chaque semaine ou chaque mois": "Every week or every month",
 
-  // Créneaux (valeurs stockées — affichage traduit uniquement)
+  // Créneaux (valeurs stockées, affichage traduit uniquement)
   "Matin (8h-12h)": "Morning (8am-12pm)",
   "Après-midi (12h-17h)": "Afternoon (12-5pm)",
   "Soir (17h-20h)": "Evening (5-8pm)",

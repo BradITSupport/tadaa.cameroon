@@ -50,4 +50,4 @@ npm run lint     # eslint
 | Visiteur | Site complet, tout est consultable | Compte exigé aux actions (mission, réservation, billet, commande, RSVP) |
 | Membre | `/compte` (missions, réservations, billets, avis) | `/inscription` ou mur de connexion |
 | Pro | `/pro` (missions reçues, avis, revenus) | `/inscription?role=pro` + choix du profil |
-| Admin | `/admin` (stats, comptes, missions, newsletter, avis) | `admin@tadaa.cm` — mot de passe `TADAA_ADMIN_PASSWORD` (défaut `Tadaa2026!`) |
+| Admin | `/admin` (stats, comptes, missions, newsletter, avis) | `admin@tadaa.cm`, mot de passe `TADAA_ADMIN_PASSWORD` (défaut `Tadaa2026!`) |

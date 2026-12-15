@@ -942,7 +942,7 @@ export default function Site() {
                 <span>{dt(artisan.craft, lang)} · {formatFCFA(artisan.price, lang)}</span>
               </div>
               <div className="qty">
-                <button onClick={() => setQty(artisan.id, qty - 1)} aria-label={t("common.less")}>−</button>
+                <button onClick={() => setQty(artisan.id, qty - 1)} aria-label={t("common.less")}>-</button>
                 <span>{qty}</span>
                 <button onClick={() => setQty(artisan.id, qty + 1)} aria-label={t("common.more")}>+</button>
               </div>
@@ -1485,7 +1485,7 @@ function PromoBanner({ onOpen }: { onOpen: (a: Artisan) => void }) {
         <div className="promo-copy">
           <span className="promo-eyebrow">{t("promo.eyebrow")}</span>
           <h2>{artisan.name} <em>· {artisan.craft}</em></h2>
-          <p>{t("promo.rating", { rating: artisan.rating.toFixed(1).replace(".", ","), reviews: String(artisan.reviews) })} — {artisan.desc}</p>
+          <p>{t("promo.rating", { rating: artisan.rating.toFixed(1).replace(".", ","), reviews: String(artisan.reviews) })} · {artisan.desc}</p>
           <button className="btn btn-primary btn-sm" onClick={() => onOpen(artisan)}>{t("promo.cta")}</button>
         </div>
       </aside>

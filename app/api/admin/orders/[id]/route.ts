@@ -12,7 +12,7 @@ async function adminOnly() {
   return null;
 }
 
-// PATCH /api/admin/orders/[id] { status } — fait avancer le cycle de la commande
+// PATCH /api/admin/orders/[id] { status } : fait avancer le cycle de la commande
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await adminOnly();
   if (denied) return denied;

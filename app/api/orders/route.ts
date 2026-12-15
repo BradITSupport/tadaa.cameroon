@@ -24,7 +24,7 @@ function safeParse(s: string) {
   try { const v = JSON.parse(s); return Array.isArray(v) ? v : []; } catch { return []; }
 }
 
-// POST /api/orders { items: [{id, qty}] } — total recalculé côté serveur
+// POST /api/orders { items: [{id, qty}] } : total recalculé côté serveur
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Non connecté" }, { status: 401 });

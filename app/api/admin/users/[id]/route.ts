@@ -5,7 +5,7 @@ import { catalogIds } from "@/lib/catalog";
 
 const ROLES = ["user", "pro", "admin"] as const;
 
-// PATCH /api/admin/users/[id] { role, proId? } — gestion des rôles (admin only)
+// PATCH /api/admin/users/[id] { role, proId? } : gestion des rôles (admin only)
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const admin = await getSessionUser();
   if (!admin) return NextResponse.json({ error: "Non connecté" }, { status: 401 });

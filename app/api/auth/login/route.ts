@@ -3,7 +3,7 @@ import { createSession, findUserByEmail, verifyPassword } from "@/lib/auth";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 
 export async function POST(req: Request) {
-  // 10 tentatives / 5 min par IP — anti brute-force
+  // 10 tentatives / 5 min par IP, anti brute-force
   if (!rateLimit(`login:${clientIp(req)}`, 10, 5 * 60_000)) {
     return NextResponse.json({ error: "Trop de tentatives. Réessayez dans quelques minutes." }, { status: 429 });
   }

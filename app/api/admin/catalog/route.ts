@@ -14,7 +14,7 @@ function validKind(k: unknown): k is CatalogKind {
   return typeof k === "string" && (CATALOG_KINDS as string[]).includes(k);
 }
 
-// GET /api/admin/catalog?kind=artisan — liste brute (kind + id + data)
+// GET /api/admin/catalog?kind=artisan : liste brute (kind + id + data)
 export async function GET(req: Request) {
   const denied = await adminOnly();
   if (denied) return denied;
@@ -26,7 +26,7 @@ export async function GET(req: Request) {
   return NextResponse.json({ items: rows });
 }
 
-// POST /api/admin/catalog { kind, id, data } — crée ou remplace un item
+// POST /api/admin/catalog { kind, id, data } : crée ou remplace un item
 export async function POST(req: Request) {
   const denied = await adminOnly();
   if (denied) return denied;

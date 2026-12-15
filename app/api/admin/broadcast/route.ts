@@ -3,7 +3,7 @@ import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { notifyUsers } from "@/lib/notify";
 
-// POST /api/admin/broadcast { title, body, link? } — notification à tous les membres
+// POST /api/admin/broadcast { title, body, link? } : notification à tous les membres
 export async function POST(req: Request) {
   const admin = await getSessionUser();
   if (!admin) return NextResponse.json({ error: "Non connecté" }, { status: 401 });

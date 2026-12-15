@@ -22,7 +22,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Connectez-vous pour acheter un billet." }, { status: 401 });
-  // 10 billets / heure par utilisateur — anti spam
+  // 10 billets / heure par utilisateur, anti spam
   if (!rateLimit(`tk:${user.id}`, 10, 60 * 60_000)) {
     return NextResponse.json({ error: "Trop de billets demandés. Réessayez plus tard." }, { status: 429 });
   }

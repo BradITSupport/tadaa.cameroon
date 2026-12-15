@@ -12,7 +12,7 @@ async function adminOnly() {
   return null;
 }
 
-// PATCH /api/admin/reservations/[id] { status } — cycle de vie de la réservation
+// PATCH /api/admin/reservations/[id] { status } : cycle de vie de la réservation
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await adminOnly();
   if (denied) return denied;

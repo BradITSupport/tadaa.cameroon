@@ -6,7 +6,7 @@ import { rateLimit, clientIp } from "@/lib/ratelimit";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: Request) {
-  // 5 inscriptions / 10 min par IP — anti spam de comptes
+  // 5 inscriptions / 10 min par IP, anti spam de comptes
   if (!rateLimit(`register:${clientIp(req)}`, 5, 10 * 60_000)) {
     return NextResponse.json({ error: "Trop de comptes créés depuis cette connexion. Réessayez plus tard." }, { status: 429 });
   }

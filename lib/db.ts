@@ -160,7 +160,7 @@ function seedCatalog(db: DatabaseSync) {
     // sans toucher aux données gérées par l'admin (même vidées).
     if (done.has(kind)) continue;
     // Kind pré-existant (base antérieure au marqueur) : on marque sans
-    // réinsérer — l'admin a pu supprimer des items par défaut.
+    // réinsérer, l'admin a pu supprimer des items par défaut.
     if ((countKind.get(kind) as { n: number }).n === 0) {
       for (const it of items) ins.run(kind, it.id, JSON.stringify(it));
     }

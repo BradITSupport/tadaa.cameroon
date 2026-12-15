@@ -465,7 +465,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "adm.bTitleAria": { fr: "Titre de l'annonce", en: "Announcement title" },
   "adm.bBodyPh": { fr: "Message pour tous les membres…", en: "Message for all members…" },
   "adm.bBodyAria": { fr: "Message de l'annonce", en: "Announcement message" },
-  "adm.bLinkPh": { fr: "Lien interne (ex : /#evenements) — optionnel", en: "Internal link (e.g. /#evenements) — optional" },
+  "adm.bLinkPh": { fr: "Lien interne (ex : /#evenements), optionnel", en: "Internal link (e.g. /#evenements), optional" },
   "adm.bLinkAria": { fr: "Lien de l'annonce", en: "Announcement link" },
   "adm.bSend": { fr: "📣 Envoyer à tous les membres", en: "📣 Send to all members" },
   "adm.bSending": { fr: "Envoi…", en: "Sending…" },
@@ -522,7 +522,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "nf.sub": { fr: "Ce quartier n'existe pas… ou plus. Retournez à l'accueil pour retrouver vos marques.", en: "This neighborhood doesn't exist… anymore. Head back home to find your way." },
   "nf.back": { fr: "Retour à Tadaa", en: "Back to Tadaa" },
 
-  // Admin — catalogue
+  // Admin - catalogue
   "adm.catalog": { fr: "🗂️ Catalogue", en: "🗂️ Catalog" },
   "adm.catKind": { fr: "Type", en: "Type" },
   "adm.catItems": { fr: "{n} élément(s)", en: "{n} item(s)" },

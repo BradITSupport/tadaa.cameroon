@@ -5,7 +5,7 @@ import { rateLimit, clientIp } from "@/lib/ratelimit";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: Request) {
-  // 10 inscriptions / heure par IP — anti remplissage de la table subs
+  // 10 inscriptions / heure par IP, anti remplissage de la table subs
   if (!rateLimit(`news:${clientIp(req)}`, 10, 60 * 60_000)) {
     return NextResponse.json({ error: "Trop de tentatives. Réessayez plus tard." }, { status: 429 });
   }
