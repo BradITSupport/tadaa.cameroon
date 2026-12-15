@@ -524,7 +524,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "adm.catItems": { fr: "{n} élément(s)", en: "{n} item(s)" },
   "adm.catEdit": { fr: "Modifier", en: "Edit" },
   "adm.catDel": { fr: "Supprimer", en: "Delete" },
-  "adm.catJsonPh": { fr: "JSON de l'élément (champ \"id\" requis)…", en: "Item JSON (\"id\" field required)…" },
+  "adm.catJsonPh": { fr: "JSON de l'élément (champ \"id\" requis ; \"text\" pour le ticker)…", en: "Item JSON (\"id\" field required; \"text\" for ticker)…" },
   "adm.catSave": { fr: "💾 Enregistrer dans le catalogue", en: "💾 Save to catalog" },
   "adm.catNew": { fr: "＋ Nouvel élément", en: "＋ New item" },
   "adm.catOk": { fr: "Catalogue mis à jour ✓", en: "Catalog updated ✓" },

@@ -1,20 +1,22 @@
 import { getDb } from "./db";
-import type { Artisan, Restaurant, EventItem, Pro } from "./data";
+import type { Artisan, Category, Restaurant, EventItem, Pro } from "./data";
 
-export type CatalogKind = "artisan" | "resto" | "event" | "pro";
-export const CATALOG_KINDS: CatalogKind[] = ["artisan", "resto", "event", "pro"];
+export type CatalogKind = "artisan" | "resto" | "event" | "pro" | "cat" | "ticker";
+export const CATALOG_KINDS: CatalogKind[] = ["artisan", "resto", "event", "pro", "cat", "ticker"];
 
 export type Catalog = {
   artisans: Artisan[];
   restaurants: Restaurant[];
   events: EventItem[];
   pros: Pro[];
+  categories: Category[];
+  ticker: string[];
 };
 
 /** Catalogue complet depuis la base (seedé depuis lib/data.ts). */
 export function getCatalog(): Catalog {
   const rows = getDb().prepare("SELECT kind, data FROM catalog").all() as { kind: string; data: string }[];
-  const cat: Catalog = { artisans: [], restaurants: [], events: [], pros: [] };
+  const cat: Catalog = { artisans: [], restaurants: [], events: [], pros: [], categories: [], ticker: [] };
   for (const r of rows) {
     try {
       const item = JSON.parse(r.data);
@@ -22,6 +24,8 @@ export function getCatalog(): Catalog {
       else if (r.kind === "resto") cat.restaurants.push(item);
       else if (r.kind === "event") cat.events.push(item);
       else if (r.kind === "pro") cat.pros.push(item);
+      else if (r.kind === "cat") cat.categories.push(item);
+      else if (r.kind === "ticker") cat.ticker.push(typeof item === "string" ? item : item?.text ?? "");
     } catch { /* ligne corrompue : ignorée */ }
   }
   return cat;

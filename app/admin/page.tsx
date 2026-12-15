@@ -33,7 +33,7 @@ export default function AdminPage() {
   const [bLink, setBLink] = useState("");
   const [bBusy, setBBusy] = useState(false);
   const [bMsg, setBMsg] = useState("");
-  const [catKind, setCatKind] = useState<"artisan" | "resto" | "event" | "pro">("artisan");
+  const [catKind, setCatKind] = useState<"artisan" | "resto" | "event" | "pro" | "cat" | "ticker">("artisan");
   const [catItems, setCatItems] = useState<{ id: string; data: Record<string, unknown> }[]>([]);
   const [catJson, setCatJson] = useState("");
   const [catMsg, setCatMsg] = useState("");
@@ -367,18 +367,18 @@ export default function AdminPage() {
           <div className="mini-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <span className="mc-sub" style={{ fontWeight: 800 }}>{t("adm.catKind")} :</span>
-              {(["artisan", "resto", "event", "pro"] as const).map((k) => (
+              {(["artisan", "resto", "event", "pro", "cat", "ticker"] as const).map((k) => (
                 <button
                   key={k}
                   className={`btn btn-sm ${catKind === k ? "btn-primary" : "btn-ghost"}`}
                   onClick={() => { setCatKind(k); setCatJson(""); setCatMsg(""); }}
-                >{k === "artisan" ? "Artisans" : k === "resto" ? "Cuisine" : k === "event" ? "Événements" : "Pros"}</button>
+                >{({ artisan: "Artisans", resto: "Cuisine", event: "Événements", pro: "Pros", cat: "Catégories", ticker: "Ticker" } as Record<string, string>)[k]}</button>
               ))}
               <span className="mc-sub">{t("adm.catItems", { n: String(catItems.length) })}</span>
             </div>
             <div style={{ maxHeight: 220, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6 }}>
               {catItems.map((it) => {
-                const label = String(it.data.name ?? it.data.title ?? it.id);
+                const label = String(it.data.name ?? it.data.title ?? it.data.text ?? it.id);
                 const sub = String(it.data.craft ?? it.data.cuisine ?? it.data.job ?? it.data.tag ?? "");
                 return (
                   <div key={it.id} className="mc-top" style={{ gap: 8 }}>

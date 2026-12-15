@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ARTISANS, RESTAURANTS, EVENTS, PROS } from "./data";
+import { ARTISANS, CATEGORIES, EVENTS, PROS, RESTAURANTS, TICKER_ITEMS } from "./data";
 
 // Hydrate les tableaux catalogue (artisans, restos, événements, pros) depuis
 // /api/catalog — le contenu est géré par l'admin en base. Les tableaux de
@@ -13,13 +13,15 @@ export function useCatalog() {
     fetch("/api/catalog")
       .then((r) => r.json())
       .then((d) => {
-        const apply = (arr: { id: string }[], items: unknown) => {
-          if (Array.isArray(items)) arr.splice(0, arr.length, ...(items as { id: string }[]));
+        const apply = (arr: unknown[], items: unknown) => {
+          if (Array.isArray(items)) arr.splice(0, arr.length, ...items);
         };
         apply(ARTISANS, d?.artisans);
         apply(RESTAURANTS, d?.restaurants);
         apply(EVENTS, d?.events);
         apply(PROS, d?.pros);
+        apply(CATEGORIES, d?.categories);
+        apply(TICKER_ITEMS, d?.ticker);
         setTick((v) => v + 1);
       })
       .catch(() => {});
