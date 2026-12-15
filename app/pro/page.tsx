@@ -12,7 +12,7 @@ type User = { id: string; name: string; email: string; role?: string; pro_id?: s
 type Conv = { missionId: string; code: string; proId: string | null; status: string | null; msgCount: number; unread: number; lastBody: string | null; lastAt: string | null; proName: string; peerName: string };
 type Mission = {
   id: string; code: string; description: string; type?: string; creneau?: string;
-  date?: string; payMethod?: string; estimation?: number | null; status?: string; clientName?: string | null; createdAt: string;
+  date?: string; payMethod?: string; estimation?: number | null; status?: string; clientName?: string | null; proId?: string | null; open?: boolean; createdAt: string;
 };
 
 const STATUS_LABEL: Record<string, { key: string; cls: string }> = {
@@ -166,7 +166,7 @@ export default function ProPage() {
                     <div style={{ marginTop: 6, display: "flex", gap: 6, alignItems: "center" }}>
                       <button className="code-mini" title={t("miss.copyTitle")}
                         onClick={() => { navigator.clipboard?.writeText(m.code).catch(() => {}); }}>{m.code}</button>
-                      {!["annulee", "refusee"].includes(m.status ?? "ouverte") && (
+                      {!m.open && !["annulee", "refusee"].includes(m.status ?? "ouverte") && (
                         <button className="icon-btn" title={t("pp.contactClient", { name: m.clientName ?? t("pp.theClient") })}
                           aria-label={t("pp.contactClient", { name: t("pp.theClient") })}
                           onClick={() => setChat({ id: m.id, code: m.code, peer: m.clientName ?? t("pp.theClient") })}>💬</button>
@@ -174,12 +174,16 @@ export default function ProPage() {
                     </div>
                   </div>
                 </div>
-                {(m.status ?? "ouverte") === "ouverte" && (
+                {(m.status ?? "ouverte") === "ouverte" && (m.open ? (
+                  <div style={{ marginTop: 10 }}>
+                    <button className="btn btn-primary btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "acceptee")}>{t("pp.claim")}</button>
+                  </div>
+                ) : (
                   <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                     <button className="btn btn-primary btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "acceptee")}>{t("pp.accept")}</button>
                     <button className="btn btn-ghost btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "refusee")}>{t("pp.refuse")}</button>
                   </div>
-                )}
+                ))}
                 {m.status === "acceptee" && (
                   <div style={{ marginTop: 10 }}>
                     <button className="btn btn-ghost btn-sm" disabled={busy === m.id} onClick={() => setStatus(m.id, "terminee")}>{t("pp.doneMission")}</button>

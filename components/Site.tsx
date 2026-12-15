@@ -50,6 +50,7 @@ type MissionForm = {
   description: string;
   creneau: string;
   proId: string;
+  anyPro?: boolean;
   date: string;
   payMethod: string;
 };
@@ -1954,22 +1955,31 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
             <label htmlFor="w-date">{t("wiz.dateLabel")}</label>
             <input id="w-date" type="date" value={m.date} onChange={(e) => set({ date: e.target.value })} min={todayStr()} />
           </div>
+          <div className={`pro-choice${m.anyPro ? " on" : ""}`} onClick={() => set({ proId: "", anyPro: true })} role="button" tabIndex={0}
+            onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),set({ proId: "", anyPro: true }))}>
+            <div className="pro-ava" style={{ background: "linear-gradient(135deg,#E9C46A,#E76F51)" }}>🌐</div>
+            <div className="pc-info">
+              <b>{t("wiz.anyPro")}</b>
+              <span>{t("wiz.anyProSub")}</span>
+            </div>
+            {m.anyPro && <span style={{ color: "var(--sage)", fontWeight: 800 }}>✓</span>}
+          </div>
           {PROS.filter((p) => zone === "Tous" || ITEM_ZONE[p.id] === zone)
             .sort((a, b) => Number(b.id === m.proId) - Number(a.id === m.proId))
             .slice(0, 4).map((p) => (
-            <div key={p.id} className={`pro-choice${m.proId === p.id ? " on" : ""}`} onClick={() => set({ proId: p.id })} role="button" tabIndex={0}
-              onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),set({ proId: p.id }))}>
+            <div key={p.id} className={`pro-choice${m.proId === p.id && !m.anyPro ? " on" : ""}`} onClick={() => set({ proId: p.id, anyPro: false })} role="button" tabIndex={0}
+              onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),set({ proId: p.id, anyPro: false }))}>
               <div className="pro-ava" style={{ background: p.bg }}>{p.emoji}</div>
               <div className="pc-info">
                 <b>{p.name} · {dt(p.job, lang)}</b>
                 <span><Stars rating={p.rating} /> {p.rating} · {t("wiz.fromPrice")} {formatFCFA(p.priceFrom, lang)}</span>
               </div>
-              {m.proId === p.id && <span style={{ color: "var(--sage)", fontWeight: 800 }}>✓</span>}
+              {m.proId === p.id && !m.anyPro && <span style={{ color: "var(--sage)", fontWeight: 800 }}>✓</span>}
             </div>
           ))}
           <div className="wiz-nav">
             <button className="btn btn-ghost" onClick={() => setStep(0)}>{t("wiz.back")}</button>
-            <button className="btn btn-primary" disabled={!m.proId} onClick={() => setStep(2)}>{t("wiz.next")}</button>
+            <button className="btn btn-primary" disabled={!m.proId && !m.anyPro} onClick={() => setStep(2)}>{t("wiz.next")}</button>
           </div>
         </>
       )}
@@ -1982,7 +1992,7 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
             <div className="line"><span>{t("wiz.lMission")}</span><span style={{ textAlign: "right", maxWidth: 260 }}>{m.description.slice(0, 60)}{m.description.length > 60 ? "…" : ""}</span></div>
             <div className="line"><span>{t("wiz.lType")}</span><span>{MISSION_TYPES.find((mt) => mt.id === m.type) ? dt(MISSION_TYPES.find((mt) => mt.id === m.type)!.title, lang) : ""}</span></div>
             <div className="line"><span>{t("wiz.lSlot")}</span><span>{dt(m.creneau, lang)}</span></div>
-            <div className="line"><span>{t("wiz.lPro")}</span><span>{PROS.find((p) => p.id === m.proId)?.name}</span></div>
+            <div className="line"><span>{t("wiz.lPro")}</span><span>{m.anyPro ? t("wiz.anyProShort") : PROS.find((p) => p.id === m.proId)?.name}</span></div>
             <div className="line"><span>{t("wiz.lDate")}</span><span>{m.date || t("wiz.lAsap")}</span></div>
             <div className="line"><span>{t("wiz.lLabor")}</span><span>{formatFCFA(15000, lang)}</span></div>
             <div className="line"><span>{t("wiz.lCoef", { slot: dt(m.creneau, lang) })}</span><span>× {coefCreneau.toFixed(2).replace(".", ",")}</span></div>
