@@ -31,6 +31,33 @@ export function getCatalog(): Catalog {
   return cat;
 }
 
+/**
+ * Catalogue avec les notes recalculées depuis les avis utilisateurs.
+ * La note affichée = moyenne pondérée (note catalogue × nb avis catalogue
+ * + note utilisateurs × nb avis users) / total. Le compteur d'avis
+ * inclut les avis publiés.
+ */
+export function getCatalogLive(): Catalog {
+  const cat = getCatalog();
+  const rows = getDb().prepare(
+    "SELECT pro_id AS id, target_kind AS kind, COUNT(*) AS n, AVG(rating) AS avg FROM avis GROUP BY pro_id, target_kind"
+  ).all() as { id: string; kind: string; n: number; avg: number }[];
+  const stats = new Map(rows.map((r) => [`${r.kind}:${r.id}`, r]));
+  const apply = <T extends { id: string; rating: number; reviews: number }>(items: T[], kind: string) => {
+    for (const it of items) {
+      const s = stats.get(`${kind}:${it.id}`);
+      if (!s || s.n <= 0) continue;
+      const total = it.reviews + s.n;
+      it.rating = Math.round(((it.rating * it.reviews + s.avg * s.n) / total) * 10) / 10;
+      it.reviews = total;
+    }
+  };
+  apply(cat.artisans, "artisan");
+  apply(cat.restaurants, "resto");
+  apply(cat.pros, "pro");
+  return cat;
+}
+
 /** Un item du catalogue (pour validation serveur). */
 export function catalogItem<T = Record<string, unknown>>(kind: CatalogKind, id: string): T | null {
   const row = getDb().prepare("SELECT data FROM catalog WHERE kind = ? AND id = ?").get(kind, id) as { data: string } | undefined;
