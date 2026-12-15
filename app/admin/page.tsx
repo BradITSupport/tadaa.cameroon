@@ -27,6 +27,61 @@ function avisTargetName(a: { pro_id: string; target_kind?: string }) {
   return PROS.find((p) => p.id === a.pro_id)?.name ?? a.pro_id;
 }
 
+type CatKind = "artisan" | "resto" | "event" | "pro" | "cat" | "ticker";
+type FieldDef = { key: string; label: string; type?: "text" | "number" | "textarea" | "select" | "csv"; options?: string[] };
+
+// Schéma du formulaire catalogue : un champ par propriété connue.
+// "csv" = liste séparée par des virgules stockée en tableau.
+const CAT_FIELDS: Record<CatKind, FieldDef[]> = {
+  artisan: [
+    { key: "id", label: "ID" }, { key: "name", label: "Nom" }, { key: "craft", label: "Métier" },
+    { key: "emoji", label: "Emoji" }, { key: "desc", label: "Description", type: "textarea" },
+    { key: "price", label: "Prix", type: "number" }, { key: "priceLabel", label: "Étiquette prix" },
+    { key: "rating", label: "Note", type: "number" }, { key: "reviews", label: "Nb avis", type: "number" },
+    { key: "bg", label: "Dégradé CSS" },
+  ],
+  resto: [
+    { key: "id", label: "ID" }, { key: "name", label: "Nom" }, { key: "cuisine", label: "Type de cuisine" },
+    { key: "emoji", label: "Emoji" }, { key: "dish", label: "Plat du jour" },
+    { key: "dishPrice", label: "Prix du jour", type: "number" }, { key: "open", label: "Horaires" },
+    { key: "rating", label: "Note", type: "number" }, { key: "reviews", label: "Nb avis", type: "number" },
+    { key: "bg", label: "Dégradé CSS" },
+  ],
+  event: [
+    { key: "id", label: "ID" }, { key: "title", label: "Titre" }, { key: "emoji", label: "Emoji" },
+    { key: "day", label: "Jour" }, { key: "month", label: "Mois" }, { key: "time", label: "Horaire" },
+    { key: "where", label: "Lieu" }, { key: "tag", label: "Badge" },
+    { key: "tagType", label: "Type", type: "select", options: ["free", "pay", "event"] },
+    { key: "price", label: "Prix affiché" }, { key: "going", label: "Participants", type: "number" },
+    { key: "bg", label: "Dégradé CSS" },
+  ],
+  pro: [
+    { key: "id", label: "ID" }, { key: "name", label: "Nom" }, { key: "job", label: "Métier" },
+    { key: "emoji", label: "Emoji" }, { key: "years", label: "Années exp.", type: "number" },
+    { key: "priceFrom", label: "À partir de (FCFA)", type: "number" },
+    { key: "rating", label: "Note", type: "number" }, { key: "reviews", label: "Nb avis", type: "number" },
+    { key: "badges", label: "Badges (virgules)", type: "csv" },
+    { key: "services", label: "Prestations (virgules)", type: "csv" },
+    { key: "bg", label: "Dégradé CSS" },
+  ],
+  cat: [
+    { key: "id", label: "ID (ancre)" }, { key: "emoji", label: "Emoji" },
+    { key: "title", label: "Titre" }, { key: "desc", label: "Description" },
+    { key: "cls", label: "Classe CSS", type: "select", options: ["cat-artisans", "cat-cuisine", "cat-events", "cat-services"] },
+    { key: "href", label: "Lien" },
+  ],
+  ticker: [{ key: "id", label: "ID" }, { key: "text", label: "Message", type: "textarea" }],
+};
+
+const CAT_DEFAULTS: Record<CatKind, Record<string, unknown>> = {
+  artisan: { id: "", name: "", craft: "", emoji: "🧺", desc: "", price: 0, priceLabel: "", rating: 5, reviews: 0, bg: "linear-gradient(135deg,#FBE3EA,#F2A7B8)" },
+  resto: { id: "", name: "", cuisine: "", emoji: "🍛", dish: "", dishPrice: 0, open: "", rating: 5, reviews: 0, bg: "linear-gradient(135deg,#F7DC9A,#F4A261)" },
+  event: { id: "", title: "", emoji: "🎉", bg: "linear-gradient(135deg,#FBE3EA,#E76F51)", day: "1", month: "Jan", time: "", where: "", tag: "", tagType: "free", price: "", going: 0 },
+  pro: { id: "", name: "", job: "", emoji: "🛠️", years: 1, priceFrom: 0, rating: 5, reviews: 0, badges: [], services: [], bg: "linear-gradient(135deg,#DCEAF7,#8FB8DE)" },
+  cat: { id: "", emoji: "✨", title: "", desc: "", cls: "cat-artisans", href: "#" },
+  ticker: { id: "", text: "" },
+};
+
 export default function AdminPage() {
   const { t, lang } = useLang();
   useCatalog();
@@ -41,9 +96,11 @@ export default function AdminPage() {
   const [bLink, setBLink] = useState("");
   const [bBusy, setBBusy] = useState(false);
   const [bMsg, setBMsg] = useState("");
-  const [catKind, setCatKind] = useState<"artisan" | "resto" | "event" | "pro" | "cat" | "ticker">("artisan");
+  const [catKind, setCatKind] = useState<CatKind>("artisan");
   const [catItems, setCatItems] = useState<{ id: string; data: Record<string, unknown> }[]>([]);
   const [catJson, setCatJson] = useState("");
+  const [catForm, setCatForm] = useState<Record<string, unknown> | null>(null);
+  const [catMode, setCatMode] = useState<"form" | "json">("form");
   const [catMsg, setCatMsg] = useState("");
   const [catBusy, setCatBusy] = useState(false);
 
@@ -100,8 +157,22 @@ export default function AdminPage() {
     setCatBusy(true); setCatMsg("");
     try {
       let parsed: Record<string, unknown>;
-      try { parsed = JSON.parse(catJson); } catch { setCatMsg(t("adm.catErr")); return; }
-      const id = typeof parsed.id === "string" ? parsed.id : "";
+      if (catMode === "json") {
+        try { parsed = JSON.parse(catJson); } catch { setCatMsg(t("adm.catErr")); return; }
+      } else {
+        // Construit l'objet depuis le formulaire (champs connus + conservation
+        // des propriétés supplémentaires déjà présentes)
+        parsed = { ...(catForm ?? {}) };
+        for (const f of CAT_FIELDS[catKind]) {
+          const v = parsed[f.key];
+          if (f.type === "number") parsed[f.key] = typeof v === "number" ? v : Number(v) || 0;
+          else if (f.type === "csv") parsed[f.key] = typeof v === "string"
+            ? v.split(",").map((s) => s.trim()).filter(Boolean)
+            : Array.isArray(v) ? v : [];
+          else if (v === undefined || v === null) parsed[f.key] = "";
+        }
+      }
+      const id = typeof parsed.id === "string" ? parsed.id.trim() : "";
       if (!id) { setCatMsg(t("adm.catErr")); return; }
       const res = await fetch("/api/admin/catalog", {
         method: "POST",
@@ -111,6 +182,7 @@ export default function AdminPage() {
       setCatMsg(res.ok ? t("adm.catOk") : t("adm.catErr"));
       if (res.ok) {
         setCatJson("");
+        setCatForm(null);
         const d = await fetch("/api/admin/catalog").then((r) => r.json());
         setCatItems((d?.items ?? [])
           .filter((r: { kind?: string }) => r.kind === catKind)
@@ -402,7 +474,7 @@ export default function AdminPage() {
                 <button
                   key={k}
                   className={`btn btn-sm ${catKind === k ? "btn-primary" : "btn-ghost"}`}
-                  onClick={() => { setCatKind(k); setCatJson(""); setCatMsg(""); }}
+                  onClick={() => { setCatKind(k); setCatJson(""); setCatForm(null); setCatMode("form"); setCatMsg(""); }}
                 >{({ artisan: "Artisans", resto: "Cuisine", event: "Événements", pro: "Pros", cat: "Catégories", ticker: "Ticker" } as Record<string, string>)[k]}</button>
               ))}
               <span className="mc-sub">{t("adm.catItems", { n: String(catItems.length) })}</span>
@@ -417,20 +489,56 @@ export default function AdminPage() {
                       <b style={{ fontSize: 13 }}>{label}</b>
                       <div className="mc-sub" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.id}{sub ? ` · ${sub}` : ""}</div>
                     </div>
-                    <button className="icon-btn" title={t("adm.catEdit")} onClick={() => setCatJson(JSON.stringify(it.data, null, 2))}>✏️</button>
+                    <button className="icon-btn" title={t("adm.catEdit")} onClick={() => { setCatForm({ ...it.data }); setCatJson(JSON.stringify(it.data, null, 2)); setCatMode("form"); setCatMsg(""); }}>✏️</button>
                     <button className="icon-btn" title={t("adm.catDel")} onClick={() => deleteCatalogItem(it.id)}>🗑️</button>
                   </div>
                 );
               })}
             </div>
-            <textarea
-              value={catJson} onChange={(e) => setCatJson(e.target.value)} rows={5}
-              placeholder={catJson ? "" : t("adm.catJsonPh")}
-              style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 12px 'Nunito', monospace", background: "var(--cream)", color: "var(--ink)", resize: "vertical" }}
-            />
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <button className={`btn btn-sm ${catMode === "form" ? "btn-primary" : "btn-ghost"}`} onClick={() => setCatMode("form")}>{t("adm.catModeForm")}</button>
+              <button className={`btn btn-sm ${catMode === "json" ? "btn-primary" : "btn-ghost"}`} onClick={() => { setCatMode("json"); if (catForm) setCatJson(JSON.stringify(catForm, null, 2)); }}>{t("adm.catModeJson")}</button>
+              {!catForm && catMode === "form" && (
+                <button className="btn btn-ghost btn-sm" onClick={() => setCatForm({ ...CAT_DEFAULTS[catKind] })}>{t("adm.catNew")}</button>
+              )}
+            </div>
+            {catMode === "form" ? (catForm ? (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", gap: 8 }}>
+                {CAT_FIELDS[catKind].map((f) => {
+                  const v = catForm[f.key];
+                  const display = f.type === "csv" && Array.isArray(v) ? v.join(", ") : v ?? "";
+                  const inputStyle = { padding: "8px 10px", borderRadius: 10, border: "2px solid var(--line)", font: "600 13px 'Nunito'", background: "var(--card)", color: "var(--ink)" };
+                  return (
+                    <label key={f.key} style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12, fontWeight: 800, color: "var(--ink-soft, #666)" }}>
+                      {f.label}
+                      {f.type === "textarea" ? (
+                        <textarea rows={2} value={String(display)} style={{ ...inputStyle, resize: "vertical" }}
+                          onChange={(e) => setCatForm((p) => p && { ...p, [f.key]: e.target.value })} />
+                      ) : f.type === "select" ? (
+                        <select value={String(display)} style={inputStyle}
+                          onChange={(e) => setCatForm((p) => p && { ...p, [f.key]: e.target.value })}>
+                          {(f.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
+                        </select>
+                      ) : (
+                        <input type={f.type === "number" ? "number" : "text"} value={String(display)} style={inputStyle}
+                          onChange={(e) => setCatForm((p) => p && { ...p, [f.key]: f.type === "number" ? Number(e.target.value) : e.target.value })} />
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="mc-sub">{t("adm.catPick")}</p>
+            )) : (
+              <textarea
+                value={catJson} onChange={(e) => setCatJson(e.target.value)} rows={5}
+                placeholder={catJson ? "" : t("adm.catJsonPh")}
+                style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 12px 'Nunito', monospace", background: "var(--cream)", color: "var(--ink)", resize: "vertical" }}
+              />
+            )}
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <button className="btn btn-primary btn-sm" disabled={catBusy || !catJson.trim()} onClick={saveCatalogItem}>
-                {catBusy ? "…" : catJson.trim() ? t("adm.catSave") : t("adm.catNew")}
+              <button className="btn btn-primary btn-sm" disabled={catBusy || (catMode === "form" ? !catForm : !catJson.trim())} onClick={saveCatalogItem}>
+                {catBusy ? "…" : catMode === "form" ? (catForm ? t("adm.catSave") : t("adm.catPick")) : (catJson.trim() ? t("adm.catSave") : t("adm.catNew"))}
               </button>
               {catMsg && <span className="mc-sub" style={{ color: "var(--sage)", fontWeight: 800 }}>{catMsg}</span>}
             </div>
