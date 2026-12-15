@@ -481,6 +481,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "adm.guestShort": { fr: "inv.", en: "gst." },
   "adm.empty": { fr: "Aucun élément pour l'instant.", en: "Nothing here yet." },
   "adm.orderStatus": { fr: "Statut de la commande {id}", en: "Status of order {id}" },
+  "adm.missionStatus": { fr: "Statut de la mission {id}", en: "Status of mission {id}" },
   "adm.stEnvoyee": { fr: "Envoyée", en: "Sent" },
   "adm.stPreparee": { fr: "Préparée", en: "Preparing" },
   "adm.stLivree": { fr: "Livrée", en: "Delivered" },

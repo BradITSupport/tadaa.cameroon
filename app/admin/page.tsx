@@ -123,6 +123,17 @@ export default function AdminPage() {
     }
   };
 
+  const setMissionStatus = async (id: string, status: string) => {
+    const res = await fetch(`/api/missions/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      setData((prev) => prev && { ...prev, missions: prev.missions.map((m) => (m.id === id ? { ...m, status } : m)) });
+    }
+  };
+
   const setOrderStatus = async (id: string, status: string) => {
     const res = await fetch(`/api/admin/orders/${encodeURIComponent(id)}`, {
       method: "PATCH",
@@ -251,10 +262,22 @@ export default function AdminPage() {
           {data.missions.map((m) => (
             <div className="mini-card" key={m.id}>
               <div className="mc-top">
-                <div><b>{m.description}</b><div className="mc-sub">{m.user_name ?? t("adm.guest")} · {fmtDate(m.created_at)} · {m.pay_method ? dt(m.pay_method, lang) : ""}{m.status && m.status !== "ouverte" ? ` · ${m.status}` : ""}</div></div>
+                <div><b>{m.description}</b><div className="mc-sub">{m.user_name ?? t("adm.guest")} · {fmtDate(m.created_at)} · {m.pay_method ? dt(m.pay_method, lang) : ""}</div></div>
                 <div style={{ textAlign: "right", flex: "none" }}>
                   {m.estimation != null && <div className="price">{formatFCFA(m.estimation, lang)}</div>}
                   <div className="mc-sub">{m.code}</div>
+                  <select
+                    value={m.status ?? "ouverte"}
+                    onChange={(e) => setMissionStatus(m.id, e.target.value)}
+                    style={{ padding: "4px 8px", borderRadius: 8, border: "2px solid var(--line)", font: "700 12px 'Nunito'", background: "var(--card)", marginTop: 4 }}
+                    aria-label={t("adm.missionStatus", { id: m.code })}
+                  >
+                    <option value="ouverte">{t("page.stOuverte")}</option>
+                    <option value="acceptee">{t("page.stAcceptee")}</option>
+                    <option value="refusee">{t("page.stRefusee")}</option>
+                    <option value="terminee">{t("page.stTerminee")}</option>
+                    <option value="annulee">{t("page.stAnnulee")}</option>
+                  </select>
                 </div>
               </div>
             </div>
