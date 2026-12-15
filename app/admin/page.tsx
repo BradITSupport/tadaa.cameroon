@@ -14,7 +14,7 @@ type AdminData = {
   avis: { id: number; pro_id: string; target_kind?: string; rating: number; comment: string; created_at: string; user_name: string | null }[];
   orders: { id: string; items: string; total: number; status: string; created_at: string; user_name: string | null; user_email: string | null }[];
   reservations: { id: string; resto: string; date: string; slot: string; guests: number; status: string; created_at: string; user_name: string | null; user_email: string | null }[];
-  tickets: { id: string; event_id: string; title: string; day: string | null; month: string | null; time: string | null; where_: string | null; price: string | null; created_at: string; user_name: string | null; user_email: string | null }[];
+  tickets: { id: string; event_id: string; title: string; day: string | null; month: string | null; time: string | null; where_: string | null; price: string | null; status: string; created_at: string; user_name: string | null; user_email: string | null }[];
 };
 
 const ROLE_LABEL: Record<string, string> = { user: "adm.roleUser", pro: "adm.rolePro", admin: "adm.roleAdmin" };
@@ -222,6 +222,17 @@ export default function AdminPage() {
     });
     if (res.ok) {
       setData((prev) => prev && { ...prev, orders: prev.orders.map((o) => (o.id === id ? { ...o, status } : o)) });
+    }
+  };
+
+  const setTicketStatus = async (id: string, status: string) => {
+    const res = await fetch(`/api/admin/tickets/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      setData((prev) => prev && { ...prev, tickets: prev.tickets.map((tk) => (tk.id === id ? { ...tk, status } : tk)) });
     }
   };
 
@@ -436,6 +447,16 @@ export default function AdminPage() {
                 <div style={{ textAlign: "right", flex: "none" }}>
                   {tk.price && <div className="price">{tk.price}</div>}
                   <div className="mc-sub">{[tk.day, tk.month, tk.time].filter(Boolean).join(" ")}</div>
+                  <select
+                    value={tk.status ?? "valide"}
+                    onChange={(e) => setTicketStatus(tk.id, e.target.value)}
+                    style={{ padding: "4px 8px", borderRadius: 8, border: "2px solid var(--line)", font: "700 12px 'Nunito'", background: "var(--card)", marginTop: 4 }}
+                    aria-label={t("adm.tkStatus", { id: tk.id })}
+                  >
+                    <option value="valide">{t("adm.stValide")}</option>
+                    <option value="utilise">{t("adm.stUtilise")}</option>
+                    <option value="annule">{t("adm.stAnnule")}</option>
+                  </select>
                 </div>
               </div>
             </div>

@@ -37,7 +37,7 @@ export async function GET() {
      ORDER BY r.created_at DESC LIMIT 100`
   ).all();
   const ticketsList = db.prepare(
-    `SELECT t.id, t.event_id, t.title, t.day, t.month, t.time, t.where_, t.price, t.created_at, u.name AS user_name, u.email AS user_email
+    `SELECT t.id, t.event_id, t.title, t.day, t.month, t.time, t.where_, t.price, t.status, t.created_at, u.name AS user_name, u.email AS user_email
      FROM tickets t LEFT JOIN users u ON u.id = t.user_id
      ORDER BY t.created_at DESC LIMIT 100`
   ).all();

@@ -136,6 +136,7 @@ export function getDb(): DatabaseSync {
     "ALTER TABLE missions ADD COLUMN status TEXT NOT NULL DEFAULT 'ouverte'",
     "ALTER TABLE reservations ADD COLUMN status TEXT NOT NULL DEFAULT 'confirmee'",
     "ALTER TABLE avis ADD COLUMN target_kind TEXT NOT NULL DEFAULT 'pro'",
+    "ALTER TABLE tickets ADD COLUMN status TEXT NOT NULL DEFAULT 'valide'",
   ]) {
     try { db.exec(ddl); } catch { /* colonne déjà présente */ }
   }

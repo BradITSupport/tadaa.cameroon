@@ -36,6 +36,7 @@ export default function ComptePage() {
   const [missions, setMissions] = useState<Mission[]>([]);
   const [resas, setResas] = useState<Resa[]>([]);
   const [billets, setBillets] = useState<string[]>([]);
+  const [ticketStatus, setTicketStatus] = useState<Record<string, string>>({});
   const [favs, setFavs] = useState<string[]>([]);
   const [avis, setAvis] = useState<Avis[]>([]);
   const [user, setUser] = useState<User | null>(null);
@@ -93,9 +94,20 @@ export default function ComptePage() {
         }).catch(() => {});
         fetch("/api/tickets").then((r) => r.json()).then((d) => {
           const rows = Array.isArray(d?.tickets) ? d.tickets : [];
+          const statusMap: Record<string, string> = {};
+          const annulled = new Set<string>();
+          rows.forEach((t: { eventId?: string; status?: string }) => {
+            if (!t.eventId) return;
+            const st = t.status ?? "valide";
+            statusMap[t.eventId] = st;
+            if (st === "annule") annulled.add(t.eventId);
+          });
+          setTicketStatus(statusMap);
           setBillets((prev) => {
-            const s = new Set(prev);
-            rows.forEach((t: { eventId?: string }) => { if (t.eventId) s.add(t.eventId); });
+            const s = new Set(prev.filter((id) => !annulled.has(id)));
+            rows.forEach((t: { eventId?: string; status?: string }) => {
+              if (t.eventId && (t.status ?? "valide") !== "annule") s.add(t.eventId);
+            });
             return [...s];
           });
         }).catch(() => {});
@@ -203,6 +215,12 @@ export default function ComptePage() {
     en_attente: t("adm.stEnAttente"),
     confirmee: t("adm.stConfirmee"),
     annulee: t("adm.stAnnulee"),
+  };
+
+  const TICKET_STATUS: Record<string, string> = {
+    valide: t("page.ticketBadge"),
+    utilise: t("adm.stUtilise"),
+    annule: t("adm.stAnnule"),
   };
 
   const cancelResa = (id: string, resto: string) => {
@@ -397,7 +415,7 @@ export default function ComptePage() {
               <div className="mini-card" key={id}>
                 <div className="mc-top">
                   <div><b>{e.emoji} {dt(e.title, lang)}</b><div className="mc-sub">{e.day} {dt(e.month, lang)} · {e.time} · {dt(e.where, lang)}</div></div>
-                  <span className="badge">{t("page.ticketBadge")}</span>
+                  <span className={`badge${ticketStatus[id] === "annule" ? " refusee" : ""}`}>{TICKET_STATUS[ticketStatus[id] ?? "valide"] ?? t("page.ticketBadge")}</span>
                 </div>
               </div>
             );

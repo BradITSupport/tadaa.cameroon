@@ -10,11 +10,11 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Non connecté" }, { status: 401 });
   const rows = getDb().prepare(
     "SELECT * FROM tickets WHERE user_id = ? ORDER BY created_at DESC LIMIT 100"
-  ).all(user.id) as { id: string; event_id: string; title: string; day: string | null; month: string | null; time: string | null; where_: string | null; price: string | null; created_at: string }[];
+  ).all(user.id) as { id: string; event_id: string; title: string; day: string | null; month: string | null; time: string | null; where_: string | null; price: string | null; status: string; created_at: string }[];
   return NextResponse.json({
     tickets: rows.map((t) => ({
       id: t.id, eventId: t.event_id, title: t.title, day: t.day, month: t.month,
-      time: t.time, where: t.where_, price: t.price, createdAt: t.created_at,
+      time: t.time, where: t.where_, price: t.price, status: t.status ?? "valide", createdAt: t.created_at,
     })),
   });
 }
