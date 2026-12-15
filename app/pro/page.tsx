@@ -107,7 +107,7 @@ export default function ProPage() {
         <div className="wrap">
           <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>{t("pp.back")}</a>
           <div className="profile-card">
-            <div className="profile-ava" style={pro ? { background: pro.bg } : undefined}>{pro?.emoji ?? "🛠️"}</div>
+            <div className="profile-ava" style={pro ? { background: pro.bg } : undefined}>{pro?.img ? <img className="ava-img" src={pro.img} alt="" /> : (pro?.emoji ?? "🛠️")}</div>
             <div>
               <h1>{pro?.name ?? user.name} · {pro ? dt(pro.job, lang) : "Pro"}</h1>
               <p className="sub">{user.email} · {t("pp.verifiedSub")} · {pro ? t("pp.yearsExp", { n: String(pro.years) }) : t("pp.proPlan")}</p>

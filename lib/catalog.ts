@@ -1,8 +1,8 @@
 import { getDb } from "./db";
 import type { Artisan, Category, Restaurant, EventItem, Pro } from "./data";
 
-export type CatalogKind = "artisan" | "resto" | "event" | "pro" | "cat" | "ticker";
-export const CATALOG_KINDS: CatalogKind[] = ["artisan", "resto", "event", "pro", "cat", "ticker"];
+export type CatalogKind = "artisan" | "resto" | "event" | "pro" | "cat" | "ticker" | "article";
+export const CATALOG_KINDS: CatalogKind[] = ["artisan", "resto", "event", "pro", "cat", "ticker", "article"];
 
 export type Catalog = {
   artisans: Artisan[];
@@ -59,6 +59,22 @@ export function getCatalogLive(): Catalog {
 }
 
 /** Un item du catalogue (pour validation serveur). */
+import { ARTICLES, type Article } from "./articles";
+
+/** Articles de blog depuis la base (seedés depuis lib/articles.ts). */
+export function getArticles(): Article[] {
+  const rows = getDb().prepare("SELECT id, data FROM catalog WHERE kind = 'article' ORDER BY id").all() as { id: string; data: string }[];
+  if (rows.length === 0) return ARTICLES;
+  const out: Article[] = [];
+  for (const r of rows) {
+    try {
+      const a = JSON.parse(r.data) as Article;
+      out.push({ ...a, slug: a.slug || r.id });
+    } catch { /* ignoré */ }
+  }
+  return out.length ? out : ARTICLES;
+}
+
 export function catalogItem<T = Record<string, unknown>>(kind: CatalogKind, id: string): T | null {
   const row = getDb().prepare("SELECT data FROM catalog WHERE kind = ? AND id = ?").get(kind, id) as { data: string } | undefined;
   if (!row) return null;

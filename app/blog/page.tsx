@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ARTICLES } from "@/lib/articles";
+import { getArticles } from "@/lib/catalog";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "Le blog · Tadaa",
   description: "Conseils, recettes et bons plans du quartier.",
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const articles = getArticles();
   return (
     <>
       <section className="blog-hero">
@@ -18,7 +21,7 @@ export default function BlogPage() {
         </div>
       </section>
       <div className="wrap blog-grid">
-        {ARTICLES.map((a) => (
+        {articles.map((a) => (
           <Link key={a.slug} href={`/blog/${a.slug}`} className="blog-card" style={{ textDecoration: "none", color: "inherit", display: "block" }}>
             <div className="blog-img" style={{ background: a.bg }}>{a.emoji}</div>
             <div className="blog-body">

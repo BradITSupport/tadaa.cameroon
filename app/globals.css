@@ -1287,3 +1287,11 @@ html{scrollbar-width:none;-ms-overflow-style:none}
   .promo-copy p{max-width:34ch}
 }
 @media (prefers-reduced-motion:reduce){.promo-emoji{animation:none}}
+
+/* Photos catalogue : img personnalisée dans les avatars et heroes */
+.ava-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.rest-ava .ava-img,.pro-ava .ava-img{border-radius:inherit}
+.hero-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.pro-ava.lg .hero-img{border-radius:24px}
+.detail-emoji .hero-img{width:120px;height:120px;border-radius:24px}
+.promo-emoji .hero-img{width:100%;height:100%;object-fit:cover;border-radius:inherit}

@@ -27,7 +27,7 @@ function avisTargetName(a: { pro_id: string; target_kind?: string }) {
   return PROS.find((p) => p.id === a.pro_id)?.name ?? a.pro_id;
 }
 
-type CatKind = "artisan" | "resto" | "event" | "pro" | "cat" | "ticker";
+type CatKind = "artisan" | "resto" | "event" | "pro" | "cat" | "ticker" | "article";
 type FieldDef = { key: string; label: string; type?: "text" | "number" | "textarea" | "select" | "csv"; options?: string[] };
 
 // Schéma du formulaire catalogue : un champ par propriété connue.
@@ -39,6 +39,7 @@ const CAT_FIELDS: Record<CatKind, FieldDef[]> = {
     { key: "price", label: "Prix", type: "number" }, { key: "priceLabel", label: "Étiquette prix" },
     { key: "rating", label: "Note", type: "number" }, { key: "reviews", label: "Nb avis", type: "number" },
     { key: "bg", label: "Dégradé CSS" },
+    { key: "img", label: "Photo (URL, optionnel)" },
   ],
   resto: [
     { key: "id", label: "ID" }, { key: "name", label: "Nom" }, { key: "cuisine", label: "Type de cuisine" },
@@ -46,6 +47,7 @@ const CAT_FIELDS: Record<CatKind, FieldDef[]> = {
     { key: "dishPrice", label: "Prix du jour", type: "number" }, { key: "open", label: "Horaires" },
     { key: "rating", label: "Note", type: "number" }, { key: "reviews", label: "Nb avis", type: "number" },
     { key: "bg", label: "Dégradé CSS" },
+    { key: "img", label: "Photo (URL, optionnel)" },
   ],
   event: [
     { key: "id", label: "ID" }, { key: "title", label: "Titre" }, { key: "emoji", label: "Emoji" },
@@ -54,6 +56,7 @@ const CAT_FIELDS: Record<CatKind, FieldDef[]> = {
     { key: "tagType", label: "Type", type: "select", options: ["free", "pay", "event"] },
     { key: "price", label: "Prix affiché" }, { key: "going", label: "Participants", type: "number" },
     { key: "bg", label: "Dégradé CSS" },
+    { key: "img", label: "Photo (URL, optionnel)" },
   ],
   pro: [
     { key: "id", label: "ID" }, { key: "name", label: "Nom" }, { key: "job", label: "Métier" },
@@ -63,6 +66,7 @@ const CAT_FIELDS: Record<CatKind, FieldDef[]> = {
     { key: "badges", label: "Badges (virgules)", type: "csv" },
     { key: "services", label: "Prestations (virgules)", type: "csv" },
     { key: "bg", label: "Dégradé CSS" },
+    { key: "img", label: "Photo (URL, optionnel)" },
   ],
   cat: [
     { key: "id", label: "ID (ancre)" }, { key: "emoji", label: "Emoji" },
@@ -71,6 +75,8 @@ const CAT_FIELDS: Record<CatKind, FieldDef[]> = {
     { key: "href", label: "Lien" },
   ],
   ticker: [{ key: "id", label: "ID" }, { key: "text", label: "Message", type: "textarea" }],
+  // Article de blog : structure trop riche (sections, listes) → édition JSON uniquement.
+  article: [],
 };
 
 const CAT_DEFAULTS: Record<CatKind, Record<string, unknown>> = {
@@ -80,6 +86,7 @@ const CAT_DEFAULTS: Record<CatKind, Record<string, unknown>> = {
   pro: { id: "", name: "", job: "", emoji: "🛠️", years: 1, priceFrom: 0, rating: 5, reviews: 0, badges: [], services: [], bg: "linear-gradient(135deg,#DCEAF7,#8FB8DE)" },
   cat: { id: "", emoji: "✨", title: "", desc: "", cls: "cat-artisans", href: "#" },
   ticker: { id: "", text: "" },
+  article: {},
 };
 
 export default function AdminPage() {
@@ -172,7 +179,10 @@ export default function AdminPage() {
           else if (v === undefined || v === null) parsed[f.key] = "";
         }
       }
-      const id = typeof parsed.id === "string" ? parsed.id.trim() : "";
+      const id = typeof parsed.id === "string" && parsed.id.trim()
+        ? parsed.id.trim()
+        : catKind === "article" && typeof parsed.slug === "string" ? parsed.slug.trim() : "";
+      if (catKind === "article" && id && !parsed.id) parsed.id = id;
       if (!id) { setCatMsg(t("adm.catErr")); return; }
       const res = await fetch("/api/admin/catalog", {
         method: "POST",
@@ -247,6 +257,29 @@ export default function AdminPage() {
     }
   };
 
+  const exportTransactions = () => {
+    if (!data) return;
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = ["type,date,user,email,detail,montant_fcfa,statut,id"];
+    for (const o of data.orders) {
+      let items = "";
+      try { items = (JSON.parse(o.items) as { name?: string; qty?: number }[]).map((i) => `${i.qty ?? 1}x ${i.name}`).join(" | "); } catch {}
+      lines.push(["commande", o.created_at, o.user_name, o.user_email, items, o.total, o.status, o.id].map(esc).join(","));
+    }
+    for (const r of data.reservations) {
+      lines.push(["reservation", r.created_at, r.user_name, r.user_email, `${r.resto} ${r.date} ${r.slot} ${r.guests}p`, "", r.status ?? "", r.id].map(esc).join(","));
+    }
+    for (const tk of data.tickets) {
+      lines.push(["billet", tk.created_at, tk.user_name, tk.user_email, `${tk.title} ${tk.day ?? ""} ${tk.month ?? ""}`, tk.price ?? "", tk.status ?? "", tk.id].map(esc).join(","));
+    }
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "tadaa-transactions.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
   const deleteAvis = async (id: number) => {
     if (!window.confirm(t("adm.avisDelConfirm"))) return;
     const res = await fetch(`/api/admin/avis/${id}`, { method: "DELETE" });
@@ -304,9 +337,10 @@ export default function AdminPage() {
 
       <div className="wrap compte-grid">
         <div className="compte-col">
-          <div className="profile-meta" style={{ marginBottom: 24 }}>
+          <div className="profile-meta" style={{ marginBottom: 8 }}>
             {cards.map((c) => <span key={c.l}><b>{c.n}</b> {c.ico} {c.l}</span>)}
           </div>
+          <button className="btn btn-ghost btn-sm" style={{ marginBottom: 24 }} onClick={exportTransactions}>⬇ {t("adm.exportCsv")}</button>
 
           <h2>{t("adm.users")} ({data.users.length})</h2>
           {data.users.map((u) => {
@@ -491,12 +525,12 @@ export default function AdminPage() {
           <div className="mini-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <span className="mc-sub" style={{ fontWeight: 800 }}>{t("adm.catKind")} :</span>
-              {(["artisan", "resto", "event", "pro", "cat", "ticker"] as const).map((k) => (
+              {(["artisan", "resto", "event", "pro", "cat", "ticker", "article"] as const).map((k) => (
                 <button
                   key={k}
                   className={`btn btn-sm ${catKind === k ? "btn-primary" : "btn-ghost"}`}
-                  onClick={() => { setCatKind(k); setCatJson(""); setCatForm(null); setCatMode("form"); setCatMsg(""); }}
-                >{({ artisan: "Artisans", resto: "Cuisine", event: "Événements", pro: "Pros", cat: "Catégories", ticker: "Ticker" } as Record<string, string>)[k]}</button>
+                  onClick={() => { setCatKind(k); setCatJson(""); setCatForm(null); setCatMode(k === "article" ? "json" : "form"); setCatMsg(""); }}
+                >{({ artisan: "Artisans", resto: "Cuisine", event: "Événements", pro: "Pros", cat: "Catégories", ticker: "Ticker", article: "Blog" } as Record<string, string>)[k]}</button>
               ))}
               <span className="mc-sub">{t("adm.catItems", { n: String(catItems.length) })}</span>
             </div>
@@ -510,20 +544,30 @@ export default function AdminPage() {
                       <b style={{ fontSize: 13 }}>{label}</b>
                       <div className="mc-sub" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.id}{sub ? ` · ${sub}` : ""}</div>
                     </div>
-                    <button className="icon-btn" title={t("adm.catEdit")} onClick={() => { setCatForm({ ...it.data }); setCatJson(JSON.stringify(it.data, null, 2)); setCatMode("form"); setCatMsg(""); }}>✏️</button>
+                    <button className="icon-btn" title={t("adm.catEdit")} onClick={() => { setCatForm({ ...it.data }); setCatJson(JSON.stringify(it.data, null, 2)); setCatMode(catKind === "article" ? "json" : "form"); setCatMsg(""); }}>✏️</button>
                     <button className="icon-btn" title={t("adm.catDel")} onClick={() => deleteCatalogItem(it.id)}>🗑️</button>
                   </div>
                 );
               })}
             </div>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-              <button className={`btn btn-sm ${catMode === "form" ? "btn-primary" : "btn-ghost"}`} onClick={() => setCatMode("form")}>{t("adm.catModeForm")}</button>
-              <button className={`btn btn-sm ${catMode === "json" ? "btn-primary" : "btn-ghost"}`} onClick={() => { setCatMode("json"); if (catForm) setCatJson(JSON.stringify(catForm, null, 2)); }}>{t("adm.catModeJson")}</button>
-              {!catForm && catMode === "form" && (
+              {catKind !== "article" && (
+                <>
+                  <button className={`btn btn-sm ${catMode === "form" ? "btn-primary" : "btn-ghost"}`} onClick={() => setCatMode("form")}>{t("adm.catModeForm")}</button>
+                  <button className={`btn btn-sm ${catMode === "json" ? "btn-primary" : "btn-ghost"}`} onClick={() => { setCatMode("json"); if (catForm) setCatJson(JSON.stringify(catForm, null, 2)); }}>{t("adm.catModeJson")}</button>
+                </>
+              )}
+              {catKind !== "article" && !catForm && catMode === "form" && (
                 <button className="btn btn-ghost btn-sm" onClick={() => setCatForm({ ...CAT_DEFAULTS[catKind] })}>{t("adm.catNew")}</button>
               )}
             </div>
-            {catMode === "form" ? (catForm ? (
+            {catKind === "article" || catMode === "json" ? (
+              <textarea
+                value={catJson} onChange={(e) => setCatJson(e.target.value)} rows={5}
+                placeholder={catJson ? "" : t("adm.catJsonPh")}
+                style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 12px 'Nunito', monospace", background: "var(--cream)", color: "var(--ink)", resize: "vertical" }}
+              />
+            ) : catForm ? (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", gap: 8 }}>
                 {CAT_FIELDS[catKind].map((f) => {
                   const v = catForm[f.key];
@@ -550,12 +594,6 @@ export default function AdminPage() {
               </div>
             ) : (
               <p className="mc-sub">{t("adm.catPick")}</p>
-            )) : (
-              <textarea
-                value={catJson} onChange={(e) => setCatJson(e.target.value)} rows={5}
-                placeholder={catJson ? "" : t("adm.catJsonPh")}
-                style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 12px 'Nunito', monospace", background: "var(--cream)", color: "var(--ink)", resize: "vertical" }}
-              />
             )}
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <button className="btn btn-primary btn-sm" disabled={catBusy || (catMode === "form" ? !catForm : !catJson.trim())} onClick={saveCatalogItem}>

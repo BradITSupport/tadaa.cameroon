@@ -498,6 +498,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "adm.stValide": { fr: "Validé", en: "Valid" },
   "adm.stUtilise": { fr: "Utilisé", en: "Used" },
   "adm.stAnnule": { fr: "Annulé", en: "Cancelled" },
+  "adm.exportCsv": { fr: "Exporter les transactions (CSV)", en: "Export transactions (CSV)" },
   "adm.anonymous": { fr: "Anonyme", en: "Anonymous" },
   "adm.roleUser": { fr: "Membre", en: "Member" },
   "adm.rolePro": { fr: "Pro", en: "Pro" },

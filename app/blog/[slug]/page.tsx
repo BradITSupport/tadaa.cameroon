@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ARTICLES, getArticle } from "@/lib/articles";
+import { getArticles } from "@/lib/catalog";
 
-export function generateStaticParams() {
-  return ARTICLES.map((a) => ({ slug: a.slug }));
+export const instant = false;
+
+export async function generateStaticParams() {
+  return getArticles().map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const articles = getArticles();
+  const article = articles.find((a) => a.slug === slug);
   if (!article) return { title: "Article introuvable · Tadaa" };
   return {
     title: `${article.title} · Tadaa`,
@@ -19,10 +22,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const articles = getArticles();
+  const article = articles.find((a) => a.slug === slug);
   if (!article) notFound();
 
-  const others = ARTICLES.filter((a) => a.slug !== slug).slice(0, 2);
+  const others = articles.filter((a) => a.slug !== slug).slice(0, 2);
 
   return (
     <>

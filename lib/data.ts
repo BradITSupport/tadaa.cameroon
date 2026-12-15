@@ -22,7 +22,7 @@ export const TICKER_ITEMS = [
 // ---------- Artisans ----------
 export type Artisan = {
   id: string; name: string; craft: string; price: number; priceLabel: string;
-  rating: number; reviews: number; emoji: string; bg: string; desc: string;
+  rating: number; reviews: number; emoji: string; bg: string; desc: string; img?: string;
 };
 export const ARTISANS: Artisan[] = [
   { id: 'a1', name: 'Atelier Koki', craft: 'Céramique', price: 4500, priceLabel: 'dès 4 500 FCFA', rating: 4.9, reviews: 128, emoji: '🏺', bg: 'linear-gradient(135deg,#FBE3EA,#F2A7B8)', desc: 'Poteries et vases cuits au feu de bois' },
@@ -36,7 +36,7 @@ export const ARTISANS: Artisan[] = [
 // ---------- Restaurants ----------
 export type Restaurant = {
   id: string; name: string; cuisine: string; rating: number; reviews: number;
-  emoji: string; bg: string; dish: string; dishPrice: number; open: string;
+  emoji: string; bg: string; dish: string; dishPrice: number; open: string; img?: string;
 };
 export const RESTAURANTS: Restaurant[] = [
   { id: 'r1', name: 'Chez Mama', cuisine: 'Camerounaise · style', rating: 4.8, reviews: 342, emoji: '🍛', bg: 'linear-gradient(135deg,#F7DC9A,#F4A261)', dish: 'Ndolé + poulet DG', dishPrice: 3500, open: '11h-22h' },
@@ -48,7 +48,7 @@ export const RESTAURANTS: Restaurant[] = [
 // ---------- Événements ----------
 export type EventItem = {
   id: string; title: string; emoji: string; bg: string; day: string; month: string;
-  time: string; where: string; tag: string; tagType: 'free' | 'pay' | 'event';
+  time: string; where: string; tag: string; tagType: 'free' | 'pay' | 'event'; img?: string;
   price?: string; going: number;
 };
 export const EVENTS: EventItem[] = [
@@ -63,7 +63,7 @@ export const EVENTS: EventItem[] = [
 // ---------- Pros à domicile ----------
 export type Pro = {
   id: string; name: string; job: string; rating: number; reviews: number;
-  emoji: string; bg: string; years: number; priceFrom: number; badges: string[];
+  emoji: string; bg: string; years: number; priceFrom: number; badges: string[]; img?: string;
   services: string[];
 };
 export const PROS: Pro[] = [

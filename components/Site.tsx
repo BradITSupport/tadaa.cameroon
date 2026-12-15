@@ -1041,7 +1041,7 @@ export default function Site() {
             <h2>{t("resv.title", { name: resto.name })}</h2>
             <p className="sub">{dt(resto.cuisine, lang)} · {resto.open}</p>
             <div className="resto-info">
-              <div className="rest-ava" style={{ background: resto.bg }}>{resto.emoji}</div>
+              <div className="rest-ava" style={{ background: resto.bg }}>{resto.img ? <img className="ava-img" src={resto.img} alt="" /> : resto.emoji}</div>
               <div>
                 <b>{t("footer.menuOfDay")}</b>
                 <div className="card-meta">{dt(resto.dish, lang)} · {formatFCFA(resto.dishPrice, lang)}</div>
@@ -1498,7 +1498,7 @@ function PromoBanner({ onOpen }: { onOpen: (a: Artisan) => void }) {
     <div className="wrap">
       <aside className="promo-banner" aria-label={t("promo.eyebrow")}>
         <div className="promo-visual" style={{ background: artisan.bg }} aria-hidden="true">
-          <span className="promo-emoji">{artisan.emoji}</span>
+          <span className="promo-emoji">{artisan.img ? <img className="hero-img" src={artisan.img} alt="" /> : artisan.emoji}</span>
         </div>
         <div className="promo-copy">
           <span className="promo-eyebrow">{t("promo.eyebrow")}</span>
@@ -1618,7 +1618,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
             <article className="card reveal" key={a.id} style={{ "--rd": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties}>
               <div className="card-img" style={{ background: a.bg }} onClick={() => onOpen(a)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`https://picsum.photos/seed/tadaa-${a.id}/640/480`} alt={a.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                <img src={a.img || `https://picsum.photos/seed/tadaa-${a.id}/640/480`} alt={a.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                 <span className="emoji-badge" aria-hidden="true">{a.emoji}</span>
                 <Heart on={favs.has(a.id)} onClick={() => onFav(a.id)} />
                 <button
@@ -1662,7 +1662,7 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
           {!loading && restaurants.map((r, i) => (
             <article className="rest-card reveal" key={r.id} style={{ "--rd": `${Math.min(i, 8) * 70}ms` } as React.CSSProperties}>
               <div className="rest-head">
-                <div className="rest-ava" style={{ background: r.bg }} role="button" tabIndex={0} onClick={() => onOpen(r)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onOpen(r))} aria-label={`Voir ${r.name}`}>{r.emoji}</div>
+                <div className="rest-ava" style={{ background: r.bg }} role="button" tabIndex={0} onClick={() => onOpen(r)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onOpen(r))} aria-label={`Voir ${r.name}`}>{r.img ? <img className="ava-img" src={r.img} alt="" loading="lazy" /> : r.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(r)}>{r.name}</button></h3>
                   <div className="card-meta">{dt(r.cuisine, lang)}</div>
@@ -1783,7 +1783,7 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
           {!loading && pros.map((p, i) => (
             <article className="pro-card reveal" key={p.id} style={{ "--rd": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties}>
               <div className="pro-top">
-                <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onOpen(p))} aria-label={`Voir ${p.name}`}>{p.emoji}</div>
+                <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onOpen(p))} aria-label={`Voir ${p.name}`}>{p.img ? <img className="ava-img" src={p.img} alt="" loading="lazy" /> : p.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(p)}>{p.name}</button></h3>
                   <div className="card-meta">{dt(p.job, lang)} · <Stars rating={p.rating} /> ({p.reviews}){ITEM_ZONE[p.id] ? ` · 📍 ${dt(ITEM_ZONE[p.id], lang)}` : ""}</div>
@@ -1987,7 +1987,7 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
             .slice(0, 4).map((p) => (
             <div key={p.id} className={`pro-choice${m.proId === p.id && !m.anyPro ? " on" : ""}`} onClick={() => set({ proId: p.id, anyPro: false })} role="button" tabIndex={0}
               onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),set({ proId: p.id, anyPro: false }))}>
-              <div className="pro-ava" style={{ background: p.bg }}>{p.emoji}</div>
+              <div className="pro-ava" style={{ background: p.bg }}>{p.img ? <img className="ava-img" src={p.img} alt="" loading="lazy" /> : p.emoji}</div>
               <div className="pc-info">
                 <b>{p.name} · {dt(p.job, lang)}</b>
                 <span><Stars rating={p.rating} /> {p.rating} · {t("wiz.fromPrice")} {formatFCFA(p.priceFrom, lang)}</span>
@@ -2062,18 +2062,19 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
       {artisan && (
         <div className="detail-hero" style={{ background: artisan.bg }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`https://picsum.photos/seed/tadaa-${artisan.id}/800/400`} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+          <img src={artisan.img || `https://picsum.photos/seed/tadaa-${artisan.id}/800/400`} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} />
           <span className="emoji-badge" style={{ position: "absolute", bottom: 14, right: 14 }}>{artisan.emoji}</span>
         </div>
       )}
       {pro && (
         <div className="detail-hero" style={{ background: pro.bg }}>
-          <div className="pro-ava lg" style={{ background: "rgba(255,255,255,.25)" }}>{pro.emoji}</div>
+          <div className="pro-ava lg" style={{ background: "rgba(255,255,255,.25)" }}>{pro.img ? <img className="ava-img" src={pro.img} alt="" /> : pro.emoji}</div>
         </div>
       )}
       {event && (
         <div className="detail-hero" style={{ background: event.bg }}>
-          <div className="detail-date">
+          {event.img && <img src={event.img} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.9 }} />}
+          <div className="detail-date" style={{ position: "relative" }}>
             <b>{event.day}</b>
             <span>{dt(event.month, lang)}</span>
           </div>
@@ -2081,7 +2082,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
       )}
       {resto && (
         <div className="detail-hero" style={{ background: resto.bg }}>
-          <span className="detail-emoji">{resto.emoji}</span>
+          <span className="detail-emoji">{resto.img ? <img className="hero-img" src={resto.img} alt="" /> : resto.emoji}</span>
         </div>
       )}
 

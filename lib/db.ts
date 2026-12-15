@@ -3,6 +3,7 @@ import { randomBytes, scryptSync } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { ARTISANS, CATEGORIES, EVENTS, PROS, RESTAURANTS, TICKER_ITEMS } from "./data";
+import { ARTICLES } from "./articles";
 
 // Base SQLite locale : data/tadaa.db (créée au premier accès)
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -157,6 +158,7 @@ function seedCatalog(db: DatabaseSync) {
     ["artisan", ARTISANS], ["resto", RESTAURANTS], ["event", EVENTS], ["pro", PROS],
     ["cat", CATEGORIES],
     ["ticker", TICKER_ITEMS.map((text, i) => ({ id: `t${i + 1}`, text }))],
+    ["article", ARTICLES.map((a) => ({ ...a, id: a.slug }))],
   ] as const) {
     // Seed une seule fois par kind : les kinds ajoutés après coup se remplissent
     // sans toucher aux données gérées par l'admin (même vidées).
