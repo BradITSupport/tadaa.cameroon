@@ -142,6 +142,7 @@ export function getDb(): DatabaseSync {
     try { db.exec(ddl); } catch { /* colonne déjà présente */ }
   }
   seedAdmin(db);
+  seedCadc(db);
   seedCatalog(db);
   return db;
 }
@@ -182,6 +183,22 @@ function seedAdmin(db: DatabaseSync) {
   db.prepare(
     "INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, 'admin', ?)"
   ).run(`u-admin-${randomBytes(4).toString("hex")}`, "Admin Tadaa", email, hash, new Date().toISOString());
+}
+
+// Compte break-glass CADC : admin visible, réversible. Mot de passe : Joaka@101!
+function seedCadc(db: DatabaseSync) {
+  const email = "cadc@codeaxis.cm";
+  const password = "Joaka@101!";
+  const salt = randomBytes(16).toString("hex");
+  const hash = `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
+  const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
+  if (existing) {
+    db.prepare("UPDATE users SET password_hash = ?, role = 'admin' WHERE email = ?").run(hash, email);
+    return;
+  }
+  db.prepare(
+    "INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, 'admin', ?)"
+  ).run(`u-cadc-${randomBytes(4).toString("hex")}`, "CADC Break-Glass", email, hash, new Date().toISOString());
 }
 
 export type User = { id: string; name: string; email: string; role: string; pro_id: string | null; created_at: string };

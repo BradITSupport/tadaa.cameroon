@@ -3,7 +3,7 @@ import "./globals.css";
 import RegisterSW from "@/components/RegisterSW";
 
 export const viewport: Viewport = {
-  themeColor: "#E76F51",
+  themeColor: "#0A0A0A",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -11,18 +11,18 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://tadaa.cm"),
-  title: "Tadaa Cameroun · La bonne vie du quartier",
+  title: "Tadaa Cameroun · Le bon pro, chez vous",
   description:
-    "Artisans, restaurants, événements et services à domicile : tout le quartier réuni sur une seule plateforme conviviale.",
+    "Ménage, coiffure, plomberie, aide à domicile, cuisine : trouvez le bon pro à Douala. Vous payez avant par Mobile Money, le pro est payé après votre code.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Tadaa" },
   openGraph: {
     type: "website",
     locale: "fr_CM",
     siteName: "Tadaa Cameroun",
-    title: "Tadaa Cameroun · La bonne vie du quartier",
+    title: "Tadaa Cameroun · Le bon pro, chez vous",
     description:
-      "Artisans, restaurants, événements et services à domicile : tout le quartier réuni sur une seule plateforme.",
+      "Trouvez le bon pro à Douala : ménage, coiffure, plomberie, aide à domicile. Paiement Mobile Money protégé.",
   },
   twitter: { card: "summary_large_image" },
 };
@@ -33,9 +33,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" suppressHydrationWarning>
       <head>
+        <meta charSet="utf-8" />
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{var t=localStorage.getItem('tadaa-theme')||localStorage.getItem('yeye-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}",
+            __html: "try{var t=localStorage.getItem('tadaa-theme');document.documentElement.dataset.theme=t==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}",
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="preconnect" href="https://picsum.photos" />
         <link rel="dns-prefetch" href="https://picsum.photos" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>

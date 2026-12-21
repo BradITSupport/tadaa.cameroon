@@ -10,6 +10,8 @@ import {
 } from "@/lib/data";
 import Stars from "@/components/Stars";
 import AuthModal from "@/components/AuthModal";
+import SplashScreen from "@/components/SplashScreen";
+import ScrollEffects from "@/components/ScrollEffects";
 import { useLang, initLang } from "@/lib/i18n";
 import { dt, dtAll } from "@/lib/i18n-data";
 import { useCatalog } from "@/lib/useCatalog";
@@ -27,7 +29,7 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 function save(key: string, value: unknown) {
-  try { window.localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  try { window.localStorage.setItem(key, JSON.stringify(value)); } catch { }
 }
 // Variante sûre : retourne [] si la valeur stockée n'est pas un tableau
 function loadArr<T>(key: string, fallback: T[]): T[] {
@@ -81,7 +83,7 @@ function monthRank(month: string): number {
 function missionPricing(m: MissionForm): { coefCreneau: number; typeCoef: number; coef: number; total: number } {
   const coefCreneau = m.creneau.includes("majoré") ? 1.5
     : m.creneau === "Week-end" ? 1.15
-    : m.creneau.startsWith("Soir") ? 1.25 : 1;
+      : m.creneau.startsWith("Soir") ? 1.25 : 1;
   const typeCoef = { urgent: 1.4, planifie: 1, ponctuel: 1, regulier: 0.85 }[m.type] ?? 1;
   const coef = coefCreneau * typeCoef;
   return { coefCreneau, typeCoef, coef, total: Math.round(15000 * coef) };
@@ -231,12 +233,31 @@ export default function Site() {
   const [query, setQuery] = useState("");
   const [toast, setToast] = useState<Toast>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState("hero");
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const notifPoll = useRef<ReturnType<typeof setInterval> | null>(null);
   useEffect(() => () => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     if (notifPoll.current) clearInterval(notifPoll.current);
   }, []);
+
+  // Scroll-spy : met en surbrillance la section visible dans le header
+  useEffect(() => {
+    const ids = ["hero", "artisans", "cuisine", "evenements", "services"];
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    if (!els.length || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target?.id) setActiveNav(visible.target.id);
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [catFilter]);
 
   // Hydratation : charge le localStorage après le montage (évite le mismatch SSR)
   // Chaque valeur est validée : une entrée corrompue ne doit jamais crasher la page
@@ -249,7 +270,7 @@ export default function Site() {
           window.localStorage.setItem(`tadaa-${k}`, old);
         }
         window.localStorage.removeItem(`yeye-${k}`);
-      } catch {}
+      } catch { }
     }
     const rawCart = load<Record<string, unknown>>("tadaa-cart", {});
     setCart(Object.fromEntries(
@@ -266,7 +287,7 @@ export default function Site() {
     setNotifs(loadArr<Notif>("tadaa-notifs", SEED_NOTIFS));
     setCands(loadArr<Candidature>("tadaa-cands", PRO_CANDIDATURES));
     setLocalAvis(loadArr<LocalAvis>("tadaa-avis", []));
-    if (load<string>("tadaa-theme", "light") === "dark") setDark(true);
+    if (load<string>("tadaa-theme", "dark") === "light") setDark(false);
     initLang();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -289,15 +310,15 @@ export default function Site() {
               }));
             return [...prev, ...merged];
           });
-        }).catch(() => {});
+        }).catch(() => { });
         fetch("/api/tickets").then((r) => r.json()).then((d) => {
           const rows = Array.isArray(d?.tickets) ? d.tickets : [];
           setTicketed((prev) => new Set([...prev, ...rows.map((t: { eventId?: string }) => t.eventId).filter(Boolean)]));
-        }).catch(() => {});
+        }).catch(() => { });
         fetch("/api/rsvp").then((r) => r.json()).then((d) => {
           const rows = Array.isArray(d?.events) ? d.events : [];
           setRsvps((prev) => new Set([...prev, ...rows.filter((x: unknown) => typeof x === "string")]));
-        }).catch(() => {});
+        }).catch(() => { });
         // Notifications serveur (persistées, multi-appareils)
         // id négatif = notification serveur (les locales restent positives)
         const loadSrvNotifs = () => fetch("/api/notifications").then((r) => r.json()).then((d) => {
@@ -310,12 +331,12 @@ export default function Site() {
             }));
             return [...srv, ...prev.filter((n) => n.id > 0)].slice(0, 50);
           });
-        }).catch(() => {});
+        }).catch(() => { });
         loadSrvNotifs();
         if (notifPoll.current) clearInterval(notifPoll.current);
         notifPoll.current = setInterval(() => { if (!document.hidden) loadSrvNotifs(); }, 60000);
       }
-    }).catch(() => {});
+    }).catch(() => { });
     fetch("/api/avis").then((r) => r.json()).then((d) => {
       const rows = Array.isArray(d?.avis) ? d.avis : [];
       setServerAvis(rows
@@ -324,16 +345,16 @@ export default function Site() {
           const kind = a.targetKind ?? "pro";
           const proName = kind === "artisan" ? ARTISANS.find((x) => x.id === a.proId)?.name
             : kind === "resto" ? RESTAURANTS.find((x) => x.id === a.proId)?.name
-            : PROS.find((p) => p.id === a.proId)?.name ?? "Un pro";
+              : PROS.find((p) => p.id === a.proId)?.name ?? "Un pro";
           return {
             proId: a.proId, kind, proName: proName ?? "Un pro",
             rating: a.rating, comment: a.comment, createdAt: a.createdAt ?? new Date().toISOString(),
           };
         }));
-    }).catch(() => {});
+    }).catch(() => { });
     fetch("/api/missions").then((r) => r.json()).then((d) => {
       if (typeof d?.count === "number") setMissionTotal(d.count);
-    }).catch(() => {});
+    }).catch(() => { });
   }, []);
 
   // Catalogue dynamique : le contenu vient de la base (géré par l'admin).
@@ -557,7 +578,7 @@ export default function Site() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ eventId: id, going: !has }),
-    }).catch(() => {});
+    }).catch(() => { });
     setRsvps((prev) => {
       const next = new Set(prev);
       if (has) next.delete(id); else next.add(id);
@@ -576,7 +597,7 @@ export default function Site() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: newsletter.trim().toLowerCase() }),
-    }).catch(() => {});
+    }).catch(() => { });
     setNewsletter("");
     burst();
     showToast("Bienvenue dans la newsletter ! Une fois par semaine, que du bon.");
@@ -713,7 +734,7 @@ export default function Site() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: resaId, resto: resto.name, date: restoDate, slot: restoSlot, guests: restoGuests }),
-    }).catch(() => {});
+    }).catch(() => { });
     addNotif("🍽️", t("notif.resa.title"), t("notif.resa.sub", { resto: resto.name, date: restoDate, slot: restoSlot, guests: `${restoGuests} ${restoGuests > 1 ? t("common.people") : t("common.person")}` }));
     showToast(t("resv.done", { name: resto.name }));
   };
@@ -731,12 +752,12 @@ export default function Site() {
     try {
       const prev = loadArr<Record<string, unknown>>("tadaa-orders", []);
       save("tadaa-orders", [snapshot, ...prev.filter((o) => o.id !== orderId)].slice(0, 50));
-    } catch {}
+    } catch { }
     fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: orderId, items }),
-    }).catch(() => {});
+    }).catch(() => { });
     setCart({});
     setCartOpen(false);
     burst();
@@ -790,7 +811,7 @@ export default function Site() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ eventId: ticket.event.id }),
-    }).catch(() => {});
+    }).catch(() => { });
     addNotif("🎟️", t("notif.ticket.title"), t("notif.ticket.sub", { title: dt(ticket.event.title, lang), day: ticket.event.day, month: dt(ticket.event.month, lang), method: dt(ticket.method, lang) }));
     burst();
     showToast(t("toast.ticket", { title: dt(ticket.event.title, lang) }));
@@ -812,6 +833,8 @@ export default function Site() {
 
   return (
     <>
+      <SplashScreen />
+      <ScrollEffects />
       <a className="skip-link" href="#artisans">{t("common.skip")}</a>
       <Header
         favCount={favs.size}
@@ -836,12 +859,12 @@ export default function Site() {
         setNotifOpen={setNotifOpen}
         onReadAll={() => {
           setNotifs((prev) => prev.map((n) => ({ ...n, read: true })));
-          fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ all: true }) }).catch(() => {});
+          fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ all: true }) }).catch(() => { });
         }}
         onReadOne={(id) => {
           setNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
           if (id < 0) {
-            fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: [-id] }) }).catch(() => {});
+            fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: [-id] }) }).catch(() => { });
           }
           const n = notifs.find((x) => x.id === id);
           if (n?.link) window.location.href = n.link;
@@ -849,13 +872,14 @@ export default function Site() {
         unreadCount={notifs.filter((n) => !n.read).length}
         onPro={() => { setCartOpen(false); setFavOpen(false); setMissionsOpen(false); setProOpen(true); }}
         searchOpen={searchOpen}
+        activeNav={activeNav}
         user={user}
       />
 
       <main>
+        <CatBar catFilter={catFilter} onFilter={setCatFilter} />
         <Hero onMission={openMission} missionTotal={missionTotal} />
         <PromoBanner onOpen={(a) => setDetail({ type: "artisan", id: a.id })} />
-        <CatBar catFilter={catFilter} onFilter={setCatFilter} />
 
         <section className="section" id="categories">
           <div className="wrap">
@@ -864,13 +888,16 @@ export default function Site() {
               <p>{t("cats.sub")}</p>
             </div>
             <div className="cat-grid">
-              {CATEGORIES.map((c) => (
-                <a key={c.id} className={`cat-card reveal ${c.cls}`} href={`#${c.id === "events" ? "evenements" : c.id}`}>
-                  <span className="cat-emoji">{c.emoji}</span>
-                  <h3>{dt(c.title, lang)}</h3>
-                  <p>{dt(c.desc, lang)}</p>
-                </a>
-              ))}
+              {CATEGORIES.map((c) => {
+                const counts: Record<string, number> = { artisans: ARTISANS.length, cuisine: RESTAURANTS.length, events: EVENTS.length, services: PROS.length };
+                const cvs: Record<string, string> = { artisans: "cv-menage", cuisine: "cv-cuisine", events: "cv-hero", services: "cv-bricolage" };
+                return (
+                  <button key={c.id} className="cat-tile reveal" onClick={() => scrollTo(c.id === "events" ? "evenements" : c.id)}>
+                    <div className={`cover ${cvs[c.id] ?? "cv-menage"}`}></div>
+                    <div className="t">{dt(c.title, lang)}<span>{counts[c.id] ?? ""}</span></div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -896,14 +923,7 @@ export default function Site() {
 
         <section className="section section-cta" id="mission">
           <div className="wrap cta-card">
-            <div className="cta-art" aria-hidden="true">
-              <svg viewBox="0 0 200 200" width="180" height="180">
-                <circle cx="100" cy="100" r="90" fill="#FFF3E2" />
-                <path d="M55 105 l20-25 15 18 20-30 20 25 15-12 20 24" fill="none" stroke="#E76F51" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx="55" cy="105" r="8" fill="#E9C46A" />
-                <circle cx="170" cy="105" r="8" fill="#7A9E7E" />
-              </svg>
-            </div>
+            <div className="cover cv-hero" style={{ aspectRatio: "1", borderRadius: 16, minHeight: 200 }} role="img" aria-label="" />
             <div className="cta-copy">
               <h2>{t("cta.t1")} <em>{t("cta.t2")}</em></h2>
               <p>{t("cta.p")}</p>
@@ -1097,7 +1117,7 @@ export default function Site() {
               <button
                 className="code-mini"
                 title={t("miss.copyTitle")}
-                onClick={() => { navigator.clipboard?.writeText(mi.code).catch(() => {}); showToast(t("miss.copied", { code: mi.code })); }}
+                onClick={() => { navigator.clipboard?.writeText(mi.code).catch(() => { }); showToast(t("miss.copied", { code: mi.code })); }}
               >{mi.code}</button>
             </div>
           ))}
@@ -1246,16 +1266,16 @@ export default function Site() {
 // Header
 // ============================================================
 function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, onMenu, onFavs, onCart, onMissions, onNav,
-  dark, onToggleDark, zone, onZone, zoneOpen, setZoneOpen, notifs, notifOpen, setNotifOpen, onReadAll, onReadOne, unreadCount, onPro, searchOpen, user }: {
-  favCount: number; cartCount: number; missionCount: number; menuOpen: boolean; query: string;
-  onQuery: (v: string) => void; onMenu: () => void; onFavs: () => void; onCart: () => void;
-  onMissions: () => void; onNav: (id: string) => void;
-  dark: boolean; onToggleDark: () => void; zone: Quartier; onZone: (z: Quartier) => void;
-  zoneOpen: boolean; setZoneOpen: (v: boolean) => void;
-  notifs: Notif[]; notifOpen: boolean; setNotifOpen: (v: boolean) => void;
-  onReadAll: () => void; onReadOne: (id: number) => void; unreadCount: number; onPro: () => void; searchOpen: boolean;
-  user: { name: string; email: string; role?: string; proId?: string | null } | null;
-}) {
+  dark, onToggleDark, zone, onZone, zoneOpen, setZoneOpen, notifs, notifOpen, setNotifOpen, onReadAll, onReadOne, unreadCount, onPro, searchOpen, activeNav, user }: {
+    favCount: number; cartCount: number; missionCount: number; menuOpen: boolean; query: string;
+    onQuery: (v: string) => void; onMenu: () => void; onFavs: () => void; onCart: () => void;
+    onMissions: () => void; onNav: (id: string) => void;
+    dark: boolean; onToggleDark: () => void; zone: Quartier; onZone: (z: Quartier) => void;
+    zoneOpen: boolean; setZoneOpen: (v: boolean) => void;
+    notifs: Notif[]; notifOpen: boolean; setNotifOpen: (v: boolean) => void;
+    onReadAll: () => void; onReadOne: (id: number) => void; unreadCount: number; onPro: () => void; searchOpen: boolean; activeNav: string;
+    user: { name: string; email: string; role?: string; proId?: string | null } | null;
+  }) {
   const { t, lang, setLang } = useLang();
   const [userMenu, setUserMenu] = useState(false);
   // Ferme les panneaux au clic en dehors (le backdrop-filter du header piège le position:fixed)
@@ -1272,7 +1292,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
 
   const logout = async () => {
     setUserMenu(false);
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => { });
     window.location.href = "/";
   };
 
@@ -1285,7 +1305,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
         </a>
         <nav className={`nav${menuOpen ? " open" : ""}`} aria-label={t("aria.navMain")}>
           {[[t("nav.home"), "hero"], [t("nav.artisans"), "artisans"], [t("nav.cuisine"), "cuisine"], [t("nav.events"), "evenements"], [t("nav.services"), "services"]].map(([label, id]) => (
-            <a key={id} href="#" className="nav-link" onClick={(e) => { e.preventDefault(); onNav(id); }}>{label}</a>
+            <a key={id} href="#" className={`nav-link${activeNav === id ? " on" : ""}`} onClick={(e) => { e.preventDefault(); onNav(id); }}>{label}</a>
           ))}
           <div className="nav-actions">
             <button onClick={() => { onCart(); onMenu(); }}>🧺 {t("drawer.cart")}{cartCount > 0 ? ` (${cartCount})` : ""}</button>
@@ -1313,6 +1333,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
           <label className={`search${searchOpen ? " mobile-on" : ""}`}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             <input id="globalSearch" type="search" placeholder={t("search.placeholder")} value={query} onChange={(e) => onQuery(e.target.value)} aria-label="Rechercher" />
+            {!query && <kbd className="search-kbd" aria-hidden="true">/</kbd>}
           </label>
           <button className="icon-btn" onClick={onToggleDark} aria-label={dark ? "Mode clair" : "Mode sombre"} title={dark ? "Mode clair" : "Mode sombre"}>
             {dark ? "☀️" : "🌙"}
@@ -1337,7 +1358,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
                 {notifs.map((n) => (
                   <div key={n.id} className={`notif-item${n.read ? "" : " unread"}`} role="button" tabIndex={0}
                     onClick={() => onReadOne(n.id)}
-                    onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onReadOne(n.id))}
+                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onReadOne(n.id))}
                     style={{ cursor: "pointer" }}>
                     <span className="ni-icon">{n.icon}</span>
                     <div className="ni-body">
@@ -1396,101 +1417,59 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
 // ============================================================
 function Hero({ onMission, missionTotal }: { onMission: () => void; missionTotal: number | null }) {
   const { t, lang } = useLang();
+  const chips = [t("hero.chip1"), t("hero.chip2"), t("hero.chip3"), t("hero.chip4")];
   return (
     <section className="hero" id="hero">
-      <div className="wrap hero-grid">
-        <div className="hero-copy">
-          <span className="pill">{t("hero.pill")}</span>
-          <h1>{t("hero.t1")}<br /><em>{t("hero.t2")}</em>,<br />{t("hero.t3")}</h1>
-          <p className="lede">{t("hero.lede")}</p>
-          <div className="hero-cta">
-            <button className="btn btn-primary" onClick={onMission}>{t("hero.ctaMission")}</button>
-            <a className="btn btn-ghost" href="#artisans">{t("hero.ctaExplore")}</a>
+      <div className="wrap">
+        <div className="card herocard" style={{ padding: 28, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 24, alignItems: "center" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <span className="badge gold" style={{ alignSelf: "flex-start" }}>{t("hero.pill")}</span>
+            <h1 style={{ margin: 0, font: "800 34px Inter, system-ui, sans-serif", letterSpacing: "-0.02em", lineHeight: 1.15 }}>{t("hero.greet1")} <span style={{ color: "var(--gold)" }}>{t("hero.greet2")}</span></h1>
+            <div className="row" style={{ gap: 8 }}>{chips.map((c) => <button key={c} className="chip" onClick={onMission}>{c}</button>)}</div>
+            <div className="row" style={{ alignItems: "center" }}>
+              <button className="btn gold" onClick={onMission}>{t("hero.ctaMission")}</button>
+              <span className="muted" style={{ fontSize: 13 }}>{t("hero.publishNote")}</span>
+            </div>
+            <div className="hero-trust">
+              <span className="live-badge"><i aria-hidden="true" />{t("hero.live")}</span>
+              <span><b>✓</b> {t("hero.trust1")}</span>
+              <span><b>✓</b> {t("hero.trust2")}</span>
+              <span><b>✓</b> {t("hero.trust3")}</span>
+            </div>
+            <div className="hero-stats">
+              <div className="hs"><b>{ARTISANS.length + PROS.length}</b><span>{t("hero.statTalents")}</span></div>
+              <div className="hs"><b>{EVENTS.length}</b><span>{t("hero.statEvents")}</span></div>
+              <div className="hs"><b>{(() => {
+                const all = [...ARTISANS, ...RESTAURANTS, ...PROS].map((x) => x.rating);
+                return (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1).replace(".", ",");
+              })()}/5</b><span>{t("hero.statRating")}</span></div>
+              <div className="hs"><b>{QUARTIERS.length - 1}</b><span>{t("hero.statZones")}</span></div>
+              {missionTotal != null && missionTotal > 0 && (
+                <div className="hs"><b>{missionTotal}</b><span>{t("hero.statMissions")}</span></div>
+              )}
+            </div>
           </div>
-          <div className="hero-trust">
-            <span className="live-badge"><i aria-hidden="true" />{t("hero.live")}</span>
-            <span><b>✓</b> {t("hero.trust1")}</span>
-            <span><b>✓</b> {t("hero.trust2")}</span>
-            <span><b>✓</b> {t("hero.trust3")}</span>
-          </div>
-          <div className="hero-stats">
-            <div className="hs"><b>{ARTISANS.length + PROS.length}</b><span>{t("hero.statTalents")}</span></div>
-            <div className="hs"><b>{EVENTS.length}</b><span>{t("hero.statEvents")}</span></div>
-            <div className="hs"><b>{(() => {
-              const all = [...ARTISANS, ...RESTAURANTS, ...PROS].map((x) => x.rating);
-              return (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1).replace(".", ",");
-            })()}/5</b><span>{t("hero.statRating")}</span></div>
-            <div className="hs"><b>{QUARTIERS.length - 1}</b><span>{t("hero.statZones")}</span></div>
-            {missionTotal != null && missionTotal > 0 && (
-              <div className="hs"><b>{missionTotal}</b><span>{t("hero.statMissions")}</span></div>
-            )}
-          </div>
-        </div>
-        <div className="hero-art" aria-hidden="true">
-          <svg viewBox="0 0 520 480" className="hero-svg">
-            <defs>
-              <linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F4A261" /><stop offset="1" stopColor="#E76F51" /></linearGradient>
-            </defs>
-            <circle cx="260" cy="240" r="210" fill="#FDF0E0" />
-            <circle className="hero-halo" cx="260" cy="240" r="210" fill="none" stroke="#E76F51" strokeWidth="3" strokeDasharray="4 10" />
-            <g transform="translate(150,170)">
-              <rect x="0" y="60" width="160" height="120" rx="10" fill="url(#hg1)" />
-              <path d="M-15 70 L80 10 L175 70 Z" fill="#E9C46A" />
-              <rect x="60" y="110" width="40" height="70" rx="6" fill="#FFF8F0" />
-              <circle cx="80" cy="145" r="4" fill="#E76F51" />
-              <rect x="18" y="95" width="30" height="30" rx="4" fill="#BFE3D0" />
-              <rect x="112" y="95" width="30" height="30" rx="4" fill="#BFE3D0" />
-            </g>
-            <g transform="translate(360,300)">
-              <path d="M0 40 h70 l-8 55 h-54 Z" fill="#C97B4A" />
-              <path d="M35 40 C35 10 15 5 10 0 C30 0 35 15 35 40" fill="#588157" />
-              <path d="M35 40 C35 5 55 0 60 5 C50 15 45 30 35 40" fill="#7A9E7E" />
-              <circle cx="12" cy="-2" r="9" fill="#E76F51" />
-              <circle cx="60" cy="-4" r="9" fill="#F4A261" />
-              <circle cx="35" cy="-8" r="10" fill="#E9C46A" />
-            </g>
-            <g className="hero-sparkles" fill="#E9C46A">
-              <path d="M110 90 q4 10 14 14 q-10 4 -14 14 q-4 -10 -14 -14 q10 -4 14 -14z" />
-              <path d="M410 140 q3 8 11 11 q-8 3 -11 11 q-3 -8 -11 -11 q8 -3 11 -11z" />
-              <circle cx="440" cy="230" r="7" />
-              <circle cx="90" cy="330" r="6" />
-            </g>
-            <g transform="translate(70,360)">
-              <ellipse cx="35" cy="45" rx="34" ry="26" fill="#8D6E63" />
-              <circle cx="35" cy="18" r="20" fill="#8D6E63" />
-              <path d="M18 8 L14 0 L26 6Z" fill="#8D6E63" />
-              <path d="M52 8 L56 0 L44 6Z" fill="#8D6E63" />
-              <path d="M20 7 L17 3 L25 6Z" fill="#F4A261" />
-              <path d="M50 7 L53 3 L45 6Z" fill="#F4A261" />
-              <circle cx="28" cy="16" r="3" fill="#FFF8F0" />
-              <circle cx="42" cy="16" r="3" fill="#FFF8F0" />
-              <path d="M34 22 q1 3 -2 4 M36 22 q1 3 3 3" stroke="#FFF8F0" strokeWidth="2" fill="none" strokeLinecap="round" />
-              <path d="M0 45 q-20 4 -18 16" stroke="#8D6E63" strokeWidth="7" fill="none" strokeLinecap="round" />
-            </g>
-            <g transform="translate(300,60)">
-              <rect x="0" y="0" width="34" height="30" rx="6" fill="#FFF8F0" stroke="#E76F51" strokeWidth="3" />
-              <path d="M34 8 h8 a8 8 0 0 1 0 16 h-8" fill="none" stroke="#E76F51" strokeWidth="3" />
-              <path d="M10 -6 q4 -6 0 -12 M18 -6 q4 -6 0 -12" stroke="#C97B4A" strokeWidth="3" fill="none" strokeLinecap="round" />
-            </g>
-          </svg>
+          <div className="cover cv-hero" style={{ aspectRatio: "13 / 10", borderRadius: 16 }} role="img" aria-label={lang === "en" ? "Illustration Tadaa" : "Illustration Tadaa"} />
         </div>
       </div>
-      <div className="ticker" aria-hidden="true">
-        <div className="ticker-track">
-          {[0, 1].map((dup) => (
-            <span key={dup}>
-              {TICKER_ITEMS.map((item, i) => (
-                <span key={i}>{dt(item, lang)} <i>✦</i></span>
-              ))}
-            </span>
-          ))}
+      <div className="wrap" style={{ marginTop: 24 }}>
+        <div className="ticker" aria-hidden="true">
+          <div className="ticker-track">
+            {[0, 1].map((dup) => (
+              <span key={dup}>
+                {TICKER_ITEMS.map((item, i) => (
+                  <span key={i}>{dt(item, lang)} <i>✦</i></span>
+                ))}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-// Bannière promo : l'artisan le mieux noté becomes "artisan du mois"
+
 function PromoBanner({ onOpen }: { onOpen: (a: Artisan) => void }) {
   const { t } = useLang();
   const artisan = [...ARTISANS].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews)[0];
@@ -1526,20 +1505,21 @@ function CatBar({ catFilter, onFilter }: {
 }) {
   const { t } = useLang();
   return (
-    <div className="cat-bar">
-      <div className="wrap cat-bar-in" role="group" aria-label={t("catbar.label")}>
+    <nav className="catbar" role="group" aria-label={t("catbar.label")}>
+      <div className="wrap" style={{ display: "flex", gap: 2, overflowX: "auto", padding: 0 }}>
         {CAT_FILTERS.map((c) => (
           <button
             key={c.id}
-            className={`cat-pill${catFilter === c.id ? " on" : ""}`}
+            className={catFilter === c.id ? "on" : ""}
+            style={catFilter === c.id ? { color: "var(--text)", borderBottomColor: "var(--gold)" } : undefined}
             aria-pressed={catFilter === c.id}
             onClick={() => onFilter(c.id)}
           >
-            <span aria-hidden="true">{c.emoji}</span> {t(c.key)}
+            <span aria-hidden="true">{c.emoji} </span>{t(c.key)}
           </button>
         ))}
       </div>
-    </div>
+    </nav>
   );
 }
 
@@ -1567,7 +1547,7 @@ function HowItWorks() {
         <div className="steps-grid">
           {steps.map((s, i) => (
             <div className="step-card reveal" key={s.title} style={{ "--rd": `${i * 120}ms` } as React.CSSProperties}>
-              <span className="step-num">{i + 1}</span>
+              <span className="step-num">{["I.", "II.", "III."][i] ?? i + 1}</span>
               <span className="step-emoji">{s.emoji}</span>
               <h3>{s.title}</h3>
               <p>{s.desc}</p>
@@ -1662,7 +1642,7 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
           {!loading && restaurants.map((r, i) => (
             <article className="rest-card reveal" key={r.id} style={{ "--rd": `${Math.min(i, 8) * 70}ms` } as React.CSSProperties}>
               <div className="rest-head">
-                <div className="rest-ava" style={{ background: r.bg }} role="button" tabIndex={0} onClick={() => onOpen(r)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onOpen(r))} aria-label={`Voir ${r.name}`}>{r.img ? <img className="ava-img" src={r.img} alt="" loading="lazy" /> : r.emoji}</div>
+                <div className="rest-ava" style={{ background: r.bg }} role="button" tabIndex={0} onClick={() => onOpen(r)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onOpen(r))} aria-label={`Voir ${r.name}`}>{r.img ? <img className="ava-img" src={r.img} alt="" loading="lazy" /> : r.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(r)}>{r.name}</button></h3>
                   <div className="card-meta">{dt(r.cuisine, lang)}</div>
@@ -1734,11 +1714,11 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
             const rsvped = rsvps.has(e.id);
             return (
               <article className="event-card reveal" key={e.id} style={{ "--rd": `${Math.min(i, 8) * 70}ms` } as React.CSSProperties}>
-                <div className="event-date" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&&(ev.preventDefault(),onOpen(e))}>
+                <div className="event-date" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), onOpen(e))}>
                   <span className="day">{e.day}</span>
                   <span className="mon">{dt(e.month, lang)} · {e.time}</span>
                 </div>
-                <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key==="Enter"||ev.key===" ")&&(ev.preventDefault(),onOpen(e))}>
+                <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), onOpen(e))}>
                   <h3>{dt(e.title, lang)}{newIds.has(e.id) && <span className="new-tag">{dt("Nouveau", lang)}</span>}</h3>
                   <div className="event-where">📍 {dt(e.where, lang)}{ITEM_ZONE[e.id] ? ` · ${dt(ITEM_ZONE[e.id], lang)}` : ""} · {going} {t("interested")}</div>
                 </div>
@@ -1783,7 +1763,7 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
           {!loading && pros.map((p, i) => (
             <article className="pro-card reveal" key={p.id} style={{ "--rd": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties}>
               <div className="pro-top">
-                <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),onOpen(p))} aria-label={`Voir ${p.name}`}>{p.img ? <img className="ava-img" src={p.img} alt="" loading="lazy" /> : p.emoji}</div>
+                <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onOpen(p))} aria-label={`Voir ${p.name}`}>{p.img ? <img className="ava-img" src={p.img} alt="" loading="lazy" /> : p.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(p)}>{p.name}</button></h3>
                   <div className="card-meta">{dt(p.job, lang)} · <Stars rating={p.rating} /> ({p.reviews}){ITEM_ZONE[p.id] ? ` · 📍 ${dt(ITEM_ZONE[p.id], lang)}` : ""}</div>
@@ -1919,7 +1899,7 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
           <button
             className="btn btn-ghost"
             style={{ marginTop: 10 }}
-            onClick={() => { navigator.clipboard?.writeText(result.code).catch(() => {}); }}
+            onClick={() => { navigator.clipboard?.writeText(result.code).catch(() => { }); }}
           >
             {t("wiz.copy")}
           </button>
@@ -1974,7 +1954,7 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
             <input id="w-date" type="date" value={m.date} onChange={(e) => set({ date: e.target.value })} min={todayStr()} />
           </div>
           <div className={`pro-choice${m.anyPro ? " on" : ""}`} onClick={() => set({ proId: "", anyPro: true })} role="button" tabIndex={0}
-            onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),set({ proId: "", anyPro: true }))}>
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), set({ proId: "", anyPro: true }))}>
             <div className="pro-ava" style={{ background: "linear-gradient(135deg,#E9C46A,#E76F51)" }}>🌐</div>
             <div className="pc-info">
               <b>{t("wiz.anyPro")}</b>
@@ -1985,16 +1965,16 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
           {PROS.filter((p) => zone === "Tous" || ITEM_ZONE[p.id] === zone)
             .sort((a, b) => Number(b.id === m.proId) - Number(a.id === m.proId))
             .slice(0, 4).map((p) => (
-            <div key={p.id} className={`pro-choice${m.proId === p.id && !m.anyPro ? " on" : ""}`} onClick={() => set({ proId: p.id, anyPro: false })} role="button" tabIndex={0}
-              onKeyDown={(e) => (e.key==="Enter"||e.key===" ")&&(e.preventDefault(),set({ proId: p.id, anyPro: false }))}>
-              <div className="pro-ava" style={{ background: p.bg }}>{p.img ? <img className="ava-img" src={p.img} alt="" loading="lazy" /> : p.emoji}</div>
-              <div className="pc-info">
-                <b>{p.name} · {dt(p.job, lang)}</b>
-                <span><Stars rating={p.rating} /> {p.rating} · {t("wiz.fromPrice")} {formatFCFA(p.priceFrom, lang)}</span>
+              <div key={p.id} className={`pro-choice${m.proId === p.id && !m.anyPro ? " on" : ""}`} onClick={() => set({ proId: p.id, anyPro: false })} role="button" tabIndex={0}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), set({ proId: p.id, anyPro: false }))}>
+                <div className="pro-ava" style={{ background: p.bg }}>{p.img ? <img className="ava-img" src={p.img} alt="" loading="lazy" /> : p.emoji}</div>
+                <div className="pc-info">
+                  <b>{p.name} · {dt(p.job, lang)}</b>
+                  <span><Stars rating={p.rating} /> {p.rating} · {t("wiz.fromPrice")} {formatFCFA(p.priceFrom, lang)}</span>
+                </div>
+                {m.proId === p.id && !m.anyPro && <span style={{ color: "var(--sage)", fontWeight: 800 }}>✓</span>}
               </div>
-              {m.proId === p.id && !m.anyPro && <span style={{ color: "var(--sage)", fontWeight: 800 }}>✓</span>}
-            </div>
-          ))}
+            ))}
           <div className="wiz-nav">
             <button className="btn btn-ghost" onClick={() => setStep(0)}>{t("wiz.back")}</button>
             <button className="btn btn-primary" disabled={!m.proId && !m.anyPro} onClick={() => setStep(2)}>{t("wiz.next")}</button>
