@@ -12,6 +12,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "nav.events": { fr: "Événements", en: "Events" },
   "nav.services": { fr: "Services", en: "Services" },
   "search.placeholder": { fr: "Plombier, foutou, concert…  ( / )", en: "Plumber, stew, concert…  ( / )" },
+  "search.toggle": { fr: "Rechercher", en: "Search" },
   "zone.all": { fr: "Tout", en: "All" },
   "zone.allLong": { fr: "Tout le quartier", en: "Whole neighborhood" },
   // Hero

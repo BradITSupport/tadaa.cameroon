@@ -19,6 +19,8 @@ section{scroll-margin-top:76px}
 /* Tadaa Cameroun : styles du prototype.
    Couleurs du thème sombre : variables :root. Thème clair : [data-theme="light"] */
 :root{--bg:#0A0A0A;--top:#000000;--surface:#141414;--surface2:#1C1C1C;--field:#101010;--border:#2A2A2A;--fieldb:#3A3A3A;--text:#FFFFFF;--muted:#A3A3A3;--primary:#C6F135;--primaryh:#B4E01F;--link:#D4F75A;--gold:#C6F135;--goldt:rgba(198,241,53,.12);--green:#C6F135;--greent:rgba(198,241,53,.12);--red:#FF8A80;--redt:rgba(255,138,128,.14);--bluet:rgba(198,241,53,.10)}
+/* Alias compat : anciens tokens -> nouveau thème sombre */
+:root{--terra:var(--primary);--sage:var(--primary);--ink:var(--text);--ink-soft:var(--muted);--card:var(--surface);--line:var(--border);--cream:var(--surface2);--r-lg:16px}
 body{margin:0;background:var(--bg)}
 a{color:var(--link)}a:hover{color:#E4FB94}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--link);outline-offset:2px}
@@ -647,7 +649,7 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
   .modal{padding:22px 18px}
   .detail-hero{margin:-22px -18px 18px;padding:32px 18px 28px}
   .bottom-nav{display:flex}
-  body{padding-bottom:64px}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 }
 
 /* ---------- Blog ---------- */
@@ -744,3 +746,42 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
 .overlay.on{opacity:1;pointer-events:auto}
 .drawer{transform:translateX(100%);transition:transform .25s;visibility:hidden}
 .drawer.on{transform:translateX(0);visibility:visible}
+
+/* ---------- Mobile-first (<=860px) ---------- */
+.m-show{display:none}
+@media (max-width:860px){
+  .m-show{display:inline-flex}
+
+  /* Recherche : icône seule, panneau déplié via .mobile-on */
+  .search:not(.mobile-on){display:none}
+  .search.mobile-on{display:flex;flex:1 1 100%;max-width:none}
+
+  /* Grilles : planchers qui ne débordent jamais */
+  .rest-grid{grid-template-columns:minmax(min(300px,100%),1fr)}
+  .blog-grid{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+  .cat-grid{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
+  .card-grid,.pro-grid,.review-grid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
+
+  /* Inputs à 16px : évite le zoom automatique d'iOS au focus */
+  .inp,.search input,textarea.inp,select.inp,.mini-card select.inp,.mini-card input.inp{font-size:16px}
+
+  /* Cartes mission/admin : le bloc de droite passe sous le contenu */
+  .mc-top{flex-wrap:wrap}
+  .mini-card{padding:14px}
+
+  /* Typographie mobile */
+  .h1{font-size:24px}
+  .hero-copy h1{font-size:clamp(26px,8vw,34px)}
+  .card-foot{flex-wrap:wrap}
+
+  /* Scrollbars discrètes sur les rails horizontaux */
+  .catbar,.tabs,.event-scroll,.drag-scroll{scrollbar-width:none}
+  .catbar::-webkit-scrollbar,.tabs::-webkit-scrollbar,.event-scroll::-webkit-scrollbar,.drag-scroll::-webkit-scrollbar{display:none}
+
+  /* Zones tactiles : pas de flash gris iOS, pas de délai de tap */
+  button,a{-webkit-tap-highlight-color:transparent}
+  .card-foot .btn,.cat-tile{-webkit-tap-highlight-color:transparent}
+}
+@media (min-width:861px){
+  .search{flex:1 1 320px}
+}

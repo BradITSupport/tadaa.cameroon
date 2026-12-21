@@ -198,7 +198,7 @@ export default function Site() {
   const [rsvps, setRsvps] = useState<Set<string>>(new Set());
   const [missionsOpen, setMissionsOpen] = useState(false);
   const [newsletter, setNewsletter] = useState("");
-  const [dark, setDark] = useState(false);
+  const [dark] = useState(true);
   const [zone, setZone] = useState<Quartier>("Tous");
   // Filtre global par univers (barre de catégories style marketplace)
   const [catFilter, setCatFilter] = useState<"tous" | "artisans" | "cuisine" | "evenements" | "services">("tous");
@@ -287,7 +287,6 @@ export default function Site() {
     setNotifs(loadArr<Notif>("tadaa-notifs", SEED_NOTIFS));
     setCands(loadArr<Candidature>("tadaa-cands", PRO_CANDIDATURES));
     setLocalAvis(loadArr<LocalAvis>("tadaa-avis", []));
-    if (load<string>("tadaa-theme", "dark") === "light") setDark(false);
     initLang();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -849,7 +848,6 @@ export default function Site() {
         onMissions={() => { setCartOpen(false); setFavOpen(false); setMissionsOpen(true); }}
         onNav={scrollTo}
         dark={dark}
-        onToggleDark={() => setDark((d) => !d)}
         zone={zone}
         onZone={setZone}
         zoneOpen={zoneOpen}
@@ -872,6 +870,7 @@ export default function Site() {
         unreadCount={notifs.filter((n) => !n.read).length}
         onPro={() => { setCartOpen(false); setFavOpen(false); setMissionsOpen(false); setProOpen(true); }}
         searchOpen={searchOpen}
+        onSearchToggle={() => setSearchOpen((v) => !v)}
         activeNav={activeNav}
         user={user}
       />
@@ -1278,14 +1277,14 @@ export default function Site() {
 // Header
 // ============================================================
 function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, onMenu, onFavs, onCart, onMissions, onNav,
-  dark, onToggleDark, zone, onZone, zoneOpen, setZoneOpen, notifs, notifOpen, setNotifOpen, onReadAll, onReadOne, unreadCount, onPro, searchOpen, activeNav, user }: {
+  dark, zone, onZone, zoneOpen, setZoneOpen, notifs, notifOpen, setNotifOpen, onReadAll, onReadOne, unreadCount, onPro, searchOpen, onSearchToggle, activeNav, user }: {
     favCount: number; cartCount: number; missionCount: number; menuOpen: boolean; query: string;
     onQuery: (v: string) => void; onMenu: () => void; onFavs: () => void; onCart: () => void;
     onMissions: () => void; onNav: (id: string) => void;
-    dark: boolean; onToggleDark: () => void; zone: Quartier; onZone: (z: Quartier) => void;
+    dark: boolean; zone: Quartier; onZone: (z: Quartier) => void;
     zoneOpen: boolean; setZoneOpen: (v: boolean) => void;
     notifs: Notif[]; notifOpen: boolean; setNotifOpen: (v: boolean) => void;
-    onReadAll: () => void; onReadOne: (id: number) => void; unreadCount: number; onPro: () => void; searchOpen: boolean; activeNav: string;
+    onReadAll: () => void; onReadOne: (id: number) => void; unreadCount: number; onPro: () => void; searchOpen: boolean; onSearchToggle: () => void; activeNav: string;
     user: { name: string; email: string; role?: string; proId?: string | null } | null;
   }) {
   const { t, lang, setLang } = useLang();
@@ -1301,6 +1300,14 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, [zoneOpen, notifOpen, userMenu, setZoneOpen, setNotifOpen]);
+
+  // Mobile : ouvre la recherche plein largeur et focus l'input
+  useEffect(() => {
+    if (searchOpen) {
+      const inp = document.getElementById("globalSearch") as HTMLInputElement | null;
+      inp?.focus();
+    }
+  }, [searchOpen]);
 
   const logout = async () => {
     setUserMenu(false);
@@ -1342,14 +1349,12 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
               </div>
             )}
           </div>
+          <button className="icon-btn m-show" onClick={onSearchToggle} aria-label={t("search.toggle")} title={t("search.toggle")} aria-expanded={searchOpen}>🔍</button>
           <label className={`search${searchOpen ? " mobile-on" : ""}`}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             <input id="globalSearch" type="search" placeholder={t("search.placeholder")} value={query} onChange={(e) => onQuery(e.target.value)} aria-label="Rechercher" />
             {!query && <kbd className="search-kbd" aria-hidden="true">/</kbd>}
           </label>
-          <button className="icon-btn" onClick={onToggleDark} aria-label={dark ? "Mode clair" : "Mode sombre"} title={dark ? "Mode clair" : "Mode sombre"}>
-            {dark ? "☀️" : "🌙"}
-          </button>
           <button
             className="icon-btn lang-btn"
             onClick={() => setLang(lang === "fr" ? "en" : "fr")}

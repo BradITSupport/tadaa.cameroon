@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <meta charSet="utf-8" />
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{var t=localStorage.getItem('tadaa-theme');document.documentElement.dataset.theme=t==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}",
+            __html: "document.documentElement.dataset.theme='dark'",
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

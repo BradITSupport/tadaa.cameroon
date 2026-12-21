@@ -356,7 +356,7 @@ export default function AdminPage() {
                   <select
                     value={draft.role}
                     onChange={(e) => setRoleDraft((p) => ({ ...p, [u.id]: { ...draft, role: e.target.value } }))}
-                    style={{ padding: "8px 10px", borderRadius: 10, border: "2px solid var(--line)", font: "700 13px 'Nunito'", background: "var(--card)" }}
+                    style={{ padding: "8px 10px", borderRadius: 10, border: "2px solid var(--line)", font: "700 13px Inter", background: "var(--card)" }}
                     aria-label={t("adm.roleLabel", { name: u.name })}
                   >
                     <option value="user">{t("adm.roleUser")}</option>
@@ -367,7 +367,7 @@ export default function AdminPage() {
                     <select
                       value={draft.proId}
                       onChange={(e) => setRoleDraft((p) => ({ ...p, [u.id]: { ...draft, proId: e.target.value } }))}
-                      style={{ padding: "8px 10px", borderRadius: 10, border: "2px solid var(--line)", font: "700 13px 'Nunito'", background: "var(--card)", maxWidth: 180 }}
+                      style={{ padding: "8px 10px", borderRadius: 10, border: "2px solid var(--line)", font: "700 13px Inter", background: "var(--card)", maxWidth: 180 }}
                       aria-label={t("adm.proProfile", { name: u.name })}
                     >
                       {PROS.map((p) => <option key={p.id} value={p.id}>{p.name} · {dt(p.job, lang)}</option>)}
@@ -394,7 +394,7 @@ export default function AdminPage() {
                   <select
                     value={m.status ?? "ouverte"}
                     onChange={(e) => setMissionStatus(m.id, e.target.value)}
-                    style={{ padding: "4px 8px", borderRadius: 8, border: "2px solid var(--line)", font: "700 12px 'Nunito'", background: "var(--card)", marginTop: 4 }}
+                    style={{ padding: "4px 8px", borderRadius: 8, border: "2px solid var(--line)", font: "700 12px Inter", background: "var(--card)", marginTop: 4 }}
                     aria-label={t("adm.missionStatus", { id: m.code })}
                   >
                     <option value="ouverte">{t("page.stOuverte")}</option>
@@ -428,7 +428,7 @@ export default function AdminPage() {
                     <select
                       value={o.status}
                       onChange={(e) => setOrderStatus(o.id, e.target.value)}
-                      style={{ padding: "4px 8px", borderRadius: 8, border: "2px solid var(--line)", font: "700 12px 'Nunito'", background: "var(--card)" }}
+                      style={{ padding: "4px 8px", borderRadius: 8, border: "2px solid var(--line)", font: "700 12px Inter", background: "var(--card)" }}
                       aria-label={t("adm.orderStatus", { id: o.id })}
                     >
                       <option value="envoyee">{t("adm.stEnvoyee")}</option>
@@ -457,7 +457,7 @@ export default function AdminPage() {
                   <select
                     value={r.status ?? "confirmee"}
                     onChange={(e) => setResaStatus(r.id, e.target.value)}
-                    style={{ padding: "4px 8px", borderRadius: 8, border: "2px solid var(--line)", font: "700 12px 'Nunito'", background: "var(--card)", marginTop: 4 }}
+                    style={{ padding: "4px 8px", borderRadius: 8, border: "2px solid var(--line)", font: "700 12px Inter", background: "var(--card)", marginTop: 4 }}
                     aria-label={t("adm.resaStatus", { id: r.id })}
                   >
                     <option value="en_attente">{t("adm.stEnAttente")}</option>
@@ -484,7 +484,7 @@ export default function AdminPage() {
                   <select
                     value={tk.status ?? "valide"}
                     onChange={(e) => setTicketStatus(tk.id, e.target.value)}
-                    style={{ padding: "4px 8px", borderRadius: 8, border: "2px solid var(--line)", font: "700 12px 'Nunito'", background: "var(--card)", marginTop: 4 }}
+                    style={{ padding: "4px 8px", borderRadius: 8, border: "2px solid var(--line)", font: "700 12px Inter", background: "var(--card)", marginTop: 4 }}
                     aria-label={t("adm.tkStatus", { id: tk.id })}
                   >
                     <option value="valide">{t("adm.stValide")}</option>
@@ -503,17 +503,17 @@ export default function AdminPage() {
             <input
               value={bTitle} onChange={(e) => setBTitle(e.target.value)} maxLength={120}
               placeholder={t("adm.bTitlePh")} aria-label={t("adm.bTitleAria")}
-              style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "700 14px 'Nunito'", background: "var(--cream)", color: "var(--ink)" }}
+              style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "700 14px Inter", background: "var(--cream)", color: "var(--ink)" }}
             />
             <textarea
               value={bBody} onChange={(e) => setBBody(e.target.value)} maxLength={500} rows={3}
               placeholder={t("adm.bBodyPh")} aria-label={t("adm.bBodyAria")}
-              style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 14px 'Nunito'", background: "var(--cream)", color: "var(--ink)", resize: "vertical" }}
+              style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 14px Inter", background: "var(--cream)", color: "var(--ink)", resize: "vertical" }}
             />
             <input
               value={bLink} onChange={(e) => setBLink(e.target.value)} maxLength={60}
               placeholder={t("adm.bLinkPh")} aria-label={t("adm.bLinkAria")}
-              style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 13px 'Nunito'", background: "var(--cream)", color: "var(--ink)" }}
+              style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 13px Inter", background: "var(--cream)", color: "var(--ink)" }}
             />
             <button className="btn btn-primary btn-sm" disabled={bBusy || bTitle.trim().length < 3 || bBody.trim().length < 5} onClick={sendBroadcast}>
               {bBusy ? t("adm.bSending") : t("adm.bSend")}
@@ -565,14 +565,14 @@ export default function AdminPage() {
               <textarea
                 value={catJson} onChange={(e) => setCatJson(e.target.value)} rows={5}
                 placeholder={catJson ? "" : t("adm.catJsonPh")}
-                style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 12px 'Nunito', monospace", background: "var(--cream)", color: "var(--ink)", resize: "vertical" }}
+                style={{ padding: "10px 14px", borderRadius: 12, border: "2px solid var(--line)", font: "600 12px Inter, monospace", background: "var(--cream)", color: "var(--ink)", resize: "vertical" }}
               />
             ) : catForm ? (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", gap: 8 }}>
                 {CAT_FIELDS[catKind].map((f) => {
                   const v = catForm[f.key];
                   const display = f.type === "csv" && Array.isArray(v) ? v.join(", ") : v ?? "";
-                  const inputStyle = { padding: "8px 10px", borderRadius: 10, border: "2px solid var(--line)", font: "600 13px 'Nunito'", background: "var(--card)", color: "var(--ink)" };
+                  const inputStyle = { padding: "8px 10px", borderRadius: 10, border: "2px solid var(--line)", font: "600 13px Inter", background: "var(--card)", color: "var(--ink)" };
                   return (
                     <label key={f.key} style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12, fontWeight: 800, color: "var(--ink-soft, #666)" }}>
                       {f.label}
