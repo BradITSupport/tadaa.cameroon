@@ -902,6 +902,9 @@ export default function Site() {
           </div>
         </section>
 
+        <div className="wrap" style={{ paddingBottom: 8 }}><GuaranteeCard /></div>
+        <div className="wrap" style={{ paddingBottom: 24 }}><PriceBarometer pros={pros} /></div>
+
         <HowItWorks />
 
         {(catFilter === "tous" || catFilter === "artisans") && (
@@ -1530,6 +1533,70 @@ function Empty({ text }: { text: string }) {
   return <div className="empty-state" style={{ gridColumn: "1/-1" }}><span className="big">🔍</span>{text}</div>;
 }
 
+// Couverture illustrative d'un pro selon son métier (classes cv-* du prototype)
+function proCover(job: string): string {
+  const j = job.toLowerCase();
+  if (/plomb|eau|fuite/.test(j)) return "cv-plomberie";
+  if (/coiff|tress|cheveu/.test(j)) return "cv-coiffure";
+  if (/jardin|plante|arros/.test(j)) return "cv-jardin";
+  if (/peint|décor/.test(j)) return "cv-peinture";
+  if (/déménag|demenag|transport/.test(j)) return "cv-demenagement";
+  if (/cours|prof|étud|ecole|scol/.test(j)) return "cv-cours";
+  if (/cuisin|cuisine|chef|traiteur/.test(j)) return "cv-cuisine";
+  if (/moto|chauffeur|conduite|voiture/.test(j)) return "cv-moto";
+  if (/ménage|menage|entretien|repass/.test(j)) return "cv-menage";
+  if (/aide|senior|personne|accompagn/.test(j)) return "cv-senior";
+  if (/famille|enfant|bébé|bebe/.test(j)) return "cv-famille";
+  return "cv-bricolage";
+}
+
+// Carte "Garantie Tadaa" : paiement bloqué, code de fin, remboursement (style prototype)
+function GuaranteeCard() {
+  const { t } = useLang();
+  return (
+    <div className="card" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 18, padding: 22, borderColor: "var(--gold)" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <span className="badge gold" style={{ alignSelf: "flex-start" }}>{t("guar.badge")}</span>
+        <strong style={{ fontSize: 18 }}>{t("guar.title")}</strong>
+      </div>
+      <div style={{ fontSize: 14 }}><strong>{t("guar.s1t")}</strong><div className="muted">{t("guar.s1d")}</div></div>
+      <div style={{ fontSize: 14 }}><strong>{t("guar.s2t")}</strong><div className="muted">{t("guar.s2d")}</div></div>
+      <div style={{ fontSize: 14 }}><strong>{t("guar.s3t")}</strong><div className="muted">{t("guar.s3d")}</div></div>
+    </div>
+  );
+}
+
+// Baromètre des prix : fourchettes réelles calculées depuis le catalogue
+function PriceBarometer({ pros }: { pros: Pro[] }) {
+  const { t, lang } = useLang();
+  const rows = useMemo(() => {
+    const byJob = new Map<string, number[]>();
+    for (const p of pros) {
+      const k = dt(p.job, lang);
+      byJob.set(k, [...(byJob.get(k) ?? []), p.priceFrom]);
+    }
+    return [...byJob.entries()]
+      .map(([job, prices]) => ({ job, min: Math.min(...prices), max: Math.max(...prices), n: prices.length }))
+      .sort((a, b) => b.n - a.n)
+      .slice(0, 6);
+  }, [pros, lang]);
+  if (rows.length === 0) return null;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div className="sec"><h2 className="h2">{t("baro.title")}</h2><span className="muted" style={{ fontSize: 13 }}>{t("baro.sub")}</span></div>
+      <div className="card" style={{ padding: "6px 18px" }}>
+        {rows.map((r) => (
+          <div className="line" key={r.job}>
+            <span>{r.job}</span>
+            <strong>{formatFCFA(r.min, lang)} {t("baro.to")} {formatFCFA(r.max, lang)}</strong>
+          </div>
+        ))}
+      </div>
+      <p className="muted" style={{ margin: 0, fontSize: 12 }}>{t("baro.note")}</p>
+    </div>
+  );
+}
+
 function HowItWorks() {
   const { t } = useLang();
   const steps = [
@@ -1761,7 +1828,10 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
         <div className="pro-grid">
           {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="skel skel-row" />)}
           {!loading && pros.map((p, i) => (
-            <article className="pro-card reveal" key={p.id} style={{ "--rd": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties}>
+            <article className="pro-card reveal" key={p.id} style={{ "--rd": `${Math.min(i, 8) * 60}ms`, overflow: "hidden" } as React.CSSProperties}>
+              {p.img
+                ? <img src={p.img} alt="" loading="lazy" style={{ width: "100%", aspectRatio: "16/10", objectFit: "cover", display: "block" }} />
+                : <div className={`cover ${proCover(p.job)}`} style={{ aspectRatio: "16/10" }} aria-hidden="true" />}
               <div className="pro-top">
                 <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onOpen(p))} aria-label={`Voir ${p.name}`}>{p.img ? <img className="ava-img" src={p.img} alt="" loading="lazy" /> : p.emoji}</div>
                 <div style={{ flex: 1 }}>
