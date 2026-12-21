@@ -889,12 +889,20 @@ export default function Site() {
             </div>
             <div className="cat-grid">
               {CATEGORIES.map((c) => {
-                const counts: Record<string, number> = { artisans: ARTISANS.length, cuisine: RESTAURANTS.length, events: EVENTS.length, services: PROS.length };
-                const cvs: Record<string, string> = { artisans: "cv-menage", cuisine: "cv-cuisine", events: "cv-hero", services: "cv-bricolage" };
+                const counts: Record<string, number | undefined> = {
+                  artisans: ARTISANS.length, cuisine: RESTAURANTS.length,
+                  events: EVENTS.length, services: PROS.length,
+                  ...Object.fromEntries(Object.keys(FAMILY_RE).map((id) => [id, pros.filter((p) => FAMILY_RE[id].test(`${p.job} ${p.services.join(" ")}`)).length])),
+                };
+                const cvs: Record<string, string> = {
+                  artisans: "cv-menage", cuisine: "cv-cuisine", events: "cv-hero", services: "cv-bricolage",
+                  maison: "cv-menage", jardin: "cv-jardin", tech: "cv-plomberie", cours: "cv-cours",
+                };
+                const n = counts[c.id];
                 return (
-                  <button key={c.id} className="cat-tile reveal" onClick={() => scrollTo(c.id === "events" ? "evenements" : c.id)}>
+                  <button key={c.id} className="cat-tile reveal" onClick={() => scrollTo(c.href.replace("#", ""))}>
                     <div className={`cover ${cvs[c.id] ?? "cv-menage"}`}></div>
-                    <div className="t">{dt(c.title, lang)}<span>{counts[c.id] ?? ""}</span></div>
+                    <div className="t">{dt(c.title, lang)}<span>{n ? `${n} pro${n > 1 ? "s" : ""}` : ""}</span></div>
                   </button>
                 );
               })}
@@ -1619,6 +1627,14 @@ function PriceBarometer({ pros }: { pros: Pro[] }) {
     </div>
   );
 }
+
+// Familles de métiers : comptage des pros correspondants par mots-clés
+const FAMILY_RE: Record<string, RegExp> = {
+  maison: /ménage|menage|garde|enfant|bébé|bebe|couture|repass/i,
+  jardin: /jardin|plante|arros|extérieur|exterieur/i,
+  tech: /plomb|électric|electric|dépann|depann|install/i,
+  cours: /cours|prof|étud|scol|langue/i,
+};
 
 function HowItWorks() {
   const { t } = useLang();

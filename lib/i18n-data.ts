@@ -12,6 +12,10 @@ const MAP: Record<string, string> = {
   "Événements": "Events",
   "Sortir sans chercher": "Going out, hassle-free",
   "Services à domicile": "Home services",
+  "Maison & famille": "Home & family",
+  "Jardin & extérieur": "Garden & outdoors",
+  "Électricité & plomberie": "Electrical & plumbing",
+  "Cours & formation": "Tutoring & training",
   "Des pros vérifiés": "Verified pros",
 
   // Ticker

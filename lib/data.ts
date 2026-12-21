@@ -8,6 +8,10 @@ export const CATEGORIES: Category[] = [
   { id: 'cuisine', emoji: '🍲', title: 'Cuisine & tables', desc: 'Le meilleur de la rue', cls: 'cat-cuisine', href: '#cuisine' },
   { id: 'events', emoji: '🎉', title: 'Événements', desc: 'Sortir sans chercher', cls: 'cat-events', href: '#evenements' },
   { id: 'services', emoji: '🔧', title: 'Services à domicile', desc: 'Des pros vérifiés', cls: 'cat-services', href: '#services' },
+  { id: 'maison', emoji: '🏠', title: 'Maison & famille', desc: 'Ménage, garde, couture', cls: 'cat-maison', href: '#services' },
+  { id: 'jardin', emoji: '🌿', title: 'Jardin & extérieur', desc: 'Taille, arrosage, aménagement', cls: 'cat-jardin', href: '#services' },
+  { id: 'tech', emoji: '🔌', title: 'Électricité & plomberie', desc: 'Dépannage, installations', cls: 'cat-tech', href: '#services' },
+  { id: 'cours', emoji: '📚', title: 'Cours & formation', desc: 'Soutien scolaire, langues', cls: 'cat-cours', href: '#services' },
 ];
 
 export const TICKER_ITEMS = [
