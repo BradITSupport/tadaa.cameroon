@@ -903,6 +903,7 @@ export default function Site() {
         </section>
 
         <div className="wrap" style={{ paddingBottom: 8 }}><GuaranteeCard /></div>
+        <div className="wrap" style={{ paddingBottom: 24 }}><PromoPair /></div>
         <div className="wrap" style={{ paddingBottom: 24 }}><PriceBarometer pros={pros} /></div>
 
         <HowItWorks />
@@ -1385,6 +1386,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9C1 8.5 3 5 6.5 5c2 0 3.5 1 4.5 2.5C12 6 13.5 5 15.5 5 19 5 21 8.5 20.5 12c-1 4.3-8.5 9-8.5 9z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
             {favCount > 0 && <span className="badge-count" key={favCount}>{favCount}</span>}
           </button>
+          <a className="btn btn-primary btn-sm m-hide" href="/pro" style={{ textDecoration: "none" }}>{t("nav.becomePro")}</a>
           <div className="avatar-wrap">
             {user ? (
               <button
@@ -1567,6 +1569,27 @@ function GuaranteeCard() {
 }
 
 // Baromètre des prix : fourchettes réelles calculées depuis le catalogue
+// Cartes promo Diaspora + Entreprises (style prototype)
+function PromoPair() {
+  const { t } = useLang();
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
+      <div className="card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <span className="badge gold">{t("diao.badge")}</span>
+        <strong style={{ fontSize: 18 }}>{t("diao.title")}</strong>
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>{t("diao.sub")}</p>
+        <a className="btn btn-ghost btn-sm" href="#artisans" style={{ alignSelf: "flex-start", marginTop: 4 }}>{t("diao.cta")}</a>
+      </div>
+      <div className="card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <span className="badge">{t("ent.badge")}</span>
+        <strong style={{ fontSize: 18 }}>{t("ent.title")}</strong>
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>{t("ent.sub")}</p>
+        <a className="btn btn-ghost btn-sm" href="#services" style={{ alignSelf: "flex-start", marginTop: 4 }}>{t("ent.cta")}</a>
+      </div>
+    </div>
+  );
+}
+
 function PriceBarometer({ pros }: { pros: Pro[] }) {
   const { t, lang } = useLang();
   const rows = useMemo(() => {
