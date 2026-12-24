@@ -62,7 +62,7 @@ function EventModal({ e, onClose }: { e: EventItem; onClose: () => void }) {
           <div className="line"><span>{t("det.category")}</span><span>{dt(e.tag, lang)}</span></div>
           <div className="line"><span>{t("det.access")}</span><span>{t("det.accessVal")}</span></div>
         </div>
-        <a className="btn btn-primary btn-lg" style={{ width: "100%", textAlign: "center", textDecoration: "none" }} href="/#evenements">
+        <a className="btn btn-primary btn-lg" style={{ width: "100%", textAlign: "center", textDecoration: "none" }} href={`/?event=${e.id}`}>
           {e.price ? t("det.bookSeat") : t("det.join")}
         </a>
       </div>

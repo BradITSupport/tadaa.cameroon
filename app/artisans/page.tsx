@@ -62,7 +62,7 @@ function ArtisanModal({ a, onClose }: { a: Artisan; onClose: () => void }) {
           <div className="line"><span>{t("det.craft")}</span><span>{t("det.craftVal")}</span></div>
           <div className="line"><span>{t("det.delivery")}</span><span>{t("det.deliveryVal")}</span></div>
         </div>
-        <a className="btn btn-primary btn-lg" style={{ width: "100%", textAlign: "center", textDecoration: "none" }} href="/#artisans">
+        <a className="btn btn-primary btn-lg" style={{ width: "100%", textAlign: "center", textDecoration: "none" }} href={`/?cart=${a.id}`}>
           {t("artisans.order")}
         </a>
       </div>

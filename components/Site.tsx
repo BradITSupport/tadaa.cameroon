@@ -364,6 +364,30 @@ export default function Site() {
   // Les tableaux de lib/data.ts sont mutés en place puis on force un re-render.
   useCatalog();
 
+  // Deep-link : /?reserve=restoId, /?cart=artisanId, /?mission=proId
+  // et /?resto|artisan|event|pro=id pour ouvrir la fiche détail
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const reserveId = q.get("reserve");
+    if (reserveId) {
+      const r = RESTAURANTS.find((x) => x.id === reserveId);
+      if (r) { openResto(r); return; }
+    }
+    const cartId = q.get("cart");
+    if (cartId) {
+      const a = ARTISANS.find((x) => x.id === cartId);
+      if (a) { addToCart(a); return; }
+    }
+    const missionPro = q.get("mission");
+    if (missionPro) { openMission({ proId: missionPro }); return; }
+    const pairs: [string, NonNullable<Detail>["type"]][] = [["resto", "resto"], ["artisan", "artisan"], ["event", "event"], ["pro", "pro"]];
+    for (const [k, type] of pairs) {
+      const id = q.get(k);
+      if (id) { setDetail({ type, id }); return; }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Persistance
   useEffect(() => { save("tadaa-cart", cart); }, [cart]);
   useEffect(() => { save("tadaa-favs", [...favs]); }, [favs]);

@@ -71,7 +71,7 @@ function RestoModal({ r, onClose }: { r: Restaurant; onClose: () => void }) {
           <div className="line"><span>{t("det.bookingFree")}</span><span>{t("det.bookingVal")}</span></div>
           <div className="line"><span>{t("det.hours")}</span><span>{r.open}</span></div>
         </div>
-        <a className="btn btn-primary btn-lg" style={{ width: "100%", textAlign: "center", textDecoration: "none" }} href="/#cuisine">
+        <a className="btn btn-primary btn-lg" style={{ width: "100%", textAlign: "center", textDecoration: "none" }} href={`/?reserve=${r.id}`}>
           {t("resto.reserve")}
         </a>
       </div>

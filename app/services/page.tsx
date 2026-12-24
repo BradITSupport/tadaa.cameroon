@@ -50,7 +50,7 @@ function ProModal({ p, onClose }: { p: Pro; onClose: () => void }) {
           <div className="line"><span>{t("det.zone")}</span><span>{t("det.zoneVal")}</span></div>
           <div className="line"><span>{t("det.file")}</span><span>{t("det.fileVal")}</span></div>
         </div>
-        <a className="btn btn-primary btn-lg" style={{ width: "100%", textAlign: "center", textDecoration: "none" }} href="/#mission">
+        <a className="btn btn-primary btn-lg" style={{ width: "100%", textAlign: "center", textDecoration: "none" }} href={`/?mission=${p.id}`}>
           {t("det.askMission")}
         </a>
         <a href="/pro" style={{ display: "block", textAlign: "center", marginTop: 10, fontSize: 13, fontWeight: 700, color: "var(--brand-trust)" }}>
