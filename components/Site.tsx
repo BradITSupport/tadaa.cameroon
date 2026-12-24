@@ -45,6 +45,10 @@ const ICON_PATHS: Record<string, ReactNode> = {
   chef: <><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.46.2-.9.55-1.2C19.76 12.6 20 11.87 20 11a3 3 0 0 0-3-3h-1a5 5 0 0 0-10 0H5a3 3 0 0 0-3 3c0 .87.24 1.6.45 2.45.35.3.55.74.55 1.2V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></>,
   cal: <><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h20"/></>,
   wrench: <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>,
+  home: <><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></>,
+  compass: <><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></>,
+  cart: <><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/><path d="M3 4h2l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 8H6"/></>,
+  user: <><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>,
 };
 
 function Icon({ name, size = 18 }: { name: string; size?: number }) {
@@ -1002,13 +1006,13 @@ export default function Site() {
 
       {/* Navigation basse mobile */}
       <nav className="bottom-nav" aria-label={t("aria.navQuick")}>
-        <button onClick={() => scrollTo("hero")}><span aria-hidden="true">🏠</span>{t("nav.home")}</button>
-        <button onClick={() => scrollTo("categories")}><span aria-hidden="true">🧺</span>{t("bnav.cat")}</button>
+        <button onClick={() => scrollTo("hero")}><Icon name="home" size={20} />{t("nav.home")}</button>
+        <button onClick={() => scrollTo("categories")}><Icon name="compass" size={20} />{t("bnav.cat")}</button>
         <button onClick={() => { setFavOpen(false); setMissionsOpen(false); setCartOpen(true); }}>
-          <span aria-hidden="true">🛒</span>{t("drawer.cart")}
+          <Icon name="cart" size={20} />{t("drawer.cart")}
           {cartCount > 0 && <b className="bn-badge">{cartCount}</b>}
         </button>
-        <a href="/compte"><span aria-hidden="true">👤</span>{t("menu.account")}</a>
+        <a href="/compte"><Icon name="user" size={20} />{t("menu.account")}</a>
       </nav>
 
       <SideRail activeNav={activeNav} onNav={scrollTo} />
