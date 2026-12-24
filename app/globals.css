@@ -915,3 +915,7 @@ img,video,canvas{max-width:100%}
 .evo-photo .detail-date span{font-size:10px}
 .sec-more{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--brand-primary);text-decoration:none;margin-top:4px}
 .sec-more:hover{text-decoration:underline}
+.sib-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:13px}
+.sib-links span{color:var(--muted);font-weight:600}
+.sib-links a{color:var(--brand-primary);font-weight:700;text-decoration:none}
+.sib-links a:hover{text-decoration:underline}

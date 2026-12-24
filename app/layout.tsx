@@ -31,17 +31,23 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  // suppressHydrationWarning : le script inline pose data-theme et initLang
-  // pose lang avant hydratation (localStorage), volontairement différents du SSR
+  // suppressHydrationWarning : initLang pose lang avant hydratation
+  // (localStorage), volontairement différent du SSR
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Tadaa Cameroun",
+    url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://tadaa.cm",
+    description:
+      "Marketplace de services à domicile, artisans, cuisine locale et événements du quartier à Douala, Cameroun. Paiement Mobile Money protégé par la Garantie Tadaa.",
+    areaServed: { "@type": "City", name: "Douala" },
+    address: { "@type": "PostalAddress", addressLocality: "Douala", addressCountry: "CM" },
+  };
   return (
     <html lang="fr" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: "document.documentElement.dataset.theme='dark'",
-          }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://picsum.photos" />

@@ -7,6 +7,13 @@ import { useLang } from "@/lib/i18n";
 import Stars from "@/components/Stars";
 import { Icon } from "@/components/Icon";
 
+const SIB_PAGES: [string, string][] = [
+  ["/restaurants", "nav.cuisine"],
+  ["/artisans", "nav.artisans"],
+  ["/evenements", "nav.events"],
+  ["/services", "nav.services"],
+];
+
 function ArtisanModal({ a, onClose }: { a: Artisan; onClose: () => void }) {
   const { t, lang } = useLang();
   const zone = ITEM_ZONE[a.id];
@@ -74,6 +81,12 @@ export default function ArtisansPage() {
           <span className="badge gold">{t("nav.artisans")}</span>
           <h1>{t("sec.artisans.t")}</h1>
           <p>{t("artisans.sub")}</p>
+          <div className="sib-links">
+            <span>{t("sib.explore")}</span>
+            {SIB_PAGES.filter(([href]) => href !== "/artisans").map(([href, key]) => (
+              <a key={href} href={href}>{t(key)}</a>
+            ))}
+          </div>
         </div>
       </section>
 

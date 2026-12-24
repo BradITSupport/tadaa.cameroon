@@ -6,6 +6,13 @@ import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import { Icon } from "@/components/Icon";
 
+const SIB_PAGES: [string, string][] = [
+  ["/restaurants", "nav.cuisine"],
+  ["/artisans", "nav.artisans"],
+  ["/evenements", "nav.events"],
+  ["/services", "nav.services"],
+];
+
 function EventModal({ e, onClose }: { e: EventItem; onClose: () => void }) {
   const { t, lang } = useLang();
   const zone = ITEM_ZONE[e.id];
@@ -74,6 +81,12 @@ export default function EvenementsPage() {
           <span className="badge gold">{t("nav.events")}</span>
           <h1>{t("sec.events.t")}</h1>
           <p>{t("events.sub")}</p>
+          <div className="sib-links">
+            <span>{t("sib.explore")}</span>
+            {SIB_PAGES.filter(([href]) => href !== "/evenements").map(([href, key]) => (
+              <a key={href} href={href}>{t(key)}</a>
+            ))}
+          </div>
         </div>
       </section>
 

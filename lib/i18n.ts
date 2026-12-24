@@ -51,6 +51,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "artisans.order": { fr: "Commander cette création", en: "Order this creation" },
   "services.sub": { fr: "Ménage, plomberie, électricité, couture, garde d'enfants : les pros vérifiés de Douala, notés par les voisins.", en: "Cleaning, plumbing, electricity, tailoring, childcare: verified Douala pros, rated by neighbors." },
   "services.becomePro": { fr: "Vous êtes pro ? Rejoignez l'espace pro →", en: "Are you a pro? Join the pro space →" },
+  "sib.explore": { fr: "Explorer aussi :", en: "Also explore:" },
   "sec.more": { fr: "Tout voir", en: "View all" },
   "events.sub": { fr: "Concerts, marchés, animations de quartier : l'agenda de Douala, réservé et payé en ligne.", en: "Concerts, markets, neighborhood events: the Douala agenda, booked and paid online." },
   "resto.reserve": { fr: "Réserver une table", en: "Book a table" },

@@ -7,6 +7,13 @@ import { useLang } from "@/lib/i18n";
 import Stars from "@/components/Stars";
 import { Icon } from "@/components/Icon";
 
+const SIB_PAGES: [string, string][] = [
+  ["/restaurants", "nav.cuisine"],
+  ["/artisans", "nav.artisans"],
+  ["/evenements", "nav.events"],
+  ["/services", "nav.services"],
+];
+
 function RestoPhoto({ r, seedIdx = 0 }: { r: Restaurant; seedIdx?: number }) {
   const src = r.img || `https://picsum.photos/seed/tadaa-resto-${r.id}-${seedIdx}/640/400`;
   return (
@@ -83,6 +90,12 @@ export default function RestaurantsPage() {
           <span className="badge gold">{t("nav.cuisine")}</span>
           <h1>{t("resto.title")}</h1>
           <p>{t("resto.sub")}</p>
+          <div className="sib-links">
+            <span>{t("sib.explore")}</span>
+            {SIB_PAGES.filter(([href]) => href !== "/restaurants").map(([href, key]) => (
+              <a key={href} href={href}>{t(key)}</a>
+            ))}
+          </div>
         </div>
       </section>
 
