@@ -99,3 +99,17 @@ milieu de gamme).
       toggle de thème, `TICKER_ITEMS`/`HowItWorks`/`NewsSection` inutilisés.
 - [ ] Restes connus : classes `.cv-*` sombres réutilisées comme couvertures
       (volontaire — illustrations), `.chip`/`.cat` emoji (cf. §3).
+
+## 8. Sous-pages catalogue & suivi (ajout)
+
+- [x] `/restaurants`, `/artisans`, `/evenements`, `/services` : grilles photo,
+      fiches détail (carrousel scroll-snap + `LocCard` + itinéraire Maps),
+      metadata + OG image dédiées, sitemap, `useCatalog` (contenu admin).
+- [x] Deep-linking accueil : `/?reserve=`, `/?cart=`, `/?mission=`,
+      `/?resto|artisan|event|pro=` ouvrent action ou fiche.
+- [x] `TrackCard` (ETA persistée localStorage) sur `/compte` + tiroir missions ;
+      notification toast + centre à l'arrivée.
+- [x] Set d'icônes SVG unique (`components/Icon.tsx`) : chrome, tiroirs,
+      `/compte`, `/pro`, `MessagesPanel`, `AuthModal`, stats admin.
+- [ ] Photos réelles : seeds picsum en attendant `img` admin par item
+      (le champ existe déjà dans le formulaire catalogue).
