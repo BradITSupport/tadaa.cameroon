@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ARTISANS, CATEGORIES, EVENTS, PROS, RESTAURANTS, TICKER_ITEMS } from "./data";
+import { ARTICLES } from "./articles";
 
 // Hydrate les tableaux catalogue (artisans, restos, événements, pros) depuis
 // /api/catalog : le contenu est géré par l'admin en base. Les tableaux de
@@ -22,6 +23,7 @@ export function useCatalog() {
         apply(PROS, d?.pros);
         apply(CATEGORIES, d?.categories);
         apply(TICKER_ITEMS, d?.ticker);
+        apply(ARTICLES, d?.articles);
         setTick((v) => v + 1);
       })
       .catch(() => {});

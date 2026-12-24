@@ -11,12 +11,13 @@ export type Catalog = {
   pros: Pro[];
   categories: Category[];
   ticker: string[];
+  articles: Article[];
 };
 
 /** Catalogue complet depuis la base (seedé depuis lib/data.ts). */
 export function getCatalog(): Catalog {
   const rows = getDb().prepare("SELECT kind, data FROM catalog").all() as { kind: string; data: string }[];
-  const cat: Catalog = { artisans: [], restaurants: [], events: [], pros: [], categories: [], ticker: [] };
+  const cat: Catalog = { artisans: [], restaurants: [], events: [], pros: [], categories: [], ticker: [], articles: [] };
   for (const r of rows) {
     try {
       const item = JSON.parse(r.data);
@@ -28,6 +29,7 @@ export function getCatalog(): Catalog {
       else if (r.kind === "ticker") cat.ticker.push(typeof item === "string" ? item : item?.text ?? "");
     } catch { /* ligne corrompue : ignorée */ }
   }
+    cat.articles = getArticles();
   return cat;
 }
 

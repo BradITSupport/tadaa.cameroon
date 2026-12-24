@@ -8,6 +8,7 @@ import {
   type Artisan, type Candidature, type EventItem, type Notif, type Pro,
   type Quartier, type Restaurant, type Review,
 } from "@/lib/data";
+import { ARTICLES } from "@/lib/articles";
 import Stars from "@/components/Stars";
 import AuthModal from "@/components/AuthModal";
 import SplashScreen from "@/components/SplashScreen";
@@ -445,6 +446,23 @@ export default function Site() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Effet ripple sur les boutons (style CADC), délégué au document
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement).closest(".btn, .chip, .cat-tile") as HTMLElement | null;
+      if (!el || getComputedStyle(el).position === "static") return;
+      const r = el.getBoundingClientRect();
+      const d = Math.max(r.width, r.height);
+      const s = document.createElement("span");
+      s.className = "ripple-effect";
+      s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+      el.appendChild(s);
+      setTimeout(() => s.remove(), 650);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
   }, []);
 
   // Mode sombre : applique le thème et persiste
@@ -949,6 +967,7 @@ export default function Site() {
         </section>
 
         <ReviewsSection reviews={reviews} empty={!globalEmpty && reviews.length === 0} />
+        <NewsSection />
 
         {globalEmpty && (
           <section className="section">
@@ -1431,6 +1450,26 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
 }
 
 // ============================================================
+// Compteur animé (style CADC) : easing cubic, respecte prefers-reduced-motion
+function CountStat({ value, suffix = "" }: { value: number; suffix?: string }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(value); return; }
+    let raf = 0;
+    const t0 = performance.now();
+    const dur = 1100;
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      setN(Math.round(value * e));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <b>{n}{suffix}</b>;
+}
+
 // Hero + ticker
 // ============================================================
 function Hero({ onMission, missionTotal }: { onMission: () => void; missionTotal: number | null }) {
@@ -1455,15 +1494,15 @@ function Hero({ onMission, missionTotal }: { onMission: () => void; missionTotal
               <span><b>✓</b> {t("hero.trust3")}</span>
             </div>
             <div className="hero-stats">
-              <div className="hs"><b>{ARTISANS.length + PROS.length}</b><span>{t("hero.statTalents")}</span></div>
-              <div className="hs"><b>{EVENTS.length}</b><span>{t("hero.statEvents")}</span></div>
+              <div className="hs"><CountStat value={ARTISANS.length + PROS.length} /><span>{t("hero.statTalents")}</span></div>
+              <div className="hs"><CountStat value={EVENTS.length} /><span>{t("hero.statEvents")}</span></div>
               <div className="hs"><b>{(() => {
                 const all = [...ARTISANS, ...RESTAURANTS, ...PROS].map((x) => x.rating);
                 return (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1).replace(".", ",");
               })()}/5</b><span>{t("hero.statRating")}</span></div>
-              <div className="hs"><b>{QUARTIERS.length - 1}</b><span>{t("hero.statZones")}</span></div>
+              <div className="hs"><CountStat value={QUARTIERS.length - 1} /><span>{t("hero.statZones")}</span></div>
               {missionTotal != null && missionTotal > 0 && (
-                <div className="hs"><b>{missionTotal}</b><span>{t("hero.statMissions")}</span></div>
+                <div className="hs"><CountStat value={missionTotal} /><span>{t("hero.statMissions")}</span></div>
               )}
             </div>
           </div>
@@ -1896,6 +1935,39 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
             </article>
           ))}
           {!loading && empty && <Empty text={t("empty.pros")} />}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Bandeau actualités : 3 derniers articles du blog (gérés en admin)
+function NewsSection() {
+  const { t } = useLang();
+  const posts = ARTICLES.slice(0, 3);
+  if (posts.length === 0) return null;
+  return (
+    <section className="section" id="actus">
+      <div className="wrap">
+        <div className="sec-head">
+          <div>
+            <h2>{t("news.t")}</h2>
+            <p>{t("news.s")}</p>
+          </div>
+          <a className="btn btn-ghost btn-sm" href="/blog" style={{ textDecoration: "none" }}>{t("news.all")} →</a>
+        </div>
+        <div className="card-grid">
+          {posts.map((a, i) => (
+            <a key={a.slug} href={`/blog/${a.slug}`} className="blog-card reveal" style={{ "--rd": `${i * 80}ms` } as React.CSSProperties}>
+              <div className="blog-img" style={{ background: a.bg }}>{a.emoji}</div>
+              <div className="blog-body">
+                <span className="blog-tag">{a.tag}</span>
+                <h3>{a.title}</h3>
+                <p>{a.excerpt}</p>
+                <span className="blog-meta">{a.date} · {a.read}</span>
+              </div>
+            </a>
+          ))}
         </div>
       </div>
     </section>
