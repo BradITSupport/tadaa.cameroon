@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLang } from "@/lib/i18n";
+import { Icon } from "@/components/Icon";
 
 export type AuthUser = { name: string; email: string; role?: string; pro_id?: string | null };
 
@@ -57,7 +58,7 @@ export default function AuthModal({ mode, setMode, onAuth, onClose }: {
   return (
     <div className="modal-back on" onClick={onClose} onKeyDown={trapTab}>
       <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={mode === "login" ? t("auth.login") : t("auth.register")}>
-        <button className="modal-close" autoFocus onClick={onClose} aria-label="Fermer">✕</button>
+        <button className="modal-close" autoFocus onClick={onClose} aria-label="Fermer"><Icon name="x" size={16} /></button>
         <div className="auth-tabs" role="tablist">
           <button role="tab" aria-selected={mode === "login"} className={mode === "login" ? "on" : ""} onClick={() => { setMode("login"); setError(""); }}>{t("auth.login")}</button>
           <button role="tab" aria-selected={mode === "register"} className={mode === "register" ? "on" : ""} onClick={() => { setMode("register"); setError(""); }}>{t("auth.register")}</button>

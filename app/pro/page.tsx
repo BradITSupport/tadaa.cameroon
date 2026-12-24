@@ -5,6 +5,7 @@ import { PROS, formatFCFA } from "@/lib/data";
 import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import Stars from "@/components/Stars";
+import { Icon } from "@/components/Icon";
 import MessagesPanel from "@/components/MessagesPanel";
 import { useCatalog } from "@/lib/useCatalog";
 
@@ -107,14 +108,14 @@ export default function ProPage() {
         <div className="wrap">
           <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>{t("pp.back")}</a>
           <div className="profile-card">
-            <div className="profile-ava" style={pro ? { background: pro.bg } : undefined}>{pro?.img ? <img className="ava-img" src={pro.img} alt="" /> : (pro?.emoji ?? "🛠️")}</div>
+            <div className="profile-ava" style={pro ? { background: pro.bg } : undefined}>{pro?.img ? <img className="ava-img" src={pro.img} alt="" /> : (pro?.emoji ?? "🛠")}</div>
             <div>
               <h1>{pro?.name ?? user.name} · {pro ? dt(pro.job, lang) : "Pro"}</h1>
               <p className="sub">{user.email} · {t("pp.verifiedSub")} · {pro ? t("pp.yearsExp", { n: String(pro.years) }) : t("pp.proPlan")}</p>
               <div className="profile-meta">
                 <span><b>{missions.length}</b> {t("pp.missionsCount")}</span>
                 <span><b>{avis.length}</b> {t("pp.avisCount")}</span>
-                {avgRating != null && <span><b>{avgRating.toFixed(1)} ★</b> {t("pp.avgRating")}</span>}
+                {avgRating != null && <span><b><Icon name="star" size={13} /> {avgRating.toFixed(1)}</b> {t("pp.avgRating")}</span>}
               </div>
             </div>
           </div>
@@ -169,7 +170,7 @@ export default function ProPage() {
                       {!m.open && !["annulee", "refusee"].includes(m.status ?? "ouverte") && (
                         <button className="icon-btn" title={t("pp.contactClient", { name: m.clientName ?? t("pp.theClient") })}
                           aria-label={t("pp.contactClient", { name: t("pp.theClient") })}
-                          onClick={() => setChat({ id: m.id, code: m.code, peer: m.clientName ?? t("pp.theClient") })}>💬</button>
+                          onClick={() => setChat({ id: m.id, code: m.code, peer: m.clientName ?? t("pp.theClient") })}><Icon name="chat" size={15} /></button>
                       )}
                     </div>
                   </div>

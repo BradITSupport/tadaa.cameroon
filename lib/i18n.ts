@@ -60,7 +60,6 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "track.title": { fr: "Suivi du technicien", en: "Technician tracking" },
   "track.onTheWay": { fr: "En route vers vous", en: "On the way to you" },
   "track.eta": { fr: "Arrivée estimée", en: "Estimated arrival" },
-  "track.min": { fr: "environ {n} min", en: "about {n} min" },
   "track.arrived": { fr: "{name} est arrivé à votre domicile", en: "{name} has arrived at your place" },
   "track.arrivedBadge": { fr: "Sur place", en: "On site" },
   "loc.route": { fr: "Itinéraire", en: "Directions" },

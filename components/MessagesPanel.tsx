@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/i18n";
+import { Icon } from "@/components/Icon";
 
 type Msg = {
   id: number; senderId: string; senderName: string; body: string;
@@ -91,10 +92,10 @@ export default function MessagesPanel({ missionId, missionCode, peerName, onClos
     <div className="msg-panel" role="dialog" aria-label={t("msg.aria", { name: peerName })}>
       <div className="msg-head">
         <div>
-          <b>💬 {peerName}</b>
+          <b style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><Icon name="chat" size={17} /> {peerName}</b>
           {missionCode && <div className="mc-sub">Mission {missionCode}</div>}
         </div>
-        <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>✕</button>
+        <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
       </div>
 
       <div className="msg-list">
@@ -134,7 +135,7 @@ export default function MessagesPanel({ missionId, missionCode, peerName, onClos
             aria-label={t("msg.inputAria")}
           />
           <button className="btn btn-primary btn-sm" type="submit" disabled={sending || !draft.trim()}>
-            {sending ? "…" : "➤"}
+            {sending ? "…" : <Icon name="nav" size={16} />}
           </button>
         </form>
       )}
