@@ -342,6 +342,8 @@ export default function Site() {
     }
     const missionPro = q.get("mission");
     if (missionPro) { openMission({ proId: missionPro }); return; }
+    const searchQ = q.get("q");
+    if (searchQ) { setQuery(searchQ); scrollTo("categories"); return; }
     const pairs: [string, NonNullable<Detail>["type"]][] = [["resto", "resto"], ["artisan", "artisan"], ["event", "event"], ["pro", "pro"]];
     for (const [k, type] of pairs) {
       const id = q.get(k);
