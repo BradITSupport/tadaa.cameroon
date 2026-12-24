@@ -4,9 +4,11 @@ import "./globals.css";
 import RegisterSW from "@/components/RegisterSW";
 
 export const viewport: Viewport = {
-  themeColor: "#0A0A0A",
+  themeColor: "#F7F5F0",
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
 };
 

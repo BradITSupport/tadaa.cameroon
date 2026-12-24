@@ -1662,7 +1662,7 @@ function GuaranteeCard() {
 function PromoPair() {
   const { t } = useLang();
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))", gap: 16 }}>
       <div className="card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <span className="badge gold">{t("diao.badge")}</span>
         <strong style={{ fontSize: 18 }}>{t("diao.title")}</strong>
@@ -1688,7 +1688,7 @@ function PillarBar({ onPick }: { onPick: (f: "services" | "saveurs" | "evenement
     { f: "evenements" as const, anchor: "evenements", e: "🎉", t: t("pil.t3"), d: t("pil.d3"), n: EVENTS.length },
   ];
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: 14 }}>
       {pillars.map((p) => (
         <button key={p.f} className="card pillar-card" onClick={() => onPick(p.f, p.anchor)} style={{ textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", gap: 8, padding: 20, border: "1px solid var(--border)" }}>
           <span style={{ fontSize: 30 }}>{p.e}</span>

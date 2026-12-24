@@ -66,7 +66,7 @@ export default function SplashScreen() {
               cy="60"
               r="54"
               fill="none"
-              stroke="rgba(198,241,53,0.15)"
+              stroke="rgba(15,92,76,0.15)"
               strokeWidth="1"
             />
             <circle
@@ -74,7 +74,7 @@ export default function SplashScreen() {
               cy="60"
               r="54"
               fill="none"
-              stroke="#C6F135"
+              stroke="#0F5C4C"
               strokeWidth="1.5"
               strokeLinecap="round"
               className="splash-ring-draw"
