@@ -6,6 +6,7 @@ import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import { Icon } from "@/components/Icon";
 import { useCatalog } from "@/lib/useCatalog";
+import { downloadICSFile } from "@/lib/ics";
 
 const SIB_PAGES: [string, string][] = [
   ["/restaurants", "nav.cuisine"],
@@ -65,6 +66,9 @@ function EventModal({ e, onClose }: { e: EventItem; onClose: () => void }) {
         <a className="btn btn-primary btn-lg" style={{ width: "100%", textAlign: "center", textDecoration: "none" }} href={`/?event=${e.id}`}>
           {e.price ? t("det.bookSeat") : t("det.join")}
         </a>
+        <button className="btn btn-ghost btn-lg" style={{ width: "100%" }} onClick={() => downloadICSFile(e)}>
+          {t("det.ics")}
+        </button>
       </div>
     </div>
   );
