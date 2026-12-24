@@ -79,7 +79,7 @@ export default function AuthModal({ mode, setMode, onAuth, onClose }: {
             <label htmlFor="auth-pass">{t("auth.password")}</label>
             <input id="auth-pass" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 8 : 1} maxLength={100} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === "register" ? t("auth.passPhNew") : t("auth.passPhOld")} />
           </div>
-          {error && <p role="alert" style={{ color: "#B3382E", fontWeight: 700, fontSize: 14, margin: "0 0 12px" }}>{error}</p>}
+          {error && <p role="alert" style={{ color: "var(--red)", fontWeight: 700, fontSize: 14, margin: "0 0 12px" }}>{error}</p>}
           <button className="btn btn-primary btn-lg" type="submit" disabled={loading} style={{ width: "100%" }}>
             {loading ? t("auth.moment") : mode === "login" ? t("auth.submitLogin") : t("auth.submitRegister")}
           </button>

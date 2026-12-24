@@ -49,7 +49,7 @@ export default function ConnexionPage() {
             <label htmlFor="login-pass">{t("authpg.password")}</label>
             <input id="login-pass" type="password" autoComplete="current-password" required maxLength={100} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
           </div>
-          {error && <p role="alert" style={{ color: "#B3382E", fontWeight: 700, fontSize: 14 }}>{error}</p>}
+          {error && <p role="alert" style={{ color: "var(--red)", fontWeight: 700, fontSize: 14 }}>{error}</p>}
           <button className="btn btn-primary" type="submit" disabled={loading}>{loading ? t("authpg.loggingIn") : t("authpg.loginCta")}</button>
           <p className="mc-sub" style={{ marginTop: 12 }}>{t("authpg.noAccount")} <a href="/inscription" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("authpg.createLink")}</a></p>
         </form>

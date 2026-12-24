@@ -72,7 +72,7 @@ function InscriptionForm() {
             <label htmlFor="reg-pass">{t("authpg.password")}</label>
             <input id="reg-pass" type="password" autoComplete="new-password" required minLength={8} maxLength={100} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("authpg.passPh")} />
           </div>
-          {error && <p role="alert" style={{ color: "#B3382E", fontWeight: 700, fontSize: 14 }}>{error}</p>}
+          {error && <p role="alert" style={{ color: "var(--red)", fontWeight: 700, fontSize: 14 }}>{error}</p>}
           <button className="btn btn-primary" type="submit" disabled={loading}>{loading ? t("authpg.creating") : role === "pro" ? t("authpg.createPro") : t("authpg.createAccount")}</button>
           <p className="mc-sub" style={{ marginTop: 12 }}>{t("authpg.haveAccount")} <a href="/connexion" style={{ color: "var(--terra)", fontWeight: 800 }}>{t("authpg.loginBtn")}</a></p>
         </form>
