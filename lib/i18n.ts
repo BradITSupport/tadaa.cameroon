@@ -82,6 +82,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "baro.to": { fr: "à", en: "to" },
   "baro.from": { fr: "dès", en: "from" },
   "baro.note": { fr: "Fourchettes indicatives, main-d'œuvre seule. Le devis final dépend du chantier.", en: "Indicative ranges, labor only. Final quote depends on the job." },
+  "rail.cat": { fr: "Familles", en: "Families" },
   "pil.t1": { fr: "Services à domicile", en: "Home services" },
   "pil.d1": { fr: "Des pros vérifiés qui se déplacent chez vous.", en: "Verified pros who come to you." },
   "pil.t2": { fr: "Artisans & saveurs", en: "Crafts & flavors" },

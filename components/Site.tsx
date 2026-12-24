@@ -993,6 +993,8 @@ export default function Site() {
         <a href="/compte"><span aria-hidden="true">👤</span>{t("menu.account")}</a>
       </nav>
 
+      <SideRail activeNav={activeNav} onNav={scrollTo} />
+
       <Footer onNav={scrollTo} newsletter={newsletter} onNewsletter={setNewsletter} onSubscribe={subscribeNewsletter} />
 
       {/* Drawers */}
@@ -1559,6 +1561,31 @@ const CAT_FILTERS = [
   { id: "evenements", emoji: "🎉", key: "nav.events" },
   { id: "services", emoji: "🔧", key: "nav.services" },
 ] as const;
+
+// Rail latéral numéroté (desktop large) : sections principales, style CODE AXIS
+function SideRail({ activeNav, onNav }: { activeNav: string; onNav: (id: string) => void }) {
+  const { t } = useLang();
+  const items: [string, string][] = [
+    ["hero", t("nav.home")],
+    ["categories", t("rail.cat")],
+    ["artisans", t("nav.artisans")],
+    ["cuisine", t("nav.cuisine")],
+    ["evenements", t("nav.events")],
+    ["services", t("nav.services")],
+    ["avis", t("sec.reviews.t")],
+    ["actus", t("news.t")],
+  ];
+  return (
+    <nav className="side-rail" aria-label={t("aria.navMain")}>
+      {items.map(([id, label], i) => (
+        <button key={id} className={activeNav === id ? "on" : ""} onClick={() => onNav(id)} title={label}>
+          <span className="sr-num">{String(i + 1).padStart(2, "0")}</span>
+          <span className="sr-label">{label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
 
 function CatBar({ catFilter, onFilter }: {
   catFilter: "tous" | "artisans" | "cuisine" | "evenements" | "services" | "saveurs";
