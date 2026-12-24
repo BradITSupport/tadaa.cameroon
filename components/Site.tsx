@@ -1038,7 +1038,7 @@ export default function Site() {
           )}
           {cartItems.map(({ artisan, qty }) => (
             <div className="cart-item" key={artisan.id}>
-              <span className="ci-emoji">{artisan.emoji}</span>
+              <span className="ci-emoji ci-tile" style={{ background: artisan.bg }}>{artisan.emoji}</span>
               <div className="ci-info">
                 <b>{artisan.name}</b>
                 <span>{dt(artisan.craft, lang)} · {formatFCFA(artisan.price, lang)}</span>
@@ -1088,7 +1088,7 @@ export default function Site() {
             const sub = a ? dt(a.craft, lang) : r ? dt(r.cuisine, lang) : e ? `${e.day} ${dt(e.month, lang)} · ${dt(e.where, lang)}` : p ? dt(p.job, lang) : "";
             return (
               <div className="cart-item" key={id}>
-                <span className="ci-emoji">{emoji}</span>
+                <span className="ci-emoji ci-tile" style={{ background: "bg" in item ? (item as { bg?: string }).bg : undefined }}>{emoji}</span>
                 <div className="ci-info"><b>{"title" in item ? dt(item.title, lang) : item.name}</b><span>{sub}</span></div>
                 <button className="icon-btn" onClick={() => toggleFav(id)} aria-label={t("common.remove")}><Icon name="x" size={15} /></button>
               </div>
@@ -1173,7 +1173,7 @@ export default function Site() {
           )}
           {missions.map((mi) => (
             <div className="cart-item" key={mi.id}>
-              <span className="ci-emoji">🛠️</span>
+              <span className="ci-ico"><Icon name="wrench" size={19} /></span>
               <div className="ci-info">
                 <b>{mi.description}</b>
                 <span>{mi.id} · {new Date(mi.createdAt).toLocaleDateString(lang === "en" ? "en-US" : "fr-FR")}{mi.proId ? ` · ${PROS.find((p) => p.id === mi.proId)?.name ?? "Pro"}` : ""}</span>
