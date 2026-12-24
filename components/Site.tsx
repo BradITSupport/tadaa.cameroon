@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import TrackCard from "./TrackCard";
 import {
   ARTISANS, CATEGORIES, EVENTS, ITEM_ZONE, MISSION_TYPES, PROS, PRO_CANDIDATURES,
   QUARTIERS, RESTAURANTS, REVIEWS, SEED_NOTIFS, Creneaux, relTime,
@@ -45,7 +46,7 @@ function loadArr<T>(key: string, fallback: T[]): T[] {
 type Toast = { msg: string; kind: "ok" | "warn"; action?: { label: string; fn: () => void } } | null;
 type Cart = Record<string, number>;
 type Detail = { type: "artisan" | "pro" | "event" | "resto"; id: string } | null;
-type SavedMission = { id: string; code: string; description: string; proId?: string; createdAt: string };
+type SavedMission = { id: string; code: string; description: string; proId?: string; createdAt: string; status?: string };
 type LocalAvis = { id: number; proId: string; kind?: string; proName: string; rating: number; comment: string; createdAt: string };
 type Resa = { id: string; resto: string; date: string; slot: string; guests: number; createdAt: string };
 
@@ -367,6 +368,16 @@ export default function Site() {
   useEffect(() => { save("tadaa-cart", cart); }, [cart]);
   useEffect(() => { save("tadaa-favs", [...favs]); }, [favs]);
   useEffect(() => { save("tadaa-missions", missions); }, [missions]);
+
+  // Statuts réels des missions (acceptée, terminée...) quand le tiroir s'ouvre
+  useEffect(() => {
+    if (!missionsOpen) return;
+    fetch("/api/missions?mine=1").then((r) => r.json()).then((d) => {
+      const rows = Array.isArray(d?.missions) ? d.missions : [];
+      const byId = new Map<string, string | undefined>(rows.map((m: { id: string; status?: string }) => [m.id, m.status] as [string, string | undefined]));
+      setMissions((prev) => prev.map((m) => (byId.has(m.id) && byId.get(m.id) !== m.status ? { ...m, status: byId.get(m.id) } : m)));
+    }).catch(() => {});
+  }, [missionsOpen]);
   useEffect(() => { save("tadaa-resas", resas); }, [resas]);
   useEffect(() => { save("tadaa-rsvp", [...rsvps]); }, [rsvps]);
 
@@ -1167,6 +1178,13 @@ export default function Site() {
                 <b>{mi.description}</b>
                 <span>{mi.id} · {new Date(mi.createdAt).toLocaleDateString(lang === "en" ? "en-US" : "fr-FR")}{mi.proId ? ` · ${PROS.find((p) => p.id === mi.proId)?.name ?? "Pro"}` : ""}</span>
               </div>
+              {mi.status === "acceptee" && mi.proId && (
+                <TrackCard
+                  missionId={mi.id}
+                  proName={PROS.find((p) => p.id === mi.proId)?.name ?? "Pro"}
+                  onArrived={() => showToast(t("track.arrived", { name: PROS.find((p) => p.id === mi.proId)?.name ?? "Pro" }))}
+                />
+              )}
               <button
                 className="code-mini"
                 title={t("miss.copyTitle")}
