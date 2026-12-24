@@ -7,7 +7,7 @@ import { useLang } from "@/lib/i18n";
 import Stars from "@/components/Stars";
 import { Icon } from "@/components/Icon";
 import { useCatalog } from "@/lib/useCatalog";
-import SubNav from "@/components/SubNav";
+import SubNav, { SubFooter } from "@/components/SubNav";
 
 function ArtisanModal({ a, onClose }: { a: Artisan; onClose: () => void }) {
   const { t, lang } = useLang();
@@ -104,6 +104,8 @@ export default function ArtisansPage() {
           })}
         </div>
       </div>
+
+            <SubFooter />
 
       {open && <ArtisanModal a={open} onClose={() => setOpen(null)} />}
     </>

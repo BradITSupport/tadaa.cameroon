@@ -929,3 +929,10 @@ img,video,canvas{max-width:100%}
 .subnav-links::-webkit-scrollbar{display:none}
 .subnav-links a{font-size:13px;font-weight:700;color:var(--ink-secondary);text-decoration:none}
 .subnav-links a:hover{color:var(--brand-primary)}
+.subfooter{border-top:1px solid var(--border);background:var(--surface);margin-top:48px}
+.subfooter-in{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-top:22px;padding-bottom:22px;font-size:13px}
+.subfooter nav{display:flex;gap:16px;margin-left:auto}
+.subfooter nav a{color:var(--ink-secondary);font-weight:600;text-decoration:none}
+.subfooter nav a:hover{color:var(--brand-primary)}
+.subfooter-copy{color:var(--muted)}
+@media (max-width:640px){.subfooter nav{margin-left:0}}

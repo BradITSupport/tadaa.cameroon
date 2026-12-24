@@ -7,7 +7,7 @@ import { useLang } from "@/lib/i18n";
 import Stars from "@/components/Stars";
 import { Icon } from "@/components/Icon";
 import { useCatalog } from "@/lib/useCatalog";
-import SubNav from "@/components/SubNav";
+import SubNav, { SubFooter } from "@/components/SubNav";
 
 function ProModal({ p, onClose }: { p: Pro; onClose: () => void }) {
   const { t, lang } = useLang();
@@ -90,6 +90,8 @@ export default function ServicesPage() {
           ))}
         </div>
       </div>
+
+            <SubFooter />
 
       {open && <ProModal p={open} onClose={() => setOpen(null)} />}
     </>

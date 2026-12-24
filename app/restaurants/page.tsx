@@ -7,7 +7,7 @@ import { useLang } from "@/lib/i18n";
 import Stars from "@/components/Stars";
 import { Icon } from "@/components/Icon";
 import { useCatalog } from "@/lib/useCatalog";
-import SubNav from "@/components/SubNav";
+import SubNav, { SubFooter } from "@/components/SubNav";
 
 function RestoPhoto({ r, seedIdx = 0 }: { r: Restaurant; seedIdx?: number }) {
   const src = r.img || `https://picsum.photos/seed/tadaa-resto-${r.id}-${seedIdx}/640/400`;
@@ -112,6 +112,8 @@ export default function RestaurantsPage() {
           })}
         </div>
       </div>
+
+            <SubFooter />
 
       {open && <RestoModal r={open} onClose={() => setOpen(null)} />}
     </>

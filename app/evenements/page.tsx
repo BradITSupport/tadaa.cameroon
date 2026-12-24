@@ -6,7 +6,7 @@ import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import { Icon } from "@/components/Icon";
 import { useCatalog } from "@/lib/useCatalog";
-import SubNav from "@/components/SubNav";
+import SubNav, { SubFooter } from "@/components/SubNav";
 import { downloadICSFile } from "@/lib/ics";
 
 function EventModal({ e, onClose }: { e: EventItem; onClose: () => void }) {
@@ -113,6 +113,8 @@ export default function EvenementsPage() {
           })}
         </div>
       </div>
+
+            <SubFooter />
 
       {open && <EventModal e={open} onClose={() => setOpen(null)} />}
     </>
