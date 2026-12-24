@@ -1,0 +1,63 @@
+/* ============================================================
+   Tadaa — Design tokens « Éditorial Chaud & Net »
+   Palette : ivoire/sable, encre charbon, vert profond,
+   terracotta local, bleu ardoise (confiance/escrow).
+   ============================================================ */
+
+:root{
+  /* Fonds */
+  --bg-canvas:#F7F5F0;
+  --bg-surface:#FFFFFF;
+  --bg-surface-2:#FBFAF7;
+  --bg-top:#FFFFFF;
+  --bg-field:#F1EEE7;
+  --bg-field-b:#E2DED3;
+
+  /* Encre */
+  --ink-primary:#0F172A;
+  --ink-secondary:#475569;
+  --ink-muted:#64748B;
+  --ink-faint:#94A3B8;
+
+  /* Marques */
+  --brand-primary:#0F5C4C;      /* CTA, validation */
+  --brand-primary-h:#0B4A3E;
+  --brand-accent:#C85A2B;       /* terracotta : artisan du mois, menu du jour */
+  --brand-accent-t:rgba(200,90,43,.10);
+  --brand-trust:#1E3A5F;        /* bleu ardoise : Garantie Tadaa, escrow */
+  --brand-trust-t:rgba(30,58,95,.08);
+
+  /* Alias legacy -> nouveaux tokens (compat couche composants) */
+  --bg:var(--bg-canvas);
+  --top:var(--bg-top);
+  --surface:var(--bg-surface);
+  --surface2:var(--bg-surface-2);
+  --field:var(--bg-field);
+  --fieldb:var(--bg-field-b);
+  --border:#E4E0D5;
+  --text:var(--ink-primary);
+  --muted:var(--ink-secondary);
+  --primary:var(--brand-primary);
+  --primaryh:var(--brand-primary-h);
+  --link:var(--brand-primary);
+  --gold:var(--brand-accent);
+  --goldt:var(--brand-accent-t);
+  --green:var(--brand-primary);
+  --greent:rgba(15,92,76,.10);
+  --red:#B42318;
+  --redt:rgba(180,35,24,.08);
+  --bluet:var(--brand-trust-t);
+
+  /* Typo */
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --radius:16px;
+  --radius-s:12px;
+  --radius-pill:999px;
+
+  /* Ombres (douces, ivoire) */
+  --shadow-1:0 1px 2px rgba(15,23,42,.05);
+  --shadow-2:0 8px 24px rgba(15,23,42,.08);
+  --shadow-3:0 20px 50px rgba(15,23,42,.12);
+
+  color-scheme:light;
+}

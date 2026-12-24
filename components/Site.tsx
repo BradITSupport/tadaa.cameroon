@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ARTISANS, CATEGORIES, EVENTS, ITEM_ZONE, MISSION_TYPES, PROS, PRO_CANDIDATURES,
-  QUARTIERS, RESTAURANTS, REVIEWS, SEED_NOTIFS, TICKER_ITEMS, Creneaux, relTime,
+  QUARTIERS, RESTAURANTS, REVIEWS, SEED_NOTIFS, Creneaux, relTime,
   formatFCFA,
   type Artisan, type Candidature, type EventItem, type Notif, type Pro,
   type Quartier, type Restaurant, type Review,
@@ -895,12 +895,13 @@ export default function Site() {
 
       <main>
         <CatBar catFilter={catFilter} onFilter={setCatFilter} />
-        <Hero onMission={openMission} missionTotal={missionTotal} />
-        <PromoBanner onOpen={(a) => setDetail({ type: "artisan", id: a.id })} />
+        <Hero onMission={(d) => openMission(d ? { description: d } : undefined)} missionTotal={missionTotal} zone={zone} onZone={setZone} />
 
-        <div className="wrap" style={{ paddingBottom: 24, display: "grid", gap: 14 }}>
-          <GuaranteeCard />
+        <div className="wrap" style={{ paddingBottom: 24 }}>
           <PillarBar onPick={(f, anchor) => { setCatFilter(f); scrollTo(anchor); }} />
+        </div>
+        <div className="wrap" style={{ paddingBottom: 24 }}>
+          <GuaranteeCard />
         </div>
 
         <section className="section" id="categories">
@@ -932,10 +933,7 @@ export default function Site() {
           </div>
         </section>
 
-        <div className="wrap" style={{ paddingBottom: 24 }}><PromoPair /></div>
-        <div className="wrap" style={{ paddingBottom: 24 }}><PriceBarometer pros={pros} /></div>
-
-        <HowItWorks />
+        <div className="wrap" style={{ paddingBottom: 24 }}><PromoBanner onOpen={(a) => setDetail({ type: "artisan", id: a.id })} /></div>
 
         {(catFilter === "tous" || catFilter === "artisans" || catFilter === "saveurs") && (
           <ArtisanSection
@@ -970,8 +968,10 @@ export default function Site() {
           </div>
         </section>
 
+        <div className="wrap" style={{ paddingBottom: 24 }}><PriceBarometer pros={pros} /></div>
+        <div className="wrap" style={{ paddingBottom: 24 }}><PromoPair /></div>
+
         <ReviewsSection reviews={reviews} empty={!globalEmpty && reviews.length === 0} />
-        <NewsSection />
 
         {globalEmpty && (
           <section className="section">
@@ -1478,23 +1478,42 @@ function CountStat({ value, suffix = "" }: { value: number; suffix?: string }) {
 
 // Hero + ticker
 // ============================================================
-function Hero({ onMission, missionTotal }: { onMission: () => void; missionTotal: number | null }) {
+function Hero({ onMission, missionTotal, zone, onZone }: {
+  onMission: (description?: string) => void; missionTotal: number | null;
+  zone: Quartier; onZone: (z: Quartier) => void;
+}) {
   const { t, lang } = useLang();
-  const chips = [t("hero.chip1"), t("hero.chip2"), t("hero.chip3"), t("hero.chip4")];
+  const [need, setNeed] = useState("");
   return (
     <section className="hero" id="hero">
       <div className="wrap">
-        <div className="card herocard" style={{ padding: 28, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 24, alignItems: "center" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div className="card herocard">
+          <div className="hero-copy">
             <span className="badge gold" style={{ alignSelf: "flex-start" }}>{t("hero.pill")}</span>
-            <h1 style={{ margin: 0, font: "800 34px Inter, system-ui, sans-serif", letterSpacing: "-0.02em", lineHeight: 1.15 }}>{t("hero.greet1")} <span style={{ color: "var(--gold)" }}>{t("hero.greet2")}</span></h1>
-            <div className="row" style={{ gap: 8 }}>{chips.map((c) => <button key={c} className="chip" onClick={onMission}>{c}</button>)}</div>
-            <div className="row" style={{ alignItems: "center" }}>
-              <button className="btn gold" onClick={onMission}>{t("hero.ctaMission")}</button>
-              <span className="muted" style={{ fontSize: 13 }}>{t("hero.publishNote")}</span>
-            </div>
+            <h1>{t("hero.greet1")} <em>{t("hero.greet2")}</em></h1>
+            <p className="hero-lede">{t("hero.lede")}</p>
+            <form
+              className="mission-bar"
+              onSubmit={(e) => { e.preventDefault(); onMission(need.trim() || undefined); }}
+            >
+              <label className="mb-field">
+                <span>{t("hero.mbar.need")}</span>
+                <input
+                  className="inp" value={need} onChange={(e) => setNeed(e.target.value)}
+                  placeholder={t("hero.mbar.ph")} maxLength={140}
+                />
+              </label>
+              <label className="mb-field">
+                <span>{t("hero.mbar.zone")}</span>
+                <select className="inp" value={zone} onChange={(e) => onZone(e.target.value as Quartier)}>
+                  {QUARTIERS.map((z) => (
+                    <option key={z} value={z}>{z === "Tous" ? t("zone.allLong") : z}</option>
+                  ))}
+                </select>
+              </label>
+              <button type="submit" className="btn btn-primary btn-lg mb-cta">{t("hero.mbar.cta")}</button>
+            </form>
             <div className="hero-trust">
-              <span className="live-badge"><i aria-hidden="true" />{t("hero.live")}</span>
               <span><b>✓</b> {t("hero.trust1")}</span>
               <span><b>✓</b> {t("hero.trust2")}</span>
               <span><b>✓</b> {t("hero.trust3")}</span>
@@ -1511,20 +1530,6 @@ function Hero({ onMission, missionTotal }: { onMission: () => void; missionTotal
                 <div className="hs"><CountStat value={missionTotal} /><span>{t("hero.statMissions")}</span></div>
               )}
             </div>
-          </div>
-          <div className="cover cv-hero" style={{ aspectRatio: "13 / 10", borderRadius: 16 }} role="img" aria-label={lang === "en" ? "Illustration Tadaa" : "Illustration Tadaa"} />
-        </div>
-      </div>
-      <div className="wrap" style={{ marginTop: 24 }}>
-        <div className="ticker" aria-hidden="true">
-          <div className="ticker-track">
-            {[0, 1].map((dup) => (
-              <span key={dup}>
-                {TICKER_ITEMS.map((item, i) => (
-                  <span key={i}>{dt(item, lang)} <i>✦</i></span>
-                ))}
-              </span>
-            ))}
           </div>
         </div>
       </div>
@@ -1639,10 +1644,11 @@ function proCover(job: string): string {
 function GuaranteeCard() {
   const { t } = useLang();
   return (
-    <div className="card" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 18, padding: 22, borderColor: "var(--gold)" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <span className="badge gold" style={{ alignSelf: "flex-start" }}>{t("guar.badge")}</span>
+    <div className="card guar-strip">
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <span className="badge trust" style={{ alignSelf: "flex-start" }}>{t("guar.badge")}</span>
         <strong style={{ fontSize: 18 }}>{t("guar.title")}</strong>
+        <a className="guar-link" href="/legal">{t("guar.link")}</a>
       </div>
       <div style={{ fontSize: 14 }}><strong>{t("guar.s1t")}</strong><div className="muted">{t("guar.s1d")}</div></div>
       <div style={{ fontSize: 14 }}><strong>{t("guar.s2t")}</strong><div className="muted">{t("guar.s2d")}</div></div>
@@ -1733,34 +1739,6 @@ const FAMILY_RE: Record<string, RegExp> = {
   cours: /cours|prof|étud|scol|langue/i,
 };
 
-function HowItWorks() {
-  const { t } = useLang();
-  const steps = [
-    { emoji: "💬", title: t("how.s1t"), desc: t("how.s1d") },
-    { emoji: "🤝", title: t("how.s2t"), desc: t("how.s2d") },
-    { emoji: "🎉", title: t("how.s3t"), desc: t("how.s3d") },
-  ];
-  return (
-    <section className="section" id="comment-ca-marche">
-      <div className="wrap">
-        <div className="sec-head">
-          <h2>{t("how.title")}</h2>
-          <p>{t("how.sub")}</p>
-        </div>
-        <div className="steps-grid">
-          {steps.map((s, i) => (
-            <div className="step-card reveal" key={s.title} style={{ "--rd": `${i * 120}ms` } as React.CSSProperties}>
-              <span className="step-num">{["I.", "II.", "III."][i] ?? i + 1}</span>
-              <span className="step-emoji">{s.emoji}</span>
-              <h3>{s.title}</h3>
-              <p>{s.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav, onAdd, onOpen, onCraft, onSort, empty }: {
   artisans: Artisan[]; crafts: string[]; craft: string; loading: boolean;
@@ -1995,37 +1973,6 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
 }
 
 // Bandeau actualités : 3 derniers articles du blog (gérés en admin)
-function NewsSection() {
-  const { t } = useLang();
-  const posts = ARTICLES.slice(0, 3);
-  if (posts.length === 0) return null;
-  return (
-    <section className="section" id="actus">
-      <div className="wrap">
-        <div className="sec-head">
-          <div>
-            <h2>{t("news.t")}</h2>
-            <p>{t("news.s")}</p>
-          </div>
-          <a className="btn btn-ghost btn-sm" href="/blog" style={{ textDecoration: "none" }}>{t("news.all")} →</a>
-        </div>
-        <div className="card-grid">
-          {posts.map((a, i) => (
-            <a key={a.slug} href={`/blog/${a.slug}`} className="blog-card reveal" style={{ "--rd": `${i * 80}ms` } as React.CSSProperties}>
-              <div className="blog-img" style={{ background: a.bg }}>{a.emoji}</div>
-              <div className="blog-body">
-                <span className="blog-tag">{a.tag}</span>
-                <h3>{a.title}</h3>
-                <p>{a.excerpt}</p>
-                <span className="blog-meta">{a.date} · {a.read}</span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function ReviewsSection({ reviews, empty }: { reviews: Review[]; empty: boolean }) {
   const { t, lang } = useLang();
