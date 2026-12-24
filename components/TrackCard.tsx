@@ -4,27 +4,53 @@ import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { Icon } from "@/components/Icon";
 
-// Suivi technicien : ETA déterministe par mission + compte à rebours + alerte arrivée
+// Suivi technicien : ETA persisté en localStorage (deadline absolue),
+// compte à rebours + notification une seule fois à l'arrivée
 export default function TrackCard({ missionId, proName, onArrived }: { missionId: string; proName: string; onArrived: () => void }) {
   const { t } = useLang();
-  const hash = [...missionId].reduce((a, c) => a + c.charCodeAt(0), 0);
-  const totalSec = 180 + (hash % 420); // 3 à 10 min, stable par mission
-  const [left, setLeft] = useState(totalSec);
-  const [arrived, setArrived] = useState(false);
+  const [state, setState] = useState<{ endAt: number; totalSec: number; left: number; arrived: boolean } | null>(null);
   const notified = useRef(false);
 
   useEffect(() => {
-    const iv = setInterval(() => setLeft((v) => Math.max(0, v - 1)), 1000);
-    return () => clearInterval(iv);
-  }, []);
+    const key = `tadaa-track-${missionId}`;
+    const hash = [...missionId].reduce((a, c) => a + c.charCodeAt(0), 0);
+    const totalSec = 180 + (hash % 420); // 3 à 10 min, stable par mission
+    let endAt = 0;
+    try {
+      const raw = window.localStorage.getItem(key);
+      const saved = raw ? JSON.parse(raw) as { endAt?: number } : null;
+      endAt = typeof saved?.endAt === "number" ? saved.endAt : 0;
+    } catch {}
+    if (!endAt) {
+      endAt = Date.now() + totalSec * 1000;
+      try { window.localStorage.setItem(key, JSON.stringify({ endAt })); } catch {}
+    }
+    const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    const wasArrived = left === 0;
+    notified.current = wasArrived; // déjà arrivé avant ce montage : pas de re-notif
+    setState({ endAt, totalSec, left, arrived: wasArrived });
+    if (!wasArrived) {
+      const iv = setInterval(() => {
+        setState((prev) => {
+          if (!prev) return prev;
+          const l = Math.max(0, Math.ceil((prev.endAt - Date.now()) / 1000));
+          return { ...prev, left: l, arrived: l === 0 };
+        });
+      }, 1000);
+      return () => clearInterval(iv);
+    }
+  }, [missionId]);
+
+  const left = state?.left ?? 0;
+  const totalSec = state?.totalSec ?? 1;
+  const arrived = state?.arrived ?? false;
 
   useEffect(() => {
-    if (left === 0 && !notified.current) {
+    if (arrived && !notified.current) {
       notified.current = true;
-      setArrived(true);
       onArrived();
     }
-  }, [left, onArrived]);
+  }, [arrived, onArrived]);
 
   const mm = String(Math.floor(left / 60)).padStart(1, "0");
   const ss = String(left % 60).padStart(2, "0");

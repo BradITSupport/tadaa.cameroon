@@ -1182,7 +1182,11 @@ export default function Site() {
                 <TrackCard
                   missionId={mi.id}
                   proName={PROS.find((p) => p.id === mi.proId)?.name ?? "Pro"}
-                  onArrived={() => showToast(t("track.arrived", { name: PROS.find((p) => p.id === mi.proId)?.name ?? "Pro" }))}
+                  onArrived={() => {
+                    const name = PROS.find((p) => p.id === mi.proId)?.name ?? "Pro";
+                    showToast(t("track.arrived", { name }));
+                    addNotif("📍", t("track.arrivedBadge"), t("track.arrived", { name }));
+                  }}
                 />
               )}
               <button
