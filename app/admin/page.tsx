@@ -5,6 +5,7 @@ import { ARTISANS, PROS, RESTAURANTS, formatFCFA } from "@/lib/data";
 import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import { useCatalog } from "@/lib/useCatalog";
+import { Icon } from "@/components/Icon";
 
 type AdminData = {
   stats: { users: number; missions: number; subs: number; avis: number; sessions: number; reservations: number; tickets: number; rsvps: number; orders: number; messages: number };
@@ -313,16 +314,16 @@ export default function AdminPage() {
 
   const { stats } = data;
   const cards = [
-    { n: stats.users, l: t("adm.statUsers"), ico: "👥" },
-    { n: stats.missions, l: t("adm.statMissions"), ico: "🛠️" },
-    { n: stats.subs, l: t("adm.statSubs"), ico: "📧" },
-    { n: stats.avis, l: t("adm.statAvis"), ico: "⭐" },
-    { n: stats.reservations, l: t("adm.statResas"), ico: "🍽️" },
-    { n: stats.tickets, l: t("adm.statTickets"), ico: "🎟️" },
-    { n: stats.rsvps, l: t("adm.statRsvps"), ico: "🙋" },
-    { n: stats.orders, l: t("adm.statOrders"), ico: "🧺" },
-    { n: stats.messages, l: t("adm.statMessages"), ico: "💬" },
-    { n: stats.sessions, l: t("adm.statSessions"), ico: "🔑" },
+    { n: stats.users, l: t("adm.statUsers"), ico: "user" },
+    { n: stats.missions, l: t("adm.statMissions"), ico: "wrench" },
+    { n: stats.subs, l: t("adm.statSubs"), ico: "bell" },
+    { n: stats.avis, l: t("adm.statAvis"), ico: "star" },
+    { n: stats.reservations, l: t("adm.statResas"), ico: "calendarCheck" },
+    { n: stats.tickets, l: t("adm.statTickets"), ico: "cal" },
+    { n: stats.rsvps, l: t("adm.statRsvps"), ico: "user" },
+    { n: stats.orders, l: t("adm.statOrders"), ico: "cart" },
+    { n: stats.messages, l: t("adm.statMessages"), ico: "chat" },
+    { n: stats.sessions, l: t("adm.statSessions"), ico: "shield" },
   ];
 
   return (
@@ -338,7 +339,7 @@ export default function AdminPage() {
       <div className="wrap compte-grid">
         <div className="compte-col">
           <div className="profile-meta" style={{ marginBottom: 8 }}>
-            {cards.map((c) => <span key={c.l}><b>{c.n}</b> {c.ico} {c.l}</span>)}
+            {cards.map((c) => <span key={c.l}><b>{c.n}</b> <Icon name={c.ico} size={13} /> {c.l}</span>)}
           </div>
           <button className="btn btn-ghost btn-sm" style={{ marginBottom: 24 }} onClick={exportTransactions}>⬇ {t("adm.exportCsv")}</button>
 
@@ -544,8 +545,8 @@ export default function AdminPage() {
                       <b style={{ fontSize: 13 }}>{label}</b>
                       <div className="mc-sub" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.id}{sub ? ` · ${sub}` : ""}</div>
                     </div>
-                    <button className="icon-btn" title={t("adm.catEdit")} onClick={() => { setCatForm({ ...it.data }); setCatJson(JSON.stringify(it.data, null, 2)); setCatMode(catKind === "article" ? "json" : "form"); setCatMsg(""); }}>✏️</button>
-                    <button className="icon-btn" title={t("adm.catDel")} onClick={() => deleteCatalogItem(it.id)}>🗑️</button>
+                    <button className="icon-btn" title={t("adm.catEdit")} onClick={() => { setCatForm({ ...it.data }); setCatJson(JSON.stringify(it.data, null, 2)); setCatMode(catKind === "article" ? "json" : "form"); setCatMsg(""); }}><Icon name="pencil" size={14} /></button>
+                    <button className="icon-btn" title={t("adm.catDel")} onClick={() => deleteCatalogItem(it.id)}><Icon name="trash" size={14} /></button>
                   </div>
                 );
               })}
@@ -632,7 +633,7 @@ export default function AdminPage() {
             <div className="mini-card" key={a.id}>
               <div className="mc-top">
                 <div style={{ flex: 1 }}><b>{"★".repeat(a.rating)}{"☆".repeat(5 - a.rating)}</b><div className="mc-sub">{a.user_name ?? t("adm.anonymous")} → {avisTargetName(a)} · {fmtDate(a.created_at)}</div></div>
-                <button className="icon-btn" title={t("adm.catDel")} onClick={() => deleteAvis(a.id)}>🗑️</button>
+                <button className="icon-btn" title={t("adm.catDel")} onClick={() => deleteAvis(a.id)}><Icon name="trash" size={14} /></button>
               </div>
               <p className="mc-sub" style={{ marginTop: 6 }}>{a.comment}</p>
             </div>

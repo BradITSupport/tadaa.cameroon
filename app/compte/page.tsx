@@ -372,10 +372,13 @@ export default function ComptePage() {
               : it.priceFrom != null ? `${t("wiz.fromPrice")} ${formatFCFA(it.priceFrom, lang)}` : null;
             const subTxt = dt(it.craft ?? it.cuisine ?? it.job ?? it.where ?? "", lang);
             const titleTxt = dt(it.name ?? it.title ?? "", lang);
+            const favHref = ARTISANS.some((a) => a.id === id) ? "/artisans"
+              : RESTAURANTS.some((r) => r.id === id) ? "/restaurants"
+              : EVENTS.some((e) => e.id === id) ? "/evenements" : "/services";
             return (
               <div className="mini-card" key={id}>
                 <div className="mc-top">
-                  <div><b>{titleTxt}</b><div className="mc-sub">{subTxt}</div></div>
+                  <div><b><a href={favHref} style={{ color: "inherit", textDecoration: "none" }}>{titleTxt}</a></b><div className="mc-sub">{subTxt}</div></div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     {priceTxt && <span className="price">{priceTxt}</span>}
                     <button className="icon-btn" onClick={() => removeFav(id)} aria-label={t("common.remove")} title={t("common.remove")}><Icon name="x" size={15} /></button>
@@ -390,7 +393,7 @@ export default function ComptePage() {
           {resas.map((r) => (
             <div className="mini-card" key={r.id}>
               <div className="mc-top">
-                <div><b>{r.resto}</b><div className="mc-sub">{r.date} · {r.slot} · {r.guests} {r.guests > 1 ? t("common.people") : t("common.person")} · {r.id}</div>
+                <div><b><a href="/restaurants" style={{ color: "inherit", textDecoration: "none" }}>{r.resto}</a></b><div className="mc-sub">{r.date} · {r.slot} · {r.guests} {r.guests > 1 ? t("common.people") : t("common.person")} · {r.id}</div>
                   {r.status && r.status !== "confirmee" && <span className={`badge${r.status === "annulee" ? " refusee" : ""}`} style={{ marginTop: 6, display: "inline-block" }}>{RESA_STATUS[r.status] ?? r.status}</span>}
                 </div>
                 <button className="icon-btn" onClick={() => cancelResa(r.id, r.resto)} aria-label={t("page.cancelResa", { name: r.resto })} title={t("page.cancel")}><Icon name="x" size={15} /></button>
@@ -423,7 +426,7 @@ export default function ComptePage() {
             return (
               <div className="mini-card" key={id}>
                 <div className="mc-top">
-                  <div><b><span className="ticket-emoji">{e.emoji}</span> {dt(e.title, lang)}</b><div className="mc-sub">{e.day} {dt(e.month, lang)} · {e.time} · {dt(e.where, lang)}</div></div>
+                  <div><b><a href="/evenements" style={{ color: "inherit", textDecoration: "none" }}><span className="ticket-emoji">{e.emoji}</span> {dt(e.title, lang)}</a></b><div className="mc-sub">{e.day} {dt(e.month, lang)} · {e.time} · {dt(e.where, lang)}</div></div>
                   <span className={`badge${ticketStatus[id] === "annule" ? " refusee" : ""}`}>{TICKET_STATUS[ticketStatus[id] ?? "valide"] ?? t("page.ticketBadge")}</span>
                 </div>
               </div>
