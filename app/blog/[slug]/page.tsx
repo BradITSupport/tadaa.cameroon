@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getArticles } from "@/lib/catalog";
+import SubNav from "@/components/SubNav";
 
 export const instant = false;
 
@@ -30,6 +31,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
+      <SubNav current="/blog" />
       <article className="page-hero">
         <div className="wrap" style={{ maxWidth: 720 }}>
           <Link href="/blog" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Tous les articles</Link>

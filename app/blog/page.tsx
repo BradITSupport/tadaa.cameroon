@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getArticles } from "@/lib/catalog";
+import SubNav from "@/components/SubNav";
 
 export const instant = false;
 
@@ -13,6 +14,7 @@ export default async function BlogPage() {
   const articles = getArticles();
   return (
     <>
+      <SubNav current="/blog" />
       <section className="blog-hero">
         <div className="wrap">
           <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>

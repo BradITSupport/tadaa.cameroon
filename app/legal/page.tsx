@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SubNav from "@/components/SubNav";
 
 export const metadata: Metadata = {
   title: "Mentions & contact · Tadaa",
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
 export default function LegalPage() {
   return (
     <>
+      <SubNav current="/legal" />
       <section className="page-hero">
         <div className="wrap">
           <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>← Retour à Tadaa</a>
