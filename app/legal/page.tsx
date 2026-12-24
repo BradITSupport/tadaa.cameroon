@@ -19,19 +19,21 @@ export default function LegalPage() {
         <div className="mini-card">
           <h2 style={{ fontSize: 20, marginBottom: 10 }}>Éditeur du site</h2>
           <p className="mc-sub" style={{ fontSize: 14, lineHeight: 1.7 }}>
-            Tadaa est une plateforme de démonstration éditée par l'équipe du quartier.
-            Les artisans, restaurants, événements et professionnels présentés sont des profils fictifs
-            utilisés à des fins illustratives. Aucune transaction réelle n'est effectuée sur ce site.
+            Tadaa est une plateforme éditée par l'équipe du quartier, qui met en relation
+            les habitants de Douala avec les artisans, cuisiniers, événements et professionnels
+            du coin. Les commandes, réservations, billets et missions transitent par nos serveurs
+            et sont confirmés par les prestataires ; les paiements Mobile Money sont traités par
+            notre partenaire de paiement agréé.
           </p>
         </div>
         <div className="mini-card" id="confidentialite">
           <h2 style={{ fontSize: 20, marginBottom: 10 }}>Confidentialité</h2>
           <p className="mc-sub" style={{ fontSize: 14, lineHeight: 1.7 }}>
-            Vos favoris, panier, missions, billets, avis et préférences de quartier sont conservés
-            dans le stockage local de votre navigateur (localStorage). Les missions publiées via le
-            formulaire sont transmises à notre API de démonstration et conservées dans un fichier
-            local au serveur. La newsletter est une démonstration : les adresses restent dans votre
-            navigateur et ne sont jamais envoyées ni revendues.
+            Vos favoris, panier et préférences de quartier sont conservés dans le stockage local
+            de votre navigateur (localStorage). Vos missions, commandes, réservations, billets, avis
+            et notifications sont enregistrés sur nos serveurs pour alimenter votre espace personnel.
+            La newsletter est un service opt-in : les adresses ne sont utilisées que pour vous
+            envoyer les nouveautés du quartier et ne sont jamais revendues.
           </p>
         </div>
         <div className="mini-card" id="contact">

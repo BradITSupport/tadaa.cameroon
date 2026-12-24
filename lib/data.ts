@@ -34,7 +34,7 @@ export const ARTISANS: Artisan[] = [
   { id: 'a3', name: 'Savon Nat', craft: 'Cosmétiques', price: 2500, priceLabel: 'dès 2 500 FCFA', rating: 5.0, reviews: 214, emoji: '🧼', bg: 'linear-gradient(135deg,#DCEBDD,#7A9E7E)', desc: 'Savons au karité et beurre de cacahuète' },
   { id: 'a4', name: 'Coupe & Cire', craft: 'Couture', price: 8000, priceLabel: 'dès 8 000 FCFA', rating: 4.7, reviews: 64, emoji: '✂️', bg: 'linear-gradient(135deg,#DCEAF7,#8FB8DE)', desc: 'Boubous et ensembles pour toute la famille' },
   { id: 'a5', name: 'Bois Sacré', craft: 'Ébénisterie', price: 25000, priceLabel: 'dès 25 000 FCFA', rating: 4.9, reviews: 41, emoji: '🪵', bg: 'linear-gradient(135deg,#F5E3CE,#C97B4A)', desc: 'Sculptures et objets en bois précieux' },
-  { id: 'a6', name: 'Fleurs de Brazzaville', craft: 'Fleuriste', price: 3000, priceLabel: 'dès 3 000 FCFA', rating: 4.6, reviews: 97, emoji: '💐', bg: 'linear-gradient(135deg,#FBE3EA,#F7DC9A)', desc: 'Bouquets frais et compositions du jour' },
+  { id: 'a6', name: 'Fleurs du Wouri', craft: 'Fleuriste', price: 3000, priceLabel: 'dès 3 000 FCFA', rating: 4.6, reviews: 97, emoji: '💐', bg: 'linear-gradient(135deg,#FBE3EA,#F7DC9A)', desc: 'Bouquets frais et compositions du jour' },
 ];
 
 // ---------- Restaurants ----------

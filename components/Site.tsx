@@ -898,6 +898,8 @@ export default function Site() {
         <Hero onMission={openMission} missionTotal={missionTotal} />
         <PromoBanner onOpen={(a) => setDetail({ type: "artisan", id: a.id })} />
 
+        <div className="wrap" style={{ paddingBottom: 24 }}><GuaranteeCard /></div>
+
         <section className="section" id="categories">
           <div className="wrap">
             <div className="sec-head">
@@ -927,7 +929,6 @@ export default function Site() {
           </div>
         </section>
 
-        <div className="wrap" style={{ paddingBottom: 8 }}><GuaranteeCard /></div>
         <div className="wrap" style={{ paddingBottom: 24 }}><PromoPair /></div>
         <div className="wrap" style={{ paddingBottom: 24 }}><PriceBarometer pros={pros} /></div>
 
@@ -1630,13 +1631,13 @@ function PromoPair() {
         <span className="badge gold">{t("diao.badge")}</span>
         <strong style={{ fontSize: 18 }}>{t("diao.title")}</strong>
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>{t("diao.sub")}</p>
-        <a className="btn btn-ghost btn-sm" href="#artisans" style={{ alignSelf: "flex-start", marginTop: 4 }}>{t("diao.cta")}</a>
+        <a className="btn btn-ghost btn-sm" href="/diaspora" style={{ alignSelf: "flex-start", marginTop: 4 }}>{t("diao.cta")} →</a>
       </div>
       <div className="card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <span className="badge">{t("ent.badge")}</span>
         <strong style={{ fontSize: 18 }}>{t("ent.title")}</strong>
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>{t("ent.sub")}</p>
-        <a className="btn btn-ghost btn-sm" href="#services" style={{ alignSelf: "flex-start", marginTop: 4 }}>{t("ent.cta")}</a>
+        <a className="btn btn-ghost btn-sm" href="/entreprises" style={{ alignSelf: "flex-start", marginTop: 4 }}>{t("ent.cta")} →</a>
       </div>
     </div>
   );
@@ -1663,7 +1664,7 @@ function PriceBarometer({ pros }: { pros: Pro[] }) {
         {rows.map((r) => (
           <div className="line" key={r.job}>
             <span>{r.job}</span>
-            <strong>{formatFCFA(r.min, lang)} {t("baro.to")} {formatFCFA(r.max, lang)}</strong>
+            <strong>{r.min === r.max ? `${t("baro.from")} ${formatFCFA(r.min, lang)}` : `${formatFCFA(r.min, lang)} ${t("baro.to")} ${formatFCFA(r.max, lang)}`}</strong>
           </div>
         ))}
       </div>
@@ -1731,7 +1732,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
           </div>
         </div>
         <div className="toolbar">
-          <span className="toolbar-count">{artisans.length} {t("creations")}{artisans.length > 1 ? "s" : ""}</span>
+          <span className="toolbar-count">{t(artisans.length > 1 ? "creations.many" : "creations.one", { n: String(artisans.length) })}</span>
           <label className="toolbar-sort">
             {t("sort.label")}
             <select value={sortBy} onChange={(e) => onSort(e.target.value as typeof sortBy)}>
