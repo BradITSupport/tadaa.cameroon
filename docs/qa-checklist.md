@@ -41,9 +41,14 @@ milieu de gamme).
 - [x] Baromètre : "dès X FCFA" quand fourchette min=max (pas de `5 000 à 5 000`).
 - [x] "Fleurs du Wouri" (ancrage Douala, plus de Brazzaville).
 - [x] `/legal` décrit la vraie plateforme (plus de "profils fictifs").
-- [ ] Les émojis décoratifs persistent dans : pilules de filtre (catbar),
-      glyphes des 3 piliers, toasts, états vides, admin. Accepté pour l'instant
-      (remplacement par set vectoriel = chantier séparé, voir §6).
+- [x] Icônes vectorielles (set unique style Lucide, stroke 2px) : piliers,
+      catbar, bottom-nav, header (pin/search/bell/compte/rôles).
+- [x] ~90 valeurs i18n débarrassées des emojis de titre ; emojis restants
+      uniquement dans toasts, messages, états vides et données catalogue
+      (warmth conservée hors titres/CTA).
+- [x] OG image régénérée en palette éditoriale (ivoire/vert/terracotta).
+- [ ] Reste : émojis dans les données catalogue (admin) et quelques
+      meta-inline 📍 — volontairement conservés comme marqueurs de lieu.
 
 ## 4. Mobile-first (≤640px prioritaire)
 
@@ -53,6 +58,13 @@ milieu de gamme).
 - [x] Bottom-nav = 4 destinations (Accueil, Explorer, Panier, Compte).
 - [x] Recherche mobile : toggle 🔍 + autofocus.
 - [x] `color-scheme: light` → contrôles natifs (select, date) cohérents.
+- [x] Pinch-zoom bloqué : `maximumScale:1` + `userScalable:false`,
+      `themeColor` ivoire.
+- [x] Scroll horizontal : `overflow-x:clip` html+body, `minmax(min(X,100%))`
+      partout, menus déroulants bornés à `100vw-24px`, padding mobile 14px.
+- [x] Splash : fondu de sortie corrigé (`.is-exit` opacity), safe-area
+      insets, anneau aux couleurs de la marque.
+- [x] Bandeau hors-ligne (`navigator.onLine` + events) pour le terrain 3G.
 - [ ] Test réel sur Android entrée de gamme + 3G : LCP < 2,5s visé,
       animations `transform`/`opacity` uniquement (ripple, compteurs,
       halo hero = GPU-only).
