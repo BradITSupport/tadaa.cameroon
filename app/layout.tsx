@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./tokens.css";
 import "./globals.css";
 import RegisterSW from "@/components/RegisterSW";
+import ScrollRestore from "@/components/ScrollRestore";
 
 export const viewport: Viewport = {
   themeColor: "#F7F5F0",
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         {children}
+        <ScrollRestore />
         <RegisterSW />
       </body>
     </html>
