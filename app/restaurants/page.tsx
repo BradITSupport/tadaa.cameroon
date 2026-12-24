@@ -6,6 +6,7 @@ import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import Stars from "@/components/Stars";
 import { Icon } from "@/components/Icon";
+import { useCatalog } from "@/lib/useCatalog";
 
 const SIB_PAGES: [string, string][] = [
   ["/restaurants", "nav.cuisine"],
@@ -80,6 +81,7 @@ function RestoModal({ r, onClose }: { r: Restaurant; onClose: () => void }) {
 
 export default function RestaurantsPage() {
   const { t, lang } = useLang();
+  useCatalog();
   const [open, setOpen] = useState<Restaurant | null>(null);
 
   return (

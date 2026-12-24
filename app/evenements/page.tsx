@@ -5,6 +5,7 @@ import { EVENTS, ITEM_ZONE, type EventItem } from "@/lib/data";
 import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import { Icon } from "@/components/Icon";
+import { useCatalog } from "@/lib/useCatalog";
 
 const SIB_PAGES: [string, string][] = [
   ["/restaurants", "nav.cuisine"],
@@ -71,6 +72,7 @@ function EventModal({ e, onClose }: { e: EventItem; onClose: () => void }) {
 
 export default function EvenementsPage() {
   const { t, lang } = useLang();
+  useCatalog();
   const [open, setOpen] = useState<EventItem | null>(null);
 
   return (
