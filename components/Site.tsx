@@ -2056,7 +2056,7 @@ function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
       </div>
       <div className="wrap footer-bottom">
         <span>{t("footer.copyright")}</span>
-        <span className="footer-links"><a href="/restaurants">{t("nav.cuisine")}</a><a href="/blog">{t("footer.blog")}</a><a href="/legal">{t("footer.legal")}</a><a href="/legal#confidentialite">{t("footer.privacy")}</a><a href="/legal#contact">{t("footer.contact")}</a></span>
+        <span className="footer-links"><a href="/restaurants">{t("nav.cuisine")}</a><a href="/artisans">{t("nav.artisans")}</a><a href="/evenements">{t("nav.events")}</a><a href="/blog">{t("footer.blog")}</a><a href="/legal">{t("footer.legal")}</a><a href="/legal#confidentialite">{t("footer.privacy")}</a><a href="/legal#contact">{t("footer.contact")}</a></span>
       </div>
       <div className="wrap footer-news">
         <form onSubmit={onSubscribe} className="news-form">
