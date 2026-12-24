@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "./Icon";
 import {
   ARTISANS, CATEGORIES, EVENTS, ITEM_ZONE, MISSION_TYPES, PROS, PRO_CANDIDATURES,
   QUARTIERS, RESTAURANTS, REVIEWS, SEED_NOTIFS, Creneaux, relTime,
@@ -36,33 +37,6 @@ function save(key: string, value: unknown) {
 function loadArr<T>(key: string, fallback: T[]): T[] {
   const v = load<unknown>(key, null);
   return Array.isArray(v) ? (v as T[]) : fallback;
-}
-
-// Icônes vectorielles (style Lucide : stroke 2px, viewBox 24)
-const ICON_PATHS: Record<string, ReactNode> = {
-  grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></>,
-  bag: <><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></>,
-  chef: <><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.46.2-.9.55-1.2C19.76 12.6 20 11.87 20 11a3 3 0 0 0-3-3h-1a5 5 0 0 0-10 0H5a3 3 0 0 0-3 3c0 .87.24 1.6.45 2.45.35.3.55.74.55 1.2V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></>,
-  cal: <><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h20"/></>,
-  wrench: <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>,
-  home: <><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></>,
-  compass: <><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></>,
-  cart: <><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/><path d="M3 4h2l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 8H6"/></>,
-  user: <><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>,
-  pin: <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></>,
-  search: <><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></>,
-  bell: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></>,
-  shield: <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>,
-  alert: <><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></>,
-};
-
-function Icon({ name, size = 18 }: { name: string; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {ICON_PATHS[name]}
-    </svg>
-  );
 }
 
 // ============================================================
@@ -1045,7 +1019,7 @@ export default function Site() {
       <aside className={`drawer${cartOpen ? " on" : ""}`} aria-label={t("drawer.cart")}>
         <div className="drawer-head">
           <h3>{t("drawer.cart")}</h3>
-          <button className="icon-btn" onClick={() => setCartOpen(false)} aria-label={t("common.close")}>✕</button>
+          <button className="icon-btn" onClick={() => setCartOpen(false)} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
         </div>
         <div className="drawer-body">
           {cartItems.length === 0 && (
@@ -1086,7 +1060,7 @@ export default function Site() {
       <aside className={`drawer${favOpen ? " on" : ""}`} aria-label={t("drawer.favs")}>
         <div className="drawer-head">
           <h3>{t("drawer.favs")}</h3>
-          <button className="icon-btn" onClick={() => setFavOpen(false)} aria-label={t("common.close")}>✕</button>
+          <button className="icon-btn" onClick={() => setFavOpen(false)} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
         </div>
         <div className="drawer-body">
           {favs.size === 0 && (
@@ -1105,7 +1079,7 @@ export default function Site() {
               <div className="cart-item" key={id}>
                 <span className="ci-emoji">{emoji}</span>
                 <div className="ci-info"><b>{"title" in item ? dt(item.title, lang) : item.name}</b><span>{sub}</span></div>
-                <button className="icon-btn" onClick={() => toggleFav(id)} aria-label={t("common.remove")}>✕</button>
+                <button className="icon-btn" onClick={() => toggleFav(id)} aria-label={t("common.remove")}><Icon name="x" size={15} /></button>
               </div>
             );
           })}
@@ -1116,7 +1090,7 @@ export default function Site() {
       {missionOpen && (
         <div className="modal-back on" onClick={closeModal} onKeyDown={trapTab}>
           <div className="modal modal-wide" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t("wiz.need")}>
-            <button className="modal-close" autoFocus onClick={closeModal} aria-label={t("common.close")}>✕</button>
+            <button className="modal-close" autoFocus onClick={closeModal} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
             <MissionWizard
               step={wizStep}
               zone={zone}
@@ -1136,7 +1110,7 @@ export default function Site() {
       {resto && (
         <div className="modal-back on" onClick={() => setResto(null)} onKeyDown={trapTab}>
           <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t("resv.aria")}>
-            <button className="modal-close" autoFocus onClick={() => setResto(null)} aria-label={t("common.close")}>✕</button>
+            <button className="modal-close" autoFocus onClick={() => setResto(null)} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
             <h2>{t("resv.title", { name: resto.name })}</h2>
             <p className="sub">{dt(resto.cuisine, lang)} · {resto.open}</p>
             <div className="resto-info">
@@ -1180,7 +1154,7 @@ export default function Site() {
       <aside className={`drawer${missionsOpen ? " on" : ""}`} aria-label={t("aria.myMissions")}>
         <div className="drawer-head">
           <h3>{t("drawer.missions")}</h3>
-          <button className="icon-btn" onClick={() => setMissionsOpen(false)} aria-label={t("common.close")}>✕</button>
+          <button className="icon-btn" onClick={() => setMissionsOpen(false)} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
         </div>
         <div className="drawer-body">
           {missions.length === 0 && (
@@ -1230,7 +1204,7 @@ export default function Site() {
       <aside className={`drawer${proOpen ? " on" : ""}`} aria-label={t("pro.title")}>
         <div className="drawer-head">
           <h3>{t("pro.title")}</h3>
-          <button className="icon-btn" onClick={() => setProOpen(false)} aria-label={t("common.close")}>✕</button>
+          <button className="icon-btn" onClick={() => setProOpen(false)} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
         </div>
         <div className="drawer-body">
           {user?.role === "pro" ? (
@@ -1288,7 +1262,7 @@ export default function Site() {
       {agendaOpen && (
         <div className="modal-back on" onClick={() => setAgendaOpen(false)} onKeyDown={trapTab}>
           <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t("agenda.title")}>
-            <button className="modal-close" autoFocus onClick={() => setAgendaOpen(false)} aria-label={t("common.close")}>✕</button>
+            <button className="modal-close" autoFocus onClick={() => setAgendaOpen(false)} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
             <h2>{t("agenda.title")}</h2>
             <p className="sub">{t("agenda.sub")}</p>
             <div className="agenda-list">
@@ -1311,7 +1285,7 @@ export default function Site() {
       {ticket && (
         <div className="modal-back on" onClick={() => setTicket(null)} onKeyDown={trapTab}>
           <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t("tick.aria")}>
-            <button className="modal-close" autoFocus onClick={() => setTicket(null)} aria-label={t("common.close")}>✕</button>
+            <button className="modal-close" autoFocus onClick={() => setTicket(null)} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
             <h2>{t("tick.title", { title: dt(ticket.event.title, lang) })}</h2>
             <p className="sub">{ticket.event.day} {dt(ticket.event.month, lang)} · {ticket.event.time} · {dt(ticket.event.where, lang)}</p>
             <div className="summary-box">
@@ -1395,18 +1369,18 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
             <a key={id} href="#" className={`nav-link${activeNav === id ? " on" : ""}`} onClick={(e) => { e.preventDefault(); onNav(id); }}>{label}</a>
           ))}
           <div className="nav-actions">
-            <button onClick={() => { onCart(); onMenu(); }}>🧺 {t("drawer.cart")}{cartCount > 0 ? ` (${cartCount})` : ""}</button>
-            <button onClick={() => { onMissions(); onMenu(); }}>📋 {t("drawer.missions")}{missionCount > 0 ? ` (${missionCount})` : ""}</button>
-            <button onClick={() => { onFavs(); onMenu(); }}>❤️ {t("drawer.favs")}{favCount > 0 ? ` (${favCount})` : ""}</button>
-            <button onClick={() => { onPro(); onMenu(); }}>🛠️ {t("menu.proSpace")}</button>
+            <button onClick={() => { onCart(); onMenu(); }}><Icon name="cart" size={15} /> {t("drawer.cart")}{cartCount > 0 ? ` (${cartCount})` : ""}</button>
+            <button onClick={() => { onMissions(); onMenu(); }}><Icon name="cal" size={15} /> {t("drawer.missions")}{missionCount > 0 ? ` (${missionCount})` : ""}</button>
+            <button onClick={() => { onFavs(); onMenu(); }}><Icon name="heart" size={15} /> {t("drawer.favs")}{favCount > 0 ? ` (${favCount})` : ""}</button>
+            <button onClick={() => { onPro(); onMenu(); }}><Icon name="wrench" size={15} /> {t("menu.proSpace")}</button>
             <a href="/compte" onClick={onMenu}><Icon name="user" size={15} /> {user ? t("menu.account") : t("auth.login")}</a>
-            {!user && <a href="/inscription" onClick={onMenu}>✨ {t("menu.create")}</a>}
+            {!user && <a href="/inscription" onClick={onMenu}><Icon name="star" size={15} /> {t("menu.create")}</a>}
           </div>
         </nav>
         <div className="header-actions">
           <div className="zone-wrap">
             <button className="zone-pill" onClick={() => { setZoneOpen(!zoneOpen); setNotifOpen(false); }} aria-haspopup="listbox" aria-expanded={zoneOpen}>
-              <Icon name="pin" size={14} /> {zone === "Tous" ? t("zone.all") : zone}
+              <Icon name="pin" size={14} /> {zone === "Tous" ? t("zone.all") : zone} <Icon name="chevronDown" size={13} />
             </button>
             {zoneOpen && (
               <div className="zone-menu" role="listbox">
@@ -2082,7 +2056,7 @@ function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
       </div>
       <div className="wrap footer-bottom">
         <span>{t("footer.copyright")}</span>
-        <span className="footer-links"><a href="/blog">{t("footer.blog")}</a><a href="/legal">{t("footer.legal")}</a><a href="/legal#confidentialite">{t("footer.privacy")}</a><a href="/legal#contact">{t("footer.contact")}</a></span>
+        <span className="footer-links"><a href="/restaurants">{t("nav.cuisine")}</a><a href="/blog">{t("footer.blog")}</a><a href="/legal">{t("footer.legal")}</a><a href="/legal#confidentialite">{t("footer.privacy")}</a><a href="/legal#contact">{t("footer.contact")}</a></span>
       </div>
       <div className="wrap footer-news">
         <form onSubmit={onSubscribe} className="news-form">
@@ -2246,6 +2220,53 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
   );
 }
 
+// Carrousel photos (scroll-snap) : galerie déterministe par seed picsum
+function PhotoCarousel({ seed, name }: { seed: string; name: string }) {
+  const { t } = useLang();
+  const photos = [1, 2, 3, 4].map((i) => `https://picsum.photos/seed/tadaa-${seed}-${i}/900/420`);
+  return (
+    <div className="ph-carousel">
+      <div className="ph-scroll" role="list" aria-label={t("det.photos")}>
+        {photos.map((src, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} src={src} alt={`${name} — ${i + 1}`} loading="lazy"
+            onError={(e) => { e.currentTarget.style.display = "none"; }} />
+        ))}
+      </div>
+      <span className="ph-hint">{t("det.swipePhotos")}</span>
+    </div>
+  );
+}
+
+// Carte localisation + infos utiles : quartier, horaires, lien Itinéraire Google Maps
+function LocCard({ title, zone, infos, mapsQuery }: {
+  title: string; zone?: string; infos: string[]; mapsQuery: string;
+}) {
+  const { t, lang } = useLang();
+  const z = zone && zone !== "Tous" ? dt(zone, lang) : null;
+  return (
+    <div className="loc-card">
+      <span className="loc-ico"><Icon name="pin" size={20} /></span>
+      <div className="loc-body">
+        <b>{title}</b>
+        <span className="muted" style={{ fontSize: 13 }}>{z ? `${z} · ` : ""}Douala</span>
+        {infos.length > 0 && (
+          <div className="loc-infos">
+            {infos.filter(Boolean).map((i) => <span key={i} className="loc-info">{i}</span>)}
+          </div>
+        )}
+        <a
+          className="loc-route"
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`}
+          target="_blank" rel="noopener noreferrer"
+        >
+          <Icon name="nav" size={14} /> {t("loc.route")}
+        </a>
+      </div>
+    </div>
+  );
+}
+
 // ============================================================
 // Modale de détail (artisan, pro, événement, restaurant)
 // ============================================================
@@ -2266,7 +2287,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
 
   return (
     <>
-      <button className="modal-close" autoFocus onClick={onClose} aria-label={t("common.close")}>✕</button>
+      <button className="modal-close" autoFocus onClick={onClose} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
 
       {artisan && (
         <div className="detail-hero" style={{ background: artisan.bg }}>
@@ -2275,6 +2296,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
           <span className="emoji-badge" style={{ position: "absolute", bottom: 14, right: 14 }}>{artisan.emoji}</span>
         </div>
       )}
+      {artisan && <PhotoCarousel seed={`artisan-${artisan.id}`} name={artisan.name} />}
       {pro && (
         <div className="detail-hero" style={{ background: pro.bg }}>
           <div className="pro-ava lg" style={{ background: "rgba(255,255,255,.25)" }}>{pro.img ? <img className="ava-img" src={pro.img} alt="" /> : pro.emoji}</div>
@@ -2289,17 +2311,25 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
           </div>
         </div>
       )}
+      {event && <PhotoCarousel seed={`event-${event.id}`} name={dt(event.title, lang)} />}
       {resto && (
         <div className="detail-hero" style={{ background: resto.bg }}>
           <span className="detail-emoji">{resto.img ? <img className="hero-img" src={resto.img} alt="" /> : resto.emoji}</span>
         </div>
       )}
+      {resto && <PhotoCarousel seed={`resto-${resto.id}`} name={resto.name} />}
 
       {artisan && (
         <>
           <h2>{artisan.name}</h2>
           <p className="sub">{dt(artisan.craft, lang)} · <Stars rating={artisan.rating} /> {artisan.rating} ({artisan.reviews} {t("det.reviewsCount")})</p>
           <p style={{ marginBottom: 18 }}>{dt(artisan.desc, lang)}. {t("det.artisanDesc")}</p>
+          <LocCard
+            title={artisan.name}
+            zone={ITEM_ZONE[artisan.id]}
+            infos={[dt(artisan.craft, lang), dt(artisan.priceLabel, lang)]}
+            mapsQuery={`${artisan.name} ${ITEM_ZONE[artisan.id] ?? ""} Douala`.trim()}
+          />
           <div className="summary-box">
             <div className="line"><span>{t("det.from")}</span><span>{dt(artisan.priceLabel, lang)}</span></div>
             <div className="line"><span>{t("det.craft")}</span><span>{t("det.craftVal")}</span></div>
@@ -2334,6 +2364,12 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
           <h2>{dt(event.title, lang)}</h2>
           <p className="sub">{event.day} {dt(event.month, lang)} · {event.time} · 📍 {dt(event.where, lang)}</p>
           <p style={{ marginBottom: 18 }}>{event.going + (rsvps.has(event.id) ? 1 : 0)} {t("det.people")}</p>
+          <LocCard
+            title={dt(event.where, lang)}
+            zone={ITEM_ZONE[event.id]}
+            infos={[`${event.day} ${dt(event.month, lang)} · ${event.time}`, dt(event.tag, lang), event.price ?? t("det.free")]}
+            mapsQuery={`${event.where} Douala`}
+          />
           <div className="summary-box">
             <div className="line"><span>{t("det.price")}</span><span>{event.price ?? t("det.free")}</span></div>
             <div className="line"><span>{t("det.category")}</span><span>{dt(event.tag, lang)}</span></div>
@@ -2368,6 +2404,12 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
           <h2>{resto.name}</h2>
           <p className="sub">{dt(resto.cuisine, lang)} · <Stars rating={resto.rating} /> {resto.rating} ({resto.reviews} {t("det.reviewsCount")}) · {resto.open}</p>
           <div className="rest-dish" style={{ margin: "0 0 18px" }}><b>{t("footer.menuOfDay")}:</b> {dt(resto.dish, lang)} · {formatFCFA(resto.dishPrice, lang)}</div>
+          <LocCard
+            title={resto.name}
+            zone={ITEM_ZONE[resto.id]}
+            infos={[dt(resto.cuisine, lang), resto.open, dt(resto.dish, lang)]}
+            mapsQuery={`${resto.name} Douala`}
+          />
           <div className="summary-box">
             <div className="line"><span>{t("det.bookingFree")}</span><span>{t("det.bookingVal")}</span></div>
             <div className="line"><span>{t("det.address")}</span><span>{t("det.addressVal")}</span></div>

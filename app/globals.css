@@ -174,7 +174,7 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--text);font-size:15px;lin
 .btn-sm{min-height:36px;padding:0 14px;font-size:13px;border-radius:8px}
 .btn-lg{min-height:52px;padding:0 28px;font-size:16px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
-.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--fieldb);background:var(--field);color:var(--ink-secondary);font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .icon-btn:hover{border-color:var(--link);color:var(--link)}
 .linklike{border:0;background:transparent;padding:0;color:var(--text);font:inherit;font-weight:600;cursor:pointer;text-align:left}
 .linklike:hover{color:var(--link);text-decoration:underline}
@@ -197,7 +197,7 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--text);font-size:15px;lin
 .avatar{width:38px;height:38px;border-radius:50%;background:var(--primary);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:700 14px Inter,system-ui,sans-serif;border:0;cursor:pointer;flex:none}
 .avatar-guest{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
 .avatar-wrap{position:relative}
-.user-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px;z-index:80;box-shadow:var(--shadow-3)}
+.user-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--fieldb);border-radius:14px;padding:8px;z-index:80;box-shadow:0 16px 40px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.08)}
 .user-menu .um-head{padding:10px 12px;border-bottom:1px solid var(--border);margin-bottom:6px}
 .user-menu .um-head b{display:block;font-size:14px}
 .user-menu .um-head span{font-size:12px;color:var(--muted)}
@@ -209,7 +209,7 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--text);font-size:15px;lin
 .live-badge i{width:8px;height:8px;border-radius:50%;background:var(--primary);animation:livePulse 1.6s infinite}
 @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
 .new-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--goldt);color:var(--gold);font:700 10px Inter,system-ui,sans-serif;vertical-align:middle}
-.zone-pill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--fieldb);background:var(--field);color:var(--muted);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zone-pill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--fieldb);background:var(--surface);color:var(--text);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:var(--shadow-1)}
 .zone-pill:hover{border-color:var(--link);color:var(--text)}
 
 /* ---------- Hero / herocard ---------- */
@@ -241,7 +241,7 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--text);font-size:15px;lin
 .btn-sm{min-height:36px;padding:0 14px;font-size:13px;border-radius:8px}
 .btn-lg{min-height:52px;padding:0 28px;font-size:16px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
-.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--fieldb);background:var(--field);color:var(--ink-secondary);font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .icon-btn:hover{border-color:var(--link);color:var(--link)}
 .linklike{border:0;background:transparent;padding:0;color:var(--text);font:inherit;font-weight:600;cursor:pointer;text-align:left}
 .linklike:hover{color:var(--link);text-decoration:underline}
@@ -264,7 +264,7 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--text);font-size:15px;lin
 .avatar{width:38px;height:38px;border-radius:50%;background:var(--primary);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:700 14px Inter,system-ui,sans-serif;border:0;cursor:pointer;flex:none}
 .avatar-guest{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
 .avatar-wrap{position:relative}
-.user-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px;z-index:80;box-shadow:var(--shadow-3)}
+.user-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--fieldb);border-radius:14px;padding:8px;z-index:80;box-shadow:0 16px 40px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.08)}
 .user-menu .um-head{padding:10px 12px;border-bottom:1px solid var(--border);margin-bottom:6px}
 .user-menu .um-head b{display:block;font-size:14px}
 .user-menu .um-head span{font-size:12px;color:var(--muted)}
@@ -276,10 +276,10 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--text);font-size:15px;lin
 .live-badge i{width:8px;height:8px;border-radius:50%;background:var(--primary);animation:livePulse 1.6s infinite}
 @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
 .new-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--goldt);color:var(--gold);font:700 10px Inter,system-ui,sans-serif;vertical-align:middle}
-.zone-pill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--fieldb);background:var(--field);color:var(--muted);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zone-pill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--fieldb);background:var(--surface);color:var(--text);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:var(--shadow-1)}
 .zone-pill:hover{border-color:var(--link);color:var(--text)}
 .zone-wrap{position:relative}
-.zone-menu{position:absolute;top:calc(100% + 6px);left:0;min-width:200px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px;z-index:80}
+.zone-menu{position:absolute;top:calc(100% + 6px);left:0;min-width:200px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--fieldb);border-radius:14px;padding:8px;z-index:80;box-shadow:0 16px 40px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.08)}
 .zone-menu button{display:flex;width:100%;text-align:left;min-height:40px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
 .zone-menu button:hover{background:var(--surface2)}
 .zone-menu button.on{background:var(--bluet);color:#1E3A5F}
@@ -696,7 +696,8 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
 
 /* ---------- Correctifs couche applicative (suite) ---------- */
 .header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.cart-item{display:flex;gap:12px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px}
+.cart-item{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;transition:box-shadow .2s,border-color .2s}
+.cart-item:hover{border-color:var(--fieldb);box-shadow:var(--shadow-1)}
 .ci-emoji{font-size:24px;flex:none}
 .ci-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .ci-info b{font-size:14px}
@@ -864,3 +865,46 @@ img,video,canvas{max-width:100%}
 
 /* ===== Bandeau hors-ligne (terrain 3G) ===== */
 .offline-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;background:var(--goldt);color:var(--brand-accent);border-bottom:1px solid rgba(200,90,43,.3);font:600 13px Inter,system-ui,sans-serif}
+
+/* ===== Carte localisation (modale détail) ===== */
+.loc-card{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 18px}
+.loc-ico{width:44px;height:44px;border-radius:12px;background:var(--brand-trust-t);color:var(--brand-trust);display:flex;align-items:center;justify-content:center;flex:none}
+.loc-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.loc-infos{display:flex;flex-wrap:wrap;gap:6px}
+.loc-info{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--ink-secondary)}
+.loc-route{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--brand-trust);text-decoration:none;align-self:flex-start}
+.loc-route:hover{text-decoration:underline}
+
+/* ===== Carrousel photos (modale détail) ===== */
+.ph-carousel{margin:0 0 18px}
+.ph-scroll{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ph-scroll::-webkit-scrollbar{display:none}
+.ph-scroll img{flex:0 0 82%;width:82%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:var(--surface2);scroll-snap-align:center}
+.ph-hint{display:block;text-align:center;font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:.05em;text-transform:uppercase}
+
+/* ===== Carte suivi technicien (ETA) ===== */
+.track-card{margin-top:14px;border-radius:14px;padding:14px 16px;color:#fff;background:linear-gradient(135deg,#14324A 0%,#1E3A5F 55%,#274a73 100%);position:relative;overflow:hidden}
+.track-card::after{content:"";position:absolute;inset:0;background:radial-gradient(600px 120px at 85% -20%,rgba(255,255,255,.12),transparent 60%);pointer-events:none}
+.track-top{display:flex;align-items:center;gap:10px;position:relative}
+.track-dot{width:10px;height:10px;border-radius:50%;background:#4ADE80;flex:none;animation:trackPulse 1.6s ease-in-out infinite}
+@keyframes trackPulse{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.5)}50%{box-shadow:0 0 0 7px rgba(74,222,128,0)}}
+.track-title{font:700 13px Inter,system-ui,sans-serif;letter-spacing:.02em}
+.track-sub{font-size:12px;opacity:.8}
+.track-eta{margin-top:10px;display:flex;align-items:baseline;gap:8px;position:relative}
+.track-eta b{font-size:26px;line-height:1}
+.track-bar{margin-top:10px;height:6px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+.track-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4ADE80,#86EFAC);transition:width 1s linear}
+.track-arrived .track-dot{background:#FBBF24;animation:none}
+
+.ticket-emoji{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:14px;vertical-align:-4px}
+.a-ico{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:var(--field);color:var(--ink-secondary);flex:none}
+.addr-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+
+/* ===== Sous-page /restaurants ===== */
+.resto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:18px}
+.resto-card{display:flex;flex-direction:column;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;font:inherit;color:inherit;padding:0;transition:box-shadow .2s,border-color .2s,transform .2s}
+.resto-card:hover{border-color:var(--brand-primary);box-shadow:var(--shadow-2);transform:translateY(-2px)}
+.resto-photo{aspect-ratio:16/9;overflow:hidden;position:relative}
+.resto-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.resto-body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.resto-dish{font-size:13px;color:var(--ink-secondary)}
