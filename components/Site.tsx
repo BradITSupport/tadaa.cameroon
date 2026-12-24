@@ -202,7 +202,7 @@ export default function Site() {
   const [dark] = useState(true);
   const [zone, setZone] = useState<Quartier>("Tous");
   // Filtre global par univers (barre de catégories style marketplace)
-  const [catFilter, setCatFilter] = useState<"tous" | "artisans" | "cuisine" | "evenements" | "services">("tous");
+  const [catFilter, setCatFilter] = useState<"tous" | "artisans" | "cuisine" | "evenements" | "services" | "saveurs">("tous");
   const [zoneOpen, setZoneOpen] = useState(false);
   const [notifs, setNotifs] = useState<Notif[]>(SEED_NOTIFS);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -898,7 +898,10 @@ export default function Site() {
         <Hero onMission={openMission} missionTotal={missionTotal} />
         <PromoBanner onOpen={(a) => setDetail({ type: "artisan", id: a.id })} />
 
-        <div className="wrap" style={{ paddingBottom: 24 }}><GuaranteeCard /></div>
+        <div className="wrap" style={{ paddingBottom: 24, display: "grid", gap: 14 }}>
+          <GuaranteeCard />
+          <PillarBar onPick={(f, anchor) => { setCatFilter(f); scrollTo(anchor); }} />
+        </div>
 
         <section className="section" id="categories">
           <div className="wrap">
@@ -934,14 +937,14 @@ export default function Site() {
 
         <HowItWorks />
 
-        {(catFilter === "tous" || catFilter === "artisans") && (
+        {(catFilter === "tous" || catFilter === "artisans" || catFilter === "saveurs") && (
           <ArtisanSection
             artisans={artisans} crafts={crafts} craft={craft} sortBy={sortBy} loading={loading}
             favs={favs} onFav={toggleFav} onAdd={addToCart} onOpen={(a) => setDetail({ type: "artisan", id: a.id })}
             onCraft={setCraft} onSort={setSortBy} empty={!globalEmpty && artisans.length === 0}
           />
         )}
-        {(catFilter === "tous" || catFilter === "cuisine") && (
+        {(catFilter === "tous" || catFilter === "cuisine" || catFilter === "saveurs") && (
           <CuisineSection restaurants={restaurants} favs={favs} loading={loading} onFav={toggleFav} onReserve={openResto} onOpen={(r) => setDetail({ type: "resto", id: r.id })} empty={!globalEmpty && restaurants.length === 0} />
         )}
         {(catFilter === "tous" || catFilter === "evenements") && (
@@ -1558,7 +1561,7 @@ const CAT_FILTERS = [
 ] as const;
 
 function CatBar({ catFilter, onFilter }: {
-  catFilter: "tous" | "artisans" | "cuisine" | "evenements" | "services";
+  catFilter: "tous" | "artisans" | "cuisine" | "evenements" | "services" | "saveurs";
   onFilter: (c: typeof catFilter) => void;
 }) {
   const { t } = useLang();
@@ -1639,6 +1642,28 @@ function PromoPair() {
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>{t("ent.sub")}</p>
         <a className="btn btn-ghost btn-sm" href="/entreprises" style={{ alignSelf: "flex-start", marginTop: 4 }}>{t("ent.cta")} →</a>
       </div>
+    </div>
+  );
+}
+
+// Les 3 piliers de Tadaa : univers rapides qui filtrent et scrollent
+function PillarBar({ onPick }: { onPick: (f: "services" | "saveurs" | "evenements", anchor: string) => void }) {
+  const { t } = useLang();
+  const pillars = [
+    { f: "services" as const, anchor: "services", e: "🔧", t: t("pil.t1"), d: t("pil.d1"), n: PROS.length },
+    { f: "saveurs" as const, anchor: "artisans", e: "🧺", t: t("pil.t2"), d: t("pil.d2"), n: ARTISANS.length + RESTAURANTS.length },
+    { f: "evenements" as const, anchor: "evenements", e: "🎉", t: t("pil.t3"), d: t("pil.d3"), n: EVENTS.length },
+  ];
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
+      {pillars.map((p) => (
+        <button key={p.f} className="card pillar-card" onClick={() => onPick(p.f, p.anchor)} style={{ textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", gap: 8, padding: 20, border: "1px solid var(--border)" }}>
+          <span style={{ fontSize: 30 }}>{p.e}</span>
+          <strong style={{ fontSize: 18 }}>{p.t}</strong>
+          <span className="muted" style={{ fontSize: 13 }}>{p.d}</span>
+          <span className="badge mut" style={{ alignSelf: "flex-start" }}>{p.n}</span>
+        </button>
+      ))}
     </div>
   );
 }

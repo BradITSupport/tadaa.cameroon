@@ -810,3 +810,7 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
   .herocard::before{animation:none}
   .ripple-effect{display:none}
 }
+
+/* ---------- Piliers (3 univers) ---------- */
+.pillar-card{transition:border-color .15s,transform .15s,box-shadow .15s;font-family:inherit;color:inherit}
+.pillar-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:0 10px 30px rgba(198,241,53,.08)}
