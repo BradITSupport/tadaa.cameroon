@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
+import SubNav from "@/components/SubNav";
 
 export default function ConnexionPage() {
   const { t } = useLang();
@@ -35,6 +36,8 @@ export default function ConnexionPage() {
   };
 
   return (
+    <>
+      <SubNav current="/connexion" />
     <section className="page-hero">
       <div className="wrap" style={{ maxWidth: 460 }}>
         <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>{t("page.back")}</a>
@@ -55,5 +58,6 @@ export default function ConnexionPage() {
         </form>
       </div>
     </section>
+    </>
   );
 }

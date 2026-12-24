@@ -6,6 +6,7 @@ import { PROS } from "@/lib/data";
 import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import { useCatalog } from "@/lib/useCatalog";
+import SubNav from "@/components/SubNav";
 
 function InscriptionForm() {
   const { t, lang } = useLang();
@@ -42,6 +43,8 @@ function InscriptionForm() {
   };
 
   return (
+    <>
+      <SubNav current="/inscription" />
     <section className="page-hero">
       <div className="wrap" style={{ maxWidth: 460 }}>
         <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>{t("page.back")}</a>
@@ -78,6 +81,7 @@ function InscriptionForm() {
         </form>
       </div>
     </section>
+    </>
   );
 }
 

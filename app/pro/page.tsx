@@ -8,6 +8,7 @@ import Stars from "@/components/Stars";
 import { Icon } from "@/components/Icon";
 import MessagesPanel from "@/components/MessagesPanel";
 import { useCatalog } from "@/lib/useCatalog";
+import SubNav from "@/components/SubNav";
 
 type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null };
 type Conv = { missionId: string; code: string; proId: string | null; status: string | null; msgCount: number; unread: number; lastBody: string | null; lastAt: string | null; proName: string; peerName: string };
@@ -77,6 +78,8 @@ export default function ProPage() {
   // Pas connecté ou pas pro → on propose le parcours
   if (!user || user.role !== "pro") {
     return (
+      <>
+      <SubNav current="/pro" />
       <section className="page-hero">
         <div className="wrap" style={{ maxWidth: 520, textAlign: "center" }}>
           <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>{t("pp.back")}</a>
@@ -94,6 +97,7 @@ export default function ProPage() {
           </div>
         </div>
       </section>
+      </>
     );
   }
 
@@ -104,6 +108,7 @@ export default function ProPage() {
 
   return (
     <>
+      <SubNav current="/pro" />
       <div className="page-hero">
         <div className="wrap">
           <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>{t("pp.back")}</a>

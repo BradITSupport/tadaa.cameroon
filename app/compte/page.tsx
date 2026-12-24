@@ -10,6 +10,7 @@ import { Icon } from "@/components/Icon";
 import TrackCard from "@/components/TrackCard";
 import AuthModal, { type AuthUser } from "@/components/AuthModal";
 import MessagesPanel from "@/components/MessagesPanel";
+import SubNav from "@/components/SubNav";
 
 type User = { id: string; name: string; email: string; role?: string; pro_id?: string | null; created_at?: string };
 type Mission = { id: string; code: string; description: string; proId?: string; status?: string; createdAt: string; payMethod?: string | null; estimation?: number | null };
@@ -245,6 +246,7 @@ export default function ComptePage() {
 
   return (
     <>
+      <SubNav current="/compte" />
       <div className="page-hero">
         <div className="wrap">
           <a href="/" className="btn btn-ghost btn-sm" style={{ marginBottom: 20 }}>{t("page.back")}</a>
