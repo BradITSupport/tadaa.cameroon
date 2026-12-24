@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ARTISANS, CATEGORIES, EVENTS, ITEM_ZONE, MISSION_TYPES, PROS, PRO_CANDIDATURES,
   QUARTIERS, RESTAURANTS, REVIEWS, SEED_NOTIFS, Creneaux, relTime,
@@ -36,6 +36,24 @@ function save(key: string, value: unknown) {
 function loadArr<T>(key: string, fallback: T[]): T[] {
   const v = load<unknown>(key, null);
   return Array.isArray(v) ? (v as T[]) : fallback;
+}
+
+// Icônes vectorielles (style Lucide : stroke 2px, viewBox 24)
+const ICON_PATHS: Record<string, ReactNode> = {
+  grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></>,
+  bag: <><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></>,
+  chef: <><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.46.2-.9.55-1.2C19.76 12.6 20 11.87 20 11a3 3 0 0 0-3-3h-1a5 5 0 0 0-10 0H5a3 3 0 0 0-3 3c0 .87.24 1.6.45 2.45.35.3.55.74.55 1.2V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></>,
+  cal: <><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h20"/></>,
+  wrench: <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>,
+};
+
+function Icon({ name, size = 18 }: { name: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICON_PATHS[name]}
+    </svg>
+  );
 }
 
 // ============================================================
@@ -1560,11 +1578,11 @@ function PromoBanner({ onOpen }: { onOpen: (a: Artisan) => void }) {
 
 // Barre de catégories collante : filtre les sections catalogue en direct
 const CAT_FILTERS = [
-  { id: "tous", emoji: "✨", key: "zone.all" },
-  { id: "artisans", emoji: "🧺", key: "nav.artisans" },
-  { id: "cuisine", emoji: "🍲", key: "nav.cuisine" },
-  { id: "evenements", emoji: "🎉", key: "nav.events" },
-  { id: "services", emoji: "🔧", key: "nav.services" },
+  { id: "tous", icon: "grid", key: "zone.all" },
+  { id: "artisans", icon: "bag", key: "nav.artisans" },
+  { id: "cuisine", icon: "chef", key: "nav.cuisine" },
+  { id: "evenements", icon: "cal", key: "nav.events" },
+  { id: "services", icon: "wrench", key: "nav.services" },
 ] as const;
 
 // Rail latéral numéroté (desktop large) : sections principales, style CODE AXIS
@@ -1608,7 +1626,7 @@ function CatBar({ catFilter, onFilter }: {
             aria-pressed={catFilter === c.id}
             onClick={() => onFilter(c.id)}
           >
-            <span aria-hidden="true">{c.emoji} </span>{t(c.key)}
+            <Icon name={c.icon} size={16} /> {t(c.key)}
           </button>
         ))}
       </div>
@@ -1683,15 +1701,15 @@ function PromoPair() {
 function PillarBar({ onPick }: { onPick: (f: "services" | "saveurs" | "evenements", anchor: string) => void }) {
   const { t } = useLang();
   const pillars = [
-    { f: "services" as const, anchor: "services", e: "🔧", t: t("pil.t1"), d: t("pil.d1"), n: PROS.length },
-    { f: "saveurs" as const, anchor: "artisans", e: "🧺", t: t("pil.t2"), d: t("pil.d2"), n: ARTISANS.length + RESTAURANTS.length },
-    { f: "evenements" as const, anchor: "evenements", e: "🎉", t: t("pil.t3"), d: t("pil.d3"), n: EVENTS.length },
+    { f: "services" as const, anchor: "services", icon: "wrench", tint: "var(--greent)", fg: "var(--brand-primary)", t: t("pil.t1"), d: t("pil.d1"), n: PROS.length },
+    { f: "saveurs" as const, anchor: "artisans", icon: "chef", tint: "var(--goldt)", fg: "var(--brand-accent)", t: t("pil.t2"), d: t("pil.d2"), n: ARTISANS.length + RESTAURANTS.length },
+    { f: "evenements" as const, anchor: "evenements", icon: "cal", tint: "var(--brand-trust-t)", fg: "var(--brand-trust)", t: t("pil.t3"), d: t("pil.d3"), n: EVENTS.length },
   ];
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: 14 }}>
       {pillars.map((p) => (
-        <button key={p.f} className="card pillar-card" onClick={() => onPick(p.f, p.anchor)} style={{ textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", gap: 8, padding: 20, border: "1px solid var(--border)" }}>
-          <span style={{ fontSize: 30 }}>{p.e}</span>
+        <button key={p.f} className="card pillar-card" onClick={() => onPick(p.f, p.anchor)} style={{ textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", gap: 10, padding: 20, border: "1px solid var(--border)" }}>
+          <span className="pil-ico" style={{ background: p.tint, color: p.fg }}><Icon name={p.icon} size={26} /></span>
           <strong style={{ fontSize: 18 }}>{p.t}</strong>
           <span className="muted" style={{ fontSize: 13 }}>{p.d}</span>
           <span className="badge mut" style={{ alignSelf: "flex-start" }}>{p.n}</span>
