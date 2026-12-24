@@ -1368,7 +1368,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
         </a>
         <nav className={`nav${menuOpen ? " open" : ""}`} aria-label={t("aria.navMain")}>
           {[[t("nav.home"), "hero"], [t("nav.artisans"), "artisans"], [t("nav.cuisine"), "cuisine"], [t("nav.events"), "evenements"], [t("nav.services"), "services"]].map(([label, id]) => (
-            <a key={id} href="#" className={`nav-link${activeNav === id ? " on" : ""}`} onClick={(e) => { e.preventDefault(); onNav(id); }}>{label}</a>
+            <a key={id} href="#" className={`nav-link${activeNav === id ? " on" : ""}`} aria-current={activeNav === id ? "page" : undefined} onClick={(e) => { e.preventDefault(); onNav(id); }}>{label}</a>
           ))}
           <div className="nav-actions">
             <button onClick={() => { onCart(); onMenu(); }}><Icon name="cart" size={15} /> {t("drawer.cart")}{cartCount > 0 ? ` (${cartCount})` : ""}</button>
