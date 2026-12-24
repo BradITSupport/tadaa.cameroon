@@ -43,6 +43,7 @@ const DICT: Record<string, { fr: string; en: string }> = {
   "hero.mbar.zone": { fr: "Quartier", en: "Neighborhood" },
   "hero.mbar.cta": { fr: "Lancer une mission", en: "Start a mission" },
   "guar.link": { fr: "Comment fonctionne la garantie →", en: "How the guarantee works →" },
+  "offline.bar": { fr: "Hors ligne — les actions seront possibles au retour du réseau", en: "Offline — actions will be possible once you are back online" },
   "hero.statMissions": { fr: "missions publiées", en: "missions posted" },
   // Catégories
   "cats.t1": { fr: "Qu'est-ce qu'on fait", en: "What are we doing" },

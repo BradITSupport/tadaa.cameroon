@@ -49,6 +49,11 @@ const ICON_PATHS: Record<string, ReactNode> = {
   compass: <><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></>,
   cart: <><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/><path d="M3 4h2l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 8H6"/></>,
   user: <><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>,
+  pin: <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></>,
+  search: <><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></>,
+  bell: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></>,
+  shield: <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>,
+  alert: <><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></>,
 };
 
 function Icon({ name, size = 18 }: { name: string; size?: number }) {
@@ -231,6 +236,7 @@ export default function Site() {
   const [proOpen, setProOpen] = useState(false);
   const [cands, setCands] = useState<Candidature[]>(PRO_CANDIDATURES);
   const [localAvis, setLocalAvis] = useState<LocalAvis[]>([]);
+  const [offline, setOffline] = useState(false);
   const [serverAvis, setServerAvis] = useState<LocalAvis[]>([]);
   const [user, setUser] = useState<{ name: string; email: string; role?: string; proId?: string | null } | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
@@ -496,6 +502,16 @@ export default function Site() {
   // Tickets persistés
   useEffect(() => { save("tadaa-tickets", [...ticketed]); }, [ticketed]);
   useEffect(() => { save("tadaa-zone", zone); }, [zone]);
+
+  // Indicateur hors-ligne (terrain 3G) : bandeau discret tant que navigator.onLine est false
+  useEffect(() => {
+    const on = () => setOffline(false);
+    const off = () => setOffline(true);
+    setOffline(typeof navigator !== "undefined" ? !navigator.onLine : false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); };
+  }, []);
   useEffect(() => { save("tadaa-notifs", notifs.filter((n) => n.id > 0)); }, [notifs]);
   useEffect(() => { save("tadaa-cands", cands); }, [cands]);
 
@@ -916,6 +932,11 @@ export default function Site() {
       />
 
       <main>
+        {offline && (
+          <div className="offline-bar" role="status">
+            <Icon name="alert" size={16} /> {t("offline.bar")}
+          </div>
+        )}
         <CatBar catFilter={catFilter} onFilter={setCatFilter} />
         <Hero onMission={(d) => openMission(d ? { description: d } : undefined)} missionTotal={missionTotal} zone={zone} onZone={setZone} />
 
@@ -1378,14 +1399,14 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
             <button onClick={() => { onMissions(); onMenu(); }}>📋 {t("drawer.missions")}{missionCount > 0 ? ` (${missionCount})` : ""}</button>
             <button onClick={() => { onFavs(); onMenu(); }}>❤️ {t("drawer.favs")}{favCount > 0 ? ` (${favCount})` : ""}</button>
             <button onClick={() => { onPro(); onMenu(); }}>🛠️ {t("menu.proSpace")}</button>
-            <a href="/compte" onClick={onMenu}>👤 {user ? t("menu.account") : t("auth.login")}</a>
+            <a href="/compte" onClick={onMenu}><Icon name="user" size={15} /> {user ? t("menu.account") : t("auth.login")}</a>
             {!user && <a href="/inscription" onClick={onMenu}>✨ {t("menu.create")}</a>}
           </div>
         </nav>
         <div className="header-actions">
           <div className="zone-wrap">
             <button className="zone-pill" onClick={() => { setZoneOpen(!zoneOpen); setNotifOpen(false); }} aria-haspopup="listbox" aria-expanded={zoneOpen}>
-              📍 {zone === "Tous" ? t("zone.all") : zone}
+              <Icon name="pin" size={14} /> {zone === "Tous" ? t("zone.all") : zone}
             </button>
             {zoneOpen && (
               <div className="zone-menu" role="listbox">
@@ -1396,7 +1417,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
               </div>
             )}
           </div>
-          <button className="icon-btn m-show" onClick={onSearchToggle} aria-label={t("search.toggle")} title={t("search.toggle")} aria-expanded={searchOpen}>🔍</button>
+          <button className="icon-btn m-show" onClick={onSearchToggle} aria-label={t("search.toggle")} title={t("search.toggle")} aria-expanded={searchOpen}><Icon name="search" size={18} /></button>
           <label className={`search${searchOpen ? " mobile-on" : ""}`}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             <input id="globalSearch" type="search" placeholder={t("search.placeholder")} value={query} onChange={(e) => onQuery(e.target.value)} aria-label="Rechercher" />
@@ -1410,7 +1431,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
           >{lang === "fr" ? "EN" : "FR"}</button>
           <div className="notif-wrap">
             <button className="icon-btn" onClick={() => { setNotifOpen(!notifOpen); setZoneOpen(false); }} aria-label="Notifications" aria-expanded={notifOpen}>
-              🔔{unreadCount > 0 && <span className="badge-count" key={unreadCount}>{unreadCount}</span>}
+              <Icon name="bell" size={18} />{unreadCount > 0 && <span className="badge-count" key={unreadCount}>{unreadCount}</span>}
             </button>
             {notifOpen && (
               <div className="notif-panel" role="dialog" aria-label="Notifications">
@@ -1463,7 +1484,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
               <div className="user-menu" role="menu">
                 <div className="um-head"><b>{user.name}</b><span>{user.email}</span></div>
                 <a href={user.role === "pro" ? "/pro" : user.role === "admin" ? "/admin" : "/compte"} role="menuitem" onClick={() => setUserMenu(false)}>
-                  {user.role === "pro" ? `🛠️ ${t("menu.proSpace")}` : user.role === "admin" ? `🛡️ ${t("menu.admin")}` : `👤 ${t("menu.account")}`}
+                  {user.role === "pro" ? t("menu.proSpace") : user.role === "admin" ? t("menu.admin") : t("menu.account")}
                 </a>
                 {user.role !== "admin" && <a href="/compte" role="menuitem" onClick={() => setUserMenu(false)}>📋 {t("menu.missions")}</a>}
                 <button role="menuitem" onClick={logout}>🚪 {t("menu.logout")}</button>

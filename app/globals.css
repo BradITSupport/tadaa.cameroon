@@ -861,3 +861,6 @@ img,video,canvas{max-width:100%}
 .pil-ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
 .catbar button{display:inline-flex;align-items:center;gap:6px}
 .catbar button svg{flex:none}
+
+/* ===== Bandeau hors-ligne (terrain 3G) ===== */
+.offline-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;background:var(--goldt);color:var(--brand-accent);border-bottom:1px solid rgba(200,90,43,.3);font:600 13px Inter,system-ui,sans-serif}
