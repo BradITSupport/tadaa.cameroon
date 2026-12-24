@@ -945,3 +945,51 @@ img,video,canvas{max-width:100%}
 @media (max-width:640px){.subfooter nav{margin-left:0}}
 .nav-actions{display:none}
 @media (max-width:860px){.nav-actions{display:flex}}
+
+/* ===== Splash enrichi ===== */
+.splash-letter{display:inline-block;opacity:0;transform:translateY(16px);animation:splashLetter .55s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes splashLetter{to{opacity:1;transform:none}}
+.splash-letter.dot{color:var(--brand-accent)}
+.splash-progress{width:180px;height:4px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);overflow:hidden;margin-top:26px}
+.splash-progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--brand-primary),var(--brand-accent));animation:splashFill 1.3s cubic-bezier(.3,.7,.4,1) .15s forwards}
+@keyframes splashFill{to{width:100%}}
+.splash-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--brand-accent);opacity:0;animation:splashFloat 2.4s ease-in-out infinite}
+.splash-dot.d1{top:22%;left:18%;animation-delay:.3s}
+.splash-dot.d2{top:30%;right:16%;width:6px;height:6px;animation-delay:.9s;background:var(--brand-primary)}
+.splash-dot.d3{bottom:24%;left:26%;width:5px;height:5px;animation-delay:1.4s;background:var(--brand-trust)}
+@keyframes splashFloat{0%,100%{opacity:0;transform:translateY(0)}30%,70%{opacity:.7}50%{transform:translateY(-14px)}}
+.splash-ring-dot{transform-origin:60px 60px;animation:ringOrbit 1.6s linear infinite}
+@keyframes ringOrbit{to{transform:rotate(360deg)}}
+.tadaa-splash.is-exit .splash-center{transform:scale(.94);opacity:0;transition:transform .5s cubic-bezier(.4,0,.6,1),opacity .45s ease}
+.tadaa-splash.is-exit .splash-progress{opacity:0;transition:opacity .3s}
+
+/* ===== Animations globales ===== */
+/* Apparition au scroll (IntersectionObserver -> .reveal.in) */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.3,1);transition-delay:var(--rd,0ms)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.splash-letter{opacity:1;transform:none;animation:none}.splash-progress i{width:100%;animation:none}}
+
+/* Boutons : transition douce + enfoncement tactile */
+.btn,.btn2{transition:transform .15s ease,background-color .2s,border-color .2s,box-shadow .2s,color .2s}
+.btn:active,.btn2:active{transform:scale(.97)}
+.btn-primary:hover{box-shadow:0 8px 20px rgba(15,92,76,.22)}
+.btn-ghost:hover{border-color:var(--brand-primary);color:var(--brand-primary)}
+
+/* Cartes : survol doux */
+.mini-card,.review-card,.loc-card,.addr-card{transition:box-shadow .2s,border-color .2s,transform .2s}
+.mini-card:hover,.review-card:hover,.loc-card:hover{border-color:var(--fieldb);box-shadow:var(--shadow-1)}
+.pro-card .cover img,.resto-photo img,.ph-scroll img{transition:transform .35s ease}
+.pro-card:hover .cover img,.resto-card:hover .resto-photo img{transform:scale(1.04)}
+.ph-scroll img:hover{transform:scale(1.02)}
+
+/* Entrée des pages secondaires */
+.page-hero .wrap{animation:pageIn .5s cubic-bezier(.2,.7,.3,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}}
+
+/* Bottom-nav : indicateur actif */
+.bottom-nav button.on,.bottom-nav a.on{color:var(--brand-primary)}
+.bottom-nav button.on::after,.bottom-nav a.on::after{content:"";position:absolute;top:2px;left:50%;transform:translateX(-50%);width:18px;height:3px;border-radius:99px;background:var(--brand-primary)}
+
+/* Liens soulignés animés (texte courant) */
+p a,li a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--fieldb);transition:text-decoration-color .2s}
+p a:hover,li a:hover{text-decoration-color:var(--brand-primary)}
