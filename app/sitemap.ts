@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/evenements`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/diaspora`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/entreprises`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE}/services`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/connexion`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE}/inscription`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
     { url: `${BASE}/compte`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },

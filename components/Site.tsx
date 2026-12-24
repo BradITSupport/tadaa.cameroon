@@ -1771,6 +1771,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
           <div>
             <h2>{t("sec.artisans.t")}</h2>
             <p>{t("sec.artisans.s")}</p>
+            <a className="sec-more" href="/artisans">{t("sec.more")} →</a>
           </div>
           <div className="chips" role="group" aria-label={t("aria.filterCraft")}>
             {crafts.map((c) => (
@@ -1834,6 +1835,7 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
         <div className="sec-head">
           <h2>{t("sec.cuisine.t")}</h2>
           <p>{t("sec.cuisine.s")}</p>
+          <a className="sec-more" href="/restaurants">{t("sec.more")} →</a>
         </div>
         <div className="rest-grid">
           {loading && Array.from({ length: 4 }).map((_, i) => <div key={i} className="skel skel-row" />)}
@@ -1897,6 +1899,7 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
           <div>
             <h2>{t("sec.events.t")}</h2>
             <p>{t("sec.events.s")}</p>
+            <a className="sec-more" href="/evenements">{t("sec.more")} →</a>
           </div>
           <button className="btn btn-ghost btn-sm" onClick={onAgenda}>{t("sec.events.agenda")}</button>
         </div>
@@ -1955,6 +1958,7 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
         <div className="sec-head">
           <h2>{t("sec.services.t")}</h2>
           <p>{t("sec.services.s")}</p>
+          <a className="sec-more" href="/services">{t("sec.more")} →</a>
         </div>
         <div className="pro-grid">
           {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="skel skel-row" />)}
@@ -2056,7 +2060,7 @@ function Footer({ onNav, newsletter, onNewsletter, onSubscribe }: {
       </div>
       <div className="wrap footer-bottom">
         <span>{t("footer.copyright")}</span>
-        <span className="footer-links"><a href="/restaurants">{t("nav.cuisine")}</a><a href="/artisans">{t("nav.artisans")}</a><a href="/evenements">{t("nav.events")}</a><a href="/blog">{t("footer.blog")}</a><a href="/legal">{t("footer.legal")}</a><a href="/legal#confidentialite">{t("footer.privacy")}</a><a href="/legal#contact">{t("footer.contact")}</a></span>
+        <span className="footer-links"><a href="/restaurants">{t("nav.cuisine")}</a><a href="/artisans">{t("nav.artisans")}</a><a href="/evenements">{t("nav.events")}</a><a href="/services">{t("nav.services")}</a><a href="/blog">{t("footer.blog")}</a><a href="/legal">{t("footer.legal")}</a><a href="/legal#confidentialite">{t("footer.privacy")}</a><a href="/legal#contact">{t("footer.contact")}</a></span>
       </div>
       <div className="wrap footer-news">
         <form onSubmit={onSubscribe} className="news-form">

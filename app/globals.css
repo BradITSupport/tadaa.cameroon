@@ -913,3 +913,5 @@ img,video,canvas{max-width:100%}
 .evo-photo .detail-date{position:absolute;top:12px;left:12px;padding:8px 14px;border-radius:12px}
 .evo-photo .detail-date b{font-size:20px}
 .evo-photo .detail-date span{font-size:10px}
+.sec-more{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--brand-primary);text-decoration:none;margin-top:4px}
+.sec-more:hover{text-decoration:underline}
