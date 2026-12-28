@@ -20,6 +20,7 @@ export default function TiltLayer() {
     if (!window.matchMedia("(pointer: fine)").matches) return;
 
     let active: HTMLElement | null = null;
+    const heroOrb = document.querySelector<HTMLElement>(".hero-3d-orb");
 
     const ensureGlare = (el: HTMLElement) => {
       if (el.querySelector(":scope > .tilt-glare")) return;
@@ -49,6 +50,15 @@ export default function TiltLayer() {
     };
 
     const onMove = (e: PointerEvent) => {
+      if (heroOrb && (e.target as HTMLElement).closest?.(".herocard")) {
+        const card = (e.target as HTMLElement).closest(".herocard") as HTMLElement;
+        const hr = card.getBoundingClientRect();
+        const hx = (e.clientX - hr.left) / hr.width - 0.5;
+        const hy = (e.clientY - hr.top) / hr.height - 0.5;
+        heroOrb.style.transform = `rotateX(${(-hy * 14).toFixed(2)}deg) rotateY(${(hx * 16).toFixed(2)}deg)`;
+      } else if (heroOrb && heroOrb.style.transform) {
+        heroOrb.style.transform = "";
+      }
       if (!active) return;
       const r = active.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - 0.5;
@@ -60,7 +70,10 @@ export default function TiltLayer() {
       active.style.setProperty("--gy", `${((py + 0.5) * 100).toFixed(1)}%`);
     };
 
-    const onScrollOrLeave = () => reset();
+    const onScrollOrLeave = () => {
+      reset();
+      if (heroOrb) heroOrb.style.transform = "";
+    };
 
     document.addEventListener("pointerover", onOver, { passive: true });
     document.addEventListener("pointermove", onMove, { passive: true });

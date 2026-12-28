@@ -1512,7 +1512,8 @@ function Hero({ onMission, missionTotal, zone, onZone }: {
     <section className="hero" id="hero">
       <div className="wrap">
         <div className="card herocard">
-          <div className="hero-copy">
+          <div className="herocard-grid">
+            <div className="hero-copy">
             <span className="badge gold" style={{ alignSelf: "flex-start" }}>{t("hero.pill")}</span>
             <h1>{t("hero.greet1")} <em>{t("hero.greet2")}</em></h1>
             <p className="hero-lede">{t("hero.lede")}</p>
@@ -1560,6 +1561,32 @@ function Hero({ onMission, missionTotal, zone, onZone }: {
               {missionTotal != null && missionTotal > 0 && (
                 <div className="hs"><CountStat value={missionTotal} /><span>{t("hero.statMissions")}</span></div>
               )}
+            </div>
+            </div>
+            <div className="hero-3d-stage" aria-hidden="true">
+              <div className="hero-3d-chip c1">
+                <span className="hero-3d-chip-ico"><Icon name="shield" size={15} sw={2} /></span>
+                <div>
+                  <b>{lang === "en" ? "Escrow 6 digits" : "Code à 6 chiffres"}</b>
+                  <span>{lang === "en" ? "Mobile Money safe" : "Paiement protégé"}</span>
+                </div>
+              </div>
+              <div className="hero-3d-orb">
+                <div className="hero-3d-ring" />
+                <div className="hero-3d-ring r2" />
+                <div className="hero-3d-core">
+                  <span className="hero-3d-live"><i />{lang === "en" ? "Live" : "En direct"}</span>
+                  <div className="hero-3d-city">{zone === "Tous" ? "Douala" : zone}</div>
+                  <div className="hero-3d-sub">Akwa · Bonanjo · Bali · Makepe</div>
+                </div>
+              </div>
+              <div className="hero-3d-chip c2">
+                <span className="hero-3d-chip-ico"><Icon name="badgeCheck" size={15} sw={2} /></span>
+                <div>
+                  <b>{ARTISANS.length + PROS.length}+ {lang === "en" ? "verified pros" : "pros vérifiés"}</b>
+                  <span>4,9 ★ · {lang === "en" ? "Fast reply" : "Réponse rapide"}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
