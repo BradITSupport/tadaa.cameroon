@@ -464,3 +464,140 @@
     overflow-y: auto;
   }
 }
+
+
+/* ============================================================
+   INSPIRATION STUDIO (CMPJ Littoral & Code Axis) :
+   Architecture éditoriale, sélecteur quartier 1-tap, accents 2px
+   ============================================================ */
+
+/* ---------- En-têtes de section numérotés ---------- */
+.sec-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 11px var(--font);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--brand-primary);
+  margin-bottom: 8px;
+}
+.sec-kicker::before {
+  content: "";
+  width: 18px;
+  height: 1.5px;
+  background: var(--brand-accent);
+  border-radius: 2px;
+}
+
+/* ---------- Sélecteur de quartier 1-tap (.zone-strip) ---------- */
+.zone-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: var(--rule);
+}
+.zone-strip-lbl {
+  font: 700 11px var(--font);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-right: 4px;
+}
+.zone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface-2);
+  color: var(--ink-secondary);
+  font: 600 12.5px var(--font);
+  cursor: pointer;
+  transition: all .2s var(--ease-out);
+}
+.zone-chip:hover {
+  border-color: var(--brand-primary);
+  color: var(--ink-primary);
+  transform: translateY(-1px);
+}
+.zone-chip.on {
+  background: var(--bg-ink);
+  border-color: var(--bg-ink);
+  color: var(--on-ink);
+  box-shadow: var(--shadow-1);
+}
+.zone-chip.on::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ADE80;
+  box-shadow: 0 0 8px #4ADE80;
+}
+@media (max-width: 860px) {
+  .zone-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .zone-strip::-webkit-scrollbar { display: none; }
+  .zone-strip-lbl { display: none; }
+  .zone-chip { flex: none; white-space: nowrap; }
+}
+
+/* ---------- Accent architectural 2px au survol des cartes ---------- */
+.pillar-card,
+.cat-tile {
+  position: relative;
+  overflow: hidden;
+}
+.pillar-card::before,
+.cat-tile::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .32s var(--ease-out);
+  z-index: 3;
+}
+.pillar-card:hover::before,
+.cat-tile:hover::before {
+  transform: scaleX(1);
+}
+
+/* ---------- Surfaces encre pleine (Garantie & Baromètre) ---------- */
+.guar-strip,
+.baro-card {
+  background-image:
+    radial-gradient(520px 220px at 92% 0%, rgba(232, 151, 107, .12), transparent 65%),
+    radial-gradient(420px 200px at 8% 100%, rgba(15, 92, 62, .22), transparent 65%);
+}
+
+/* ---------- Indice de glissement horizontal sur mobile ---------- */
+.rail-hint {
+  display: none;
+}
+@media (max-width: 860px) {
+  .rail-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font: 600 11px var(--font);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+}

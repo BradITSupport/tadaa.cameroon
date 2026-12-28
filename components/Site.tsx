@@ -920,6 +920,7 @@ export default function Site() {
         <section className="section" id="categories">
           <div className="wrap">
             <div className="sec-head">
+              <span className="sec-kicker">01 · {lang === "en" ? "Explore" : "Univers du quartier"}</span>
               <h2>{t("cats.t1")} <em>{t("cats.t2")}</em></h2>
               <p>{t("cats.sub")}</p>
             </div>
@@ -1562,6 +1563,20 @@ function Hero({ onMission, missionTotal, zone, onZone }: {
                 <div className="hs"><CountStat value={missionTotal} /><span>{t("hero.statMissions")}</span></div>
               )}
             </div>
+            <div className="zone-strip" role="group" aria-label={t("hero.mbar.zone")}>
+              <span className="zone-strip-lbl">{lang === "en" ? "District" : "Quartier"}</span>
+              {QUARTIERS.map((z) => (
+                <button
+                  key={z}
+                  type="button"
+                  className={`zone-chip${zone === z ? " on" : ""}`}
+                  aria-pressed={zone === z}
+                  onClick={() => onZone(z)}
+                >
+                  {z === "Tous" ? (lang === "en" ? "All Douala" : "Tout Douala") : z}
+                </button>
+              ))}
+            </div>
             </div>
             <div className="hero-3d-stage" aria-hidden="true">
               <div className="hero-3d-chip c1">
@@ -1856,6 +1871,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
       <div className="wrap">
         <div className="sec-head row-head">
           <div>
+            <span className="sec-kicker">02 · {lang === "en" ? "Local Craft" : "Savoir-faire & Créations"}</span>
             <h2>{t("sec.artisans.t")}</h2>
             <p>{t("sec.artisans.s")}</p>
             <a className="sec-more" href="/artisans">{t("sec.more")} →</a>
@@ -1878,6 +1894,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
             </select>
           </label>
         </div>
+        <span className="rail-hint" aria-hidden="true">{lang === "en" ? "Swipe to explore →" : "Glisser pour explorer →"}</span>
         <div className="card-grid">
           {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="skel skel-card" />)}
           {!loading && artisans.map((a, i) => (
@@ -1921,10 +1938,12 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
     <section className="section" id="cuisine">
       <div className="wrap">
         <div className="sec-head">
+          <span className="sec-kicker">03 · {lang === "en" ? "Tables & Flavors" : "Tables & Saveurs"}</span>
           <h2>{t("sec.cuisine.t")}</h2>
           <p>{t("sec.cuisine.s")}</p>
           <a className="sec-more" href="/restaurants">{t("sec.more")} →</a>
         </div>
+        <span className="rail-hint" aria-hidden="true">{lang === "en" ? "Swipe to explore →" : "Glisser pour explorer →"}</span>
         <div className="rest-grid">
           {loading && Array.from({ length: 4 }).map((_, i) => <div key={i} className="skel skel-row" />)}
           {!loading && restaurants.map((r, i) => (
@@ -1985,6 +2004,7 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
       <div className="wrap">
         <div className="sec-head row-head">
           <div>
+            <span className="sec-kicker">04 · {lang === "en" ? "Local Agenda" : "Agenda Local"}</span>
             <h2>{t("sec.events.t")}</h2>
             <p>{t("sec.events.s")}</p>
             <a className="sec-more" href="/evenements">{t("sec.more")} →</a>
@@ -2044,10 +2064,12 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
     <section className="section" id="services">
       <div className="wrap">
         <div className="sec-head">
+          <span className="sec-kicker">05 · {lang === "en" ? "Verified Pros" : "Pros à Domicile"}</span>
           <h2>{t("sec.services.t")}</h2>
           <p>{t("sec.services.s")}</p>
           <a className="sec-more" href="/services">{t("sec.more")} →</a>
         </div>
+        <span className="rail-hint" aria-hidden="true">{lang === "en" ? "Swipe to explore →" : "Glisser pour explorer →"}</span>
         <div className="pro-grid">
           {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="skel skel-row" />)}
           {!loading && pros.map((p, i) => (
@@ -2090,9 +2112,11 @@ function ReviewsSection({ reviews, empty }: { reviews: Review[]; empty: boolean 
     <section className="section section-alt" id="avis">
       <div className="wrap">
         <div className="sec-head">
+          <span className="sec-kicker">06 · {lang === "en" ? "Neighborhood Voices" : "Voix du Quartier"}</span>
           <h2>{t("sec.reviews.t")}</h2>
           <p>{t("sec.reviews.s")}</p>
         </div>
+        <span className="rail-hint" aria-hidden="true">{lang === "en" ? "Swipe to explore →" : "Glisser pour explorer →"}</span>
         <div className="review-grid">
           {shown.map((r, i) => (
             <article className="review-card reveal" key={i} style={{ "--rd": `${i * 90}ms` } as React.CSSProperties}>
