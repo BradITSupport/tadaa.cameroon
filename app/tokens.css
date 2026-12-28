@@ -5,32 +5,37 @@
    ============================================================ */
 
 :root{
-  /* Fonds : papier chaud minéral */
-  --bg-canvas:#F3EFE4;
-  --bg-surface:#FDFCF8;
-  --bg-surface-2:#F8F5EC;
-  --bg-top:#FBF9F2;
-  --bg-field:#ECE7D8;
-  --bg-field-b:#DCD5C0;
+  /* Fonds : papier chaud (jamais de blanc clinique) */
+  --bg-paper:#F4EFE6;
+  --bg-canvas:var(--bg-paper);
+  --bg-surface:#FAF8F4;
+  --bg-surface-2:#F6F2E9;
+  --bg-top:#FBF8F1;
+  --bg-field:#ECE7D9;
+  --bg-field-b:#D8D1BE;
 
-  /* Encre : charbon chaud (ni #000 ni bleu froid) */
-  --ink-primary:#221D15;
-  --ink-secondary:#4A4234;
-  --ink-muted:#7A7060;
-  --ink-faint:#A89D88;
+  /* Encre : quasi-noir vert, pas de #000 ni de bleu froid */
+  --ink-primary:#141A18;
+  --ink-secondary:#3D4843;
+  --ink-muted:#55605B;
+  --ink-faint:#8B948E;
 
-  /* Encre pleine : blocs éditoriaux ancrés (Garantie Tadaa) */
-  --ink-surface:#211C13;
-  --ink-surface-2:#2C2619;
+  /* Encre pleine : sections d'ancrage (footer, garantie, baromètre) */
+  --bg-ink:#121816;
+  --ink-surface:var(--bg-ink);
+  --ink-surface-2:#1B2420;
   --ink-line:rgba(244,240,230,.14);
+  --on-ink:#F1EDE2;
+  --on-ink-muted:rgba(241,237,226,.62);
 
-  /* Marques : forêt profonde + latérite */
-  --brand-primary:#14532D;      /* CTA, validation : vert forêt */
-  --brand-primary-h:#0E4223;
-  --brand-primary-t:rgba(20,83,45,.09);
-  --brand-accent:#BF4B23;       /* latérite : artisan du mois, prix, statuts */
-  --brand-accent-t:rgba(191,75,35,.10);
-  --brand-trust:#2E3B4E;        /* ardoise chaud : escrow, événements */
+  /* Marques */
+  --brand-primary:#0F5C3E;      /* CTA, validation : forêt */
+  --brand-primary-h:#0B472F;
+  --brand-primary-t:rgba(15,92,62,.09);
+  --brand-accent:#B8522A;       /* latérite : prix, alertes, statuts */
+  --brand-accent-t:rgba(184,82,42,.10);
+  --brand-accent-ink:#E8976B;   /* latérite clair lisible sur fond encre */
+  --brand-trust:#2E3B4E;        /* ardoise : escrow, événements */
   --brand-trust-t:rgba(46,59,78,.08);
 
   /* Alias legacy -> nouveaux tokens (compat couche composants) */
@@ -40,7 +45,7 @@
   --surface2:var(--bg-surface-2);
   --field:var(--bg-field);
   --fieldb:var(--bg-field-b);
-  --border:#E4E0D5;
+  --border:rgba(20,26,24,.14);  /* hairline */
   --text:var(--ink-primary);
   --muted:var(--ink-secondary);
   --primary:var(--brand-primary);
@@ -62,9 +67,9 @@
   --radius-pill:999px;
 
   /* Profondeur : filets contrastés, grain papier, ombres directionnelles */
-  --rule:1px solid rgba(34,29,21,.10);
-  --rule-strong:1px solid rgba(34,29,21,.20);
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  --rule:1px solid rgba(20,26,24,.14);
+  --rule-strong:1px solid rgba(20,26,24,.24);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
   --shadow-1:0 1px 2px rgba(34,29,21,.06);
   --shadow-2:0 10px 28px -8px rgba(34,29,21,.14),0 2px 6px rgba(34,29,21,.05);
   --shadow-3:0 28px 60px -16px rgba(34,29,21,.22),0 6px 14px rgba(34,29,21,.07);

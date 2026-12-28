@@ -143,7 +143,11 @@ function Heart({ on, onClick }: { on: boolean; onClick: () => void }) {
       aria-label={on ? t("fav.remove") : t("fav.add")}
       aria-pressed={on}
     >
-      {on ? "❤️" : "🤍"}
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
+        fill={on ? "var(--brand-accent)" : "none"} stroke={on ? "var(--brand-accent)" : "var(--ink-faint)"}
+        strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block" }}>
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+      </svg>
     </button>
   );
 }
@@ -595,7 +599,7 @@ export default function Site() {
       if (has) next.delete(id); else next.add(id);
       return next;
     });
-    showToast(has ? "Retiré des favoris" : "Ajouté aux favoris ❤️");
+    showToast(has ? "Retiré des favoris" : "Ajouté aux favoris");
   };
 
   const toggleRsvp = (id: string) => {
@@ -628,7 +632,7 @@ export default function Site() {
     }).catch(() => { });
     setNewsletter("");
     burst();
-    showToast("Bienvenue dans la newsletter ! Une fois par semaine, que du bon.");
+    showToast("Inscription confirmée — un mémo par semaine, rien de plus.");
   };
 
   const addToCart = (a: Artisan) => {
@@ -727,7 +731,7 @@ export default function Site() {
       ]);
       setWizStep(3);
       burst();
-      addNotif("🛠️", t("notif.mission.title"), t("notif.mission.sub", { id: String(data.id) }));
+      addNotif("wrench", t("notif.mission.title"), t("notif.mission.sub", { id: String(data.id) }));
     } catch (err) {
       showToast(err instanceof Error && err.message !== "Failed to fetch" ? err.message : t("err.network"), "warn");
     } finally {
@@ -763,7 +767,7 @@ export default function Site() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: resaId, resto: resto.name, date: restoDate, slot: restoSlot, guests: restoGuests }),
     }).catch(() => { });
-    addNotif("🍽️", t("notif.resa.title"), t("notif.resa.sub", { resto: resto.name, date: restoDate, slot: restoSlot, guests: `${restoGuests} ${restoGuests > 1 ? t("common.people") : t("common.person")}` }));
+    addNotif("chef", t("notif.resa.title"), t("notif.resa.sub", { resto: resto.name, date: restoDate, slot: restoSlot, guests: `${restoGuests} ${restoGuests > 1 ? t("common.people") : t("common.person")}` }));
     showToast(t("resv.done", { name: resto.name }));
   };
 
@@ -789,7 +793,7 @@ export default function Site() {
     setCart({});
     setCartOpen(false);
     burst();
-    addNotif("🧺", t("notif.order.title"), t("notif.order.sub", { count: String(cartCount), total: formatFCFA(cartTotal, lang) }));
+    addNotif("cart", t("notif.order.title"), t("notif.order.sub", { count: String(cartCount), total: formatFCFA(cartTotal, lang) }));
     showToast(t("toast.orderSent"));
   };
 
@@ -819,7 +823,7 @@ export default function Site() {
       status: "nouvelle",
     };
     setCands((prev) => [c, ...prev]);
-    addNotif("🛠️", t("notif.cand.title"), t("notif.cand.sub", { client: c.client, job: dt(c.job, lang), zone: dt(c.zone, lang) }));
+    addNotif("wrench", t("notif.cand.title"), t("notif.cand.sub", { client: c.client, job: dt(c.job, lang), zone: dt(c.zone, lang) }));
     showToast(t("toast.cand"));
   };
 
@@ -832,7 +836,7 @@ export default function Site() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ eventId: ticket.event.id }),
     }).catch(() => { });
-    addNotif("🎟️", t("notif.ticket.title"), t("notif.ticket.sub", { title: dt(ticket.event.title, lang), day: ticket.event.day, month: dt(ticket.event.month, lang), method: dt(ticket.method, lang) }));
+    addNotif("cal", t("notif.ticket.title"), t("notif.ticket.sub", { title: dt(ticket.event.title, lang), day: ticket.event.day, month: dt(ticket.event.month, lang), method: dt(ticket.method, lang) }));
     burst();
     showToast(t("toast.ticket", { title: dt(ticket.event.title, lang) }));
     setTicket(null);
@@ -1055,7 +1059,7 @@ export default function Site() {
         </div>
         <div className="drawer-body">
           {favs.size === 0 && (
-            <div className="empty-state"><span className="big">🤍</span>{t("drawer.emptyFavs")}</div>
+            <div className="empty-state"><span className="big"><Icon name="heart" size={40} sw={1.5} /></span>{t("drawer.emptyFavs")}</div>
           )}
           {[...favs].map((id) => {
             const a = ARTISANS.find((x) => x.id === id);
@@ -1165,7 +1169,7 @@ export default function Site() {
                   onArrived={() => {
                     const name = PROS.find((p) => p.id === mi.proId)?.name ?? "Pro";
                     showToast(t("track.arrived", { name }));
-                    addNotif("📍", t("track.arrivedBadge"), t("track.arrived", { name }));
+                    addNotif("pin", t("track.arrivedBadge"), t("track.arrived", { name }));
                   }}
                 />
               )}
@@ -1243,7 +1247,7 @@ export default function Site() {
             <div className="cand-card" key={c.id}>
               <div className="cc-info">
                 <b>{c.client} · {dt(c.job, lang)}</b>
-                <span>📍 {dt(c.zone, lang)} · {c.budget} · {dt(c.date, lang)}</span>
+                <span><Icon name="pin" size={11} /> {dt(c.zone, lang)} · {c.budget} · {dt(c.date, lang)}</span>
               </div>
               <div className="cand-actions">
                 <span className={`status-chip ${c.status}`}>{t(`pro.status${c.status === "nouvelle" ? "New" : c.status === "acceptee" ? "Acc" : "Ref"}`)}</span>
@@ -1273,7 +1277,7 @@ export default function Site() {
                   <div className="agenda-date"><b>{e.day}</b><span>{dt(e.month, lang)}</span></div>
                   <div className="agenda-info">
                     <b><span className="event-emoji">{e.emoji}</span>{dt(e.title, lang)}</b>
-                    <span>{e.time} · 📍 {dt(e.where, lang)} · {t("agenda.going", { n: String(e.going) })} · {e.price ?? t("det.free")}</span>
+                    <span>{e.time} · <Icon name="pin" size={11} /> {dt(e.where, lang)} · {t("agenda.going", { n: String(e.going) })} · {e.price ?? t("det.free")}</span>
                   </div>
                   <button className="icon-btn" onClick={() => downloadICS(e)} aria-label={t("agenda.addAria", { title: dt(e.title, lang) })} title={t("agenda.addTitle")} style={{ flex: "none" }}><Icon name="cal" size={15} /></button>
                 </div>
@@ -1421,7 +1425,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
                     onClick={() => onReadOne(n.id)}
                     onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onReadOne(n.id))}
                     style={{ cursor: "pointer" }}>
-                    <span className="ni-icon">{n.icon}</span>
+                    <span className="ni-icon">{/^[a-zA-Z]+$/.test(n.icon) ? <Icon name={n.icon} size={16} /> : n.icon}</span>
                     <div className="ni-body">
                       <div className="ni-title">{n.title}</div>
                       <div className="ni-text">{n.body}</div>
@@ -1775,15 +1779,22 @@ function PriceBarometer({ pros }: { pros: Pro[] }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div className="sec"><h2 className="h2">{t("baro.title")}</h2><span className="muted" style={{ fontSize: 13 }}>{t("baro.sub")}</span></div>
-      <div className="card" style={{ padding: "6px 18px" }}>
+      <div className="baro-card">
+        <div className="baro-head">
+          <h3>{t("baro.title")}</h3>
+          <span>{t("baro.sub")}</span>
+        </div>
         {rows.map((r) => (
-          <div className="line" key={r.job}>
-            <span>{r.job}</span>
-            <strong>{r.min === r.max ? `${t("baro.from")} ${formatFCFA(r.min, lang)}` : `${formatFCFA(r.min, lang)} ${t("baro.to")} ${formatFCFA(r.max, lang)}`}</strong>
+          <div className="baro-row" key={r.job}>
+            <span className="baro-job">{r.job}</span>
+            <span className="baro-dots" aria-hidden="true" />
+            <span className="baro-price">
+              {r.min === r.max ? `${t("baro.from")} ${formatFCFA(r.min, lang)}` : `${formatFCFA(r.min, lang)} ${t("baro.to")} ${formatFCFA(r.max, lang)}`}
+            </span>
           </div>
         ))}
+        <p className="baro-note">{t("baro.note")}</p>
       </div>
-      <p className="muted" style={{ margin: 0, fontSize: 12 }}>{t("baro.note")}</p>
     </div>
   );
 }
@@ -1892,7 +1903,7 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
               </div>
               <div className="rest-dish"><b>{t("menuOfDay")}</b> {dt(r.dish, lang)} · <span className="rest-price">{formatFCFA(r.dishPrice, lang)}</span></div>
               <div className="rest-foot">
-                <span className="card-meta"><Stars rating={r.rating} /> {r.rating} ({r.reviews}){ITEM_ZONE[r.id] ? ` · 📍 ${dt(ITEM_ZONE[r.id], lang)}` : ""}</span>
+                <span className="card-meta"><Stars rating={r.rating} /> {r.rating} ({r.reviews}){ITEM_ZONE[r.id] ? <>{" · "}<Icon name="pin" size={11} /> {dt(ITEM_ZONE[r.id], lang)}</> : ""}</span>
                 <button className="btn btn-primary btn-sm" onClick={() => onReserve(r)}>{t("btn.reserve")}</button>
               </div>
             </article>
@@ -1962,7 +1973,7 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
                 </div>
                 <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), onOpen(e))}>
                   <h3>{dt(e.title, lang)}{newIds.has(e.id) && <span className="new-tag">{dt("Nouveau", lang)}</span>}</h3>
-                  <div className="event-where">📍 {dt(e.where, lang)}{ITEM_ZONE[e.id] ? ` · ${dt(ITEM_ZONE[e.id], lang)}` : ""} · {going} {t("interested")}</div>
+                  <div className="event-where"><Icon name="pin" size={11} /> {dt(e.where, lang)}{ITEM_ZONE[e.id] ? ` · ${dt(ITEM_ZONE[e.id], lang)}` : ""} · {going} {t("interested")}</div>
                 </div>
                 <div className="event-foot">
                   <span className={`event-tag ${e.tagType === "free" ? "free" : e.tagType === "pay" ? "pay" : ""}`}>{dt(e.tag, lang)}</span>
@@ -2012,7 +2023,7 @@ function ServicesSection({ pros, favs, loading, onFav, onMission, onOpen, empty 
                 <div className="pro-ava" style={{ background: p.bg }} role="button" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onOpen(p))} aria-label={`Voir ${p.name}`}>{p.img ? <img className="ava-img" src={p.img} alt="" loading="lazy" /> : p.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(p)}>{p.name}</button></h3>
-                  <div className="card-meta">{dt(p.job, lang)} · <Stars rating={p.rating} /> ({p.reviews}){ITEM_ZONE[p.id] ? ` · 📍 ${dt(ITEM_ZONE[p.id], lang)}` : ""}</div>
+                  <div className="card-meta">{dt(p.job, lang)} · <Stars rating={p.rating} /> ({p.reviews}){ITEM_ZONE[p.id] ? <>{" · "}<Icon name="pin" size={11} /> {dt(ITEM_ZONE[p.id], lang)}</> : ""}</div>
                 </div>
                 <Heart on={favs.has(p.id)} onClick={() => onFav(p.id)} />
               </div>
@@ -2407,7 +2418,7 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
       {event && (
         <>
           <h2>{dt(event.title, lang)}</h2>
-          <p className="sub">{event.day} {dt(event.month, lang)} · {event.time} · 📍 {dt(event.where, lang)}</p>
+          <p className="sub">{event.day} {dt(event.month, lang)} · {event.time} · <Icon name="pin" size={11} /> {dt(event.where, lang)}</p>
           <p style={{ marginBottom: 18 }}>{event.going + (rsvps.has(event.id) ? 1 : 0)} {t("det.people")}</p>
           <LocCard
             title={dt(event.where, lang)}
