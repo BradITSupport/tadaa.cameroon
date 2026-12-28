@@ -1117,3 +1117,7 @@ h1,h2,.h2,.page-hero h1,.blog-hero h1{font-family:var(--font-display);letter-spa
 .baro-dots{flex:1;border-bottom:1px dotted rgba(241,237,226,.28);transform:translateY(-4px);min-width:16px}
 .baro-price{font-size:14px;font-weight:700;color:var(--brand-accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .baro-note{margin:12px 0 0;font-size:12px;color:var(--on-ink-muted);line-height:1.5}
+
+/* Garantie : sceau 3D + titre cote a cote */
+.guar-head{flex-direction:row!important;align-items:center;gap:20px}
+@media(max-width:560px){.guar-head{flex-direction:column;align-items:flex-start!important}}

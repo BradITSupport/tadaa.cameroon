@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./tokens.css";
 import "./globals.css";
+import "./mobile-depth.css";
 import RegisterSW from "@/components/RegisterSW";
 import ScrollRestore from "@/components/ScrollRestore";
+import TiltLayer from "@/components/TiltLayer";
 
 export const viewport: Viewport = {
   themeColor: "#F7F5F0",
@@ -61,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {children}
         <ScrollRestore />
+        <TiltLayer />
         <RegisterSW />
       </body>
     </html>

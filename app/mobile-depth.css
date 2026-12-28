@@ -1,0 +1,135 @@
+/* ============================================================
+   Tadaa — Profondeur mobile : rails tactiles, tilt 3D, sceau
+   Mobile-first, budget 3G : tout est CSS/JS léger, aucun asset.
+   ============================================================ */
+
+/* ---------- Rails horizontaux snap (remplacent les grilles empilées) ---------- */
+@media (max-width: 860px) {
+  .card-grid,
+  .rest-grid,
+  .pro-grid {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 14px 12px;
+    margin: 0 -14px;
+  }
+  .card-grid::-webkit-scrollbar,
+  .rest-grid::-webkit-scrollbar,
+  .pro-grid::-webkit-scrollbar { display: none; }
+
+  .card-grid > .card,
+  .card-grid > .skel-card { flex: 0 0 min(76vw, 290px); scroll-snap-align: start; }
+  .rest-grid > .rest-card,
+  .rest-grid > .skel-row { flex: 0 0 min(84vw, 340px); scroll-snap-align: start; }
+  .pro-grid > .pro-card,
+  .pro-grid > .skel-row { flex: 0 0 min(80vw, 320px); scroll-snap-align: start; }
+  .card-grid > .empty-state,
+  .rest-grid > .empty-state,
+  .pro-grid > .empty-state { flex: 0 0 100%; }
+}
+
+/* ---------- Matière tactile : états actifs ---------- */
+@media (max-width: 860px) {
+  .card, .pro-card, .rest-card, .cat-tile, .pillar-card {
+    transition: transform .18s var(--ease-out), box-shadow .25s var(--ease-out), border-color .2s;
+  }
+  .card:active, .pro-card:active, .rest-card:active, .cat-tile:active {
+    transform: scale(.985);
+  }
+}
+
+/* ---------- Tilt 3D niveau 1 (pointeur fin uniquement, voir TiltLayer) ---------- */
+[data-tilt] {
+  transform-style: preserve-3d;
+  transition: transform .2s var(--ease-out);
+  will-change: transform;
+}
+[data-tilt].is-tilting { transition: transform .08s linear; }
+[data-tilt] > .tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .25s;
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, .16), transparent 55%);
+  z-index: 6;
+}
+[data-tilt].is-tilting > .tilt-glare { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt], [data-tilt].is-tilting { transform: none !important; transition: none; }
+  [data-tilt] > .tilt-glare { display: none; }
+}
+
+/* ---------- Sceau 3D niveau 2 (TactileStamp3D) ---------- */
+.stamp3d {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  perspective: 700px;
+  flex: none;
+}
+.stamp3d-in {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform .55s var(--ease-out);
+}
+.stamp3d.flipped .stamp3d-in { transform: rotateY(180deg); }
+.stamp3d-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  font-family: var(--font-display);
+  box-shadow: var(--shadow-2);
+}
+.stamp3d-front {
+  background: var(--bg-ink);
+  color: var(--brand-accent-ink);
+  border: 1px solid var(--ink-line);
+}
+.stamp3d-back {
+  background: var(--brand-primary);
+  color: #F3EFE4;
+  transform: rotateY(180deg);
+}
+.stamp3d-back small { font-family: var(--font); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.stamp3d-hint {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand-accent);
+  color: #FFF8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp3d-in { transition: none; }
+}
+
+/* ---------- Header mobile : densité ---------- */
+@media (max-width: 860px) {
+  .header-in { gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+  .zone-pill { max-width: 46vw; }
+  .nav { display: none; }
+}

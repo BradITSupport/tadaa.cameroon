@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import TrackCard from "./TrackCard";
+import TactileStamp3D from "./TactileStamp3D";
 import { MONTH_RANK, eventDate, eventICS, downloadICSFile } from "@/lib/ics";
 import {
   ARTISANS, CATEGORIES, EVENTS, ITEM_ZONE, MISSION_TYPES, PROS, PRO_CANDIDATURES,
@@ -1704,9 +1705,17 @@ function GuaranteeCard() {
   return (
     <div className="card guar-strip">
       <div className="guar-head">
-        <span className="badge ink">{t("guar.badge")}</span>
-        <strong className="guar-title">{t("guar.title")}</strong>
-        <a className="guar-link" href="/legal">{t("guar.link")}</a>
+        <TactileStamp3D
+          frontLabel={t("guar.badge")}
+          backTitle={t("guar.s2t")}
+          backSub={t("guar.s2d")}
+          ariaLabel={t("guar.badge")}
+        />
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <span className="badge ink">{t("guar.badge")}</span>
+          <strong className="guar-title">{t("guar.title")}</strong>
+          <a className="guar-link" href="/legal">{t("guar.link")}</a>
+        </div>
       </div>
       {steps.map(([icon, tt, dd]) => (
         <div className="guar-step" key={tt}>
