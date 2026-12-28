@@ -1532,6 +1532,13 @@ function Hero({ onMission, missionTotal, zone, onZone }: {
               </label>
               <button type="submit" className="btn btn-primary btn-lg mb-cta">{t("hero.mbar.cta")}</button>
             </form>
+            <div className="mb-suggest" role="group" aria-label={t("hero.mbar.cta")}>
+              {(["hero.sug1", "hero.sug2", "hero.sug3"] as const).map((k) => (
+                <button key={k} type="button" className="mb-sug" onClick={() => setNeed(t(k))}>
+                  {t(k)}
+                </button>
+              ))}
+            </div>
             <div className="hero-trust">
               <span><b>✓</b> {t("hero.trust1")}</span>
               <span><b>✓</b> {t("hero.trust2")}</span>
@@ -1558,22 +1565,33 @@ function Hero({ onMission, missionTotal, zone, onZone }: {
 
 
 function PromoBanner({ onOpen }: { onOpen: (a: Artisan) => void }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const artisan = [...ARTISANS].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews)[0];
   return (
-    <div className="wrap">
-      <aside className="promo-banner" aria-label={t("promo.eyebrow")}>
-        <div className="promo-visual" style={{ background: artisan.bg }} aria-hidden="true">
-          <span className="promo-emoji">{artisan.img ? <img className="hero-img" src={artisan.img} alt="" /> : artisan.emoji}</span>
+    <aside className="feat-artisan" aria-label={t("promo.eyebrow")}>
+      <div className="feat-copy">
+        <span className="promo-eyebrow">{t("promo.eyebrow")} · {artisan.zone ?? ITEM_ZONE[artisan.id] ?? "Douala"}</span>
+        <h2 className="feat-name">{artisan.name}</h2>
+        <span className="feat-craft">{dt(artisan.craft, lang)}</span>
+        {artisan.quote && (
+          <blockquote className="feat-quote">
+            <Icon name="quote" size={22} sw={1.5} />
+            <p>{artisan.quote}</p>
+            <cite>{t("promo.says")}</cite>
+          </blockquote>
+        )}
+        <div className="feat-meta">
+          <span><Stars rating={artisan.rating} /> <b>{artisan.rating.toFixed(1).replace(".", ",")}/5</b> · {artisan.reviews} {t("promo.reviews")}</span>
+          <span className="feat-price">{dt(artisan.priceLabel, lang)}</span>
         </div>
-        <div className="promo-copy">
-          <span className="promo-eyebrow">{t("promo.eyebrow")}</span>
-          <h2>{artisan.name} <em>· {artisan.craft}</em></h2>
-          <p>{t("promo.rating", { rating: artisan.rating.toFixed(1).replace(".", ","), reviews: String(artisan.reviews) })} · {artisan.desc}</p>
-          <button className="btn btn-primary btn-sm" onClick={() => onOpen(artisan)}>{t("promo.cta")}</button>
-        </div>
-      </aside>
-    </div>
+        <button className="btn btn-primary" onClick={() => onOpen(artisan)}>{t("promo.cta")}</button>
+      </div>
+      <div className="feat-visual" style={{ background: artisan.bg }} aria-hidden="true">
+        {artisan.img
+          ? <img className="hero-img" src={artisan.img} alt="" />
+          : <span className="feat-glyph"><Icon name={craftIcon(artisan.craft)} size={64} sw={1.25} /></span>}
+      </div>
+    </aside>
   );
 }
 
@@ -1659,19 +1677,39 @@ function proCover(job: string): string {
   return "cv-bricolage";
 }
 
+// Icône métier pour la pastille des cartes artisan (zéro emoji)
+function craftIcon(craft: string): string {
+  const c = craft.toLowerCase();
+  if (/céram|ceram|poterie|argile/.test(c)) return "vase";
+  if (/tiss|pag|nipp|brod/.test(c)) return "layers";
+  if (/cosm|savon|beauté|beaute|naturel/.test(c)) return "sparkles";
+  if (/couture|coup|mode|vêt|vet|tailleur/.test(c)) return "scissors";
+  if (/bois|ébén|eben|menuis|sculpt|sacré|sacre/.test(c)) return "tree";
+  if (/fleur|bouquet|jardin/.test(c)) return "flower";
+  return "bag";
+}
+
 // Carte "Garantie Tadaa" : paiement bloqué, code de fin, remboursement (style prototype)
 function GuaranteeCard() {
   const { t } = useLang();
+  const steps: [string, string, string][] = [
+    ["wallet", t("guar.s1t"), t("guar.s1d")],
+    ["badgeCheck", t("guar.s2t"), t("guar.s2d")],
+    ["alert", t("guar.s3t"), t("guar.s3d")],
+  ];
   return (
     <div className="card guar-strip">
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <span className="badge trust" style={{ alignSelf: "flex-start" }}>{t("guar.badge")}</span>
-        <strong style={{ fontSize: 18 }}>{t("guar.title")}</strong>
+      <div className="guar-head">
+        <span className="badge ink">{t("guar.badge")}</span>
+        <strong className="guar-title">{t("guar.title")}</strong>
         <a className="guar-link" href="/legal">{t("guar.link")}</a>
       </div>
-      <div style={{ fontSize: 14 }}><strong>{t("guar.s1t")}</strong><div className="muted">{t("guar.s1d")}</div></div>
-      <div style={{ fontSize: 14 }}><strong>{t("guar.s2t")}</strong><div className="muted">{t("guar.s2d")}</div></div>
-      <div style={{ fontSize: 14 }}><strong>{t("guar.s3t")}</strong><div className="muted">{t("guar.s3d")}</div></div>
+      {steps.map(([icon, tt, dd]) => (
+        <div className="guar-step" key={tt}>
+          <span className="guar-ico"><Icon name={icon} size={20} sw={1.75} /></span>
+          <div><strong>{tt}</strong><div className="guar-desc">{dd}</div></div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -1800,7 +1838,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
               <div className="card-img" style={{ background: a.bg }} onClick={() => onOpen(a)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={a.img || `https://picsum.photos/seed/tadaa-${a.id}/640/480`} alt={a.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-                <span className="emoji-badge" aria-hidden="true">{a.emoji}</span>
+                <span className="craft-tile" aria-hidden="true"><Icon name={craftIcon(a.craft)} size={22} sw={1.75} /></span>
                 <Heart on={favs.has(a.id)} onClick={() => onFav(a.id)} />
                 <button
                   className="quick-add"
@@ -1811,11 +1849,12 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
               </div>
               <div className="card-body">
                 <h3><button className="linklike" onClick={() => onOpen(a)}>{a.name}</button></h3>
-                <div className="card-meta">{dt(a.craft, lang)} · <Stars rating={a.rating} /> ({a.reviews}){ITEM_ZONE[a.id] ? ` · 📍 ${dt(ITEM_ZONE[a.id], lang)}` : ""}</div>
+                <div className="card-meta">{dt(a.craft, lang)} · <Stars rating={a.rating} /> ({a.reviews}){ITEM_ZONE[a.id] ? <>{" · "}<Icon name="pin" size={11} /> {dt(ITEM_ZONE[a.id], lang)}</> : ""}</div>
                 <div className="card-foot">
                   <span className="price">{dt(a.priceLabel, lang)}</span>
                   <button className="btn btn-primary btn-sm" onClick={() => onAdd(a)}>{t("btn.add")}</button>
                 </div>
+                {i % 3 === 0 && <span className="avail-pill"><Icon name="check" size={11} sw={2.5} /> {t("art.avail")}</span>}
               </div>
             </article>
           ))}

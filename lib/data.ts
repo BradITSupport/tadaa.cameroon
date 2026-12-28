@@ -27,14 +27,15 @@ export const TICKER_ITEMS = [
 export type Artisan = {
   id: string; name: string; craft: string; price: number; priceLabel: string;
   rating: number; reviews: number; emoji: string; bg: string; desc: string; img?: string;
+  quote?: string; zone?: string;
 };
 export const ARTISANS: Artisan[] = [
-  { id: 'a1', name: 'Atelier Koki', craft: 'Céramique', price: 4500, priceLabel: 'dès 4 500 FCFA', rating: 4.9, reviews: 128, emoji: '🏺', bg: 'linear-gradient(135deg,#FBE3EA,#F2A7B8)', desc: 'Poteries et vases cuits au feu de bois' },
-  { id: 'a2', name: 'Mains de Fils', craft: 'Tissage', price: 12000, priceLabel: 'dès 12 000 FCFA', rating: 4.8, reviews: 86, emoji: '🧵', bg: 'linear-gradient(135deg,#F7DC9A,#F4A261)', desc: 'Pagne tissé, sacs et nappes sur mesure' },
-  { id: 'a3', name: 'Savon Nat', craft: 'Cosmétiques', price: 2500, priceLabel: 'dès 2 500 FCFA', rating: 5.0, reviews: 214, emoji: '🧼', bg: 'linear-gradient(135deg,#DCEBDD,#7A9E7E)', desc: 'Savons au karité et beurre de cacahuète' },
-  { id: 'a4', name: 'Coupe & Cire', craft: 'Couture', price: 8000, priceLabel: 'dès 8 000 FCFA', rating: 4.7, reviews: 64, emoji: '✂️', bg: 'linear-gradient(135deg,#DCEAF7,#8FB8DE)', desc: 'Boubous et ensembles pour toute la famille' },
-  { id: 'a5', name: 'Bois Sacré', craft: 'Ébénisterie', price: 25000, priceLabel: 'dès 25 000 FCFA', rating: 4.9, reviews: 41, emoji: '🪵', bg: 'linear-gradient(135deg,#F5E3CE,#C97B4A)', desc: 'Sculptures et objets en bois précieux' },
-  { id: 'a6', name: 'Fleurs du Wouri', craft: 'Fleuriste', price: 3000, priceLabel: 'dès 3 000 FCFA', rating: 4.6, reviews: 97, emoji: '💐', bg: 'linear-gradient(135deg,#FBE3EA,#F7DC9A)', desc: 'Bouquets frais et compositions du jour' },
+  { id: 'a1', name: 'Atelier Koki', craft: 'Céramique', price: 4500, priceLabel: 'dès 4 500 FCFA', rating: 4.9, reviews: 128, emoji: '🏺', bg: 'linear-gradient(135deg,#FBE3EA,#F2A7B8)', desc: 'Poteries et vases cuits au feu de bois', quote: 'Chaque pot part au four trois jours. Ce qui sort est unique — c\'est pour ça qu\'on attend.', zone: 'Akwa' },
+  { id: 'a2', name: 'Mains de Fils', craft: 'Tissage', price: 12000, priceLabel: 'dès 12 000 FCFA', rating: 4.8, reviews: 86, emoji: '🧵', bg: 'linear-gradient(135deg,#F7DC9A,#F4A261)', desc: 'Pagne tissé, sacs et nappes sur mesure', quote: 'Le pagne d\'un mariage, c\'est le temps du tissage. On ne presse pas la trame.', zone: 'Bali' },
+  { id: 'a3', name: 'Savon Nat', craft: 'Cosmétiques', price: 2500, priceLabel: 'dès 2 500 FCFA', rating: 5.0, reviews: 214, emoji: '🧼', bg: 'linear-gradient(135deg,#DCEBDD,#7A9E7E)', desc: 'Savons au karité et beurre de cacahuète', quote: 'Le karité vient du Grand Nord, le beurre de cacahuète du Marché Central. Rien ne voyage loin.', zone: 'Makepe' },
+  { id: 'a4', name: 'Coupe & Cire', craft: 'Couture', price: 8000, priceLabel: 'dès 8 000 FCFA', rating: 4.7, reviews: 64, emoji: '✂️', bg: 'linear-gradient(135deg,#DCEAF7,#8FB8DE)', desc: 'Boubous et ensembles pour toute la famille', quote: 'Mesures prises chez vous, retouches comprises. Une pièce qui vous va, pas un modèle.', zone: 'Bonanjo' },
+  { id: 'a5', name: 'Bois Sacré', craft: 'Ébénisterie', price: 25000, priceLabel: 'dès 25 000 FCFA', rating: 4.9, reviews: 41, emoji: '🪵', bg: 'linear-gradient(135deg,#F5E3CE,#C97B4A)', desc: 'Sculptures et objets en bois précieux', quote: 'Le bois me parle avant la gouge. Je taille ce qu\'il veut devenir, pas ce que le client imagine.', zone: 'Centre' },
+  { id: 'a6', name: 'Fleurs du Wouri', craft: 'Fleuriste', price: 3000, priceLabel: 'dès 3 000 FCFA', rating: 4.6, reviews: 97, emoji: '💐', bg: 'linear-gradient(135deg,#FBE3EA,#F7DC9A)', desc: 'Bouquets frais et compositions du jour', quote: 'Le marché aux fleurs ouvre à 5h. Ce qui est dans votre bouquet a été coupé la veille au plus tard.', zone: 'Akwa' },
 ];
 
 // ---------- Restaurants ----------

@@ -993,3 +993,70 @@ img,video,canvas{max-width:100%}
 /* Liens soulignés animés (texte courant) */
 p a,li a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--fieldb);transition:text-decoration-color .2s}
 p a:hover,li a:hover{text-decoration-color:var(--brand-primary)}
+
+/* ============================================================
+   Direction artistique — papier, encre, latérite
+   3 plans : grain de fond / surfaces 1px contrastées / encre pleine
+   ============================================================ */
+body{background-color:var(--bg-canvas);background-image:var(--grain);background-attachment:fixed}
+h1,h2,.h2,.page-hero h1,.blog-hero h1{font-family:var(--font-display);letter-spacing:-0.025em}
+.hero-copy h1{font-family:var(--font-display);font-weight:560;font-size:clamp(34px,5.2vw,54px);letter-spacing:-0.035em;line-height:1.04}
+.hero-copy h1 em{font-style:italic;color:var(--brand-accent)}
+.hero-lede{font-size:16px;line-height:1.6;color:var(--ink-secondary);max-width:56ch}
+.price,.card-foot strong,.rest-price,td{font-variant-numeric:tabular-nums}
+.card{border-color:var(--rule);box-shadow:var(--shadow-1)}
+.card:hover{box-shadow:var(--shadow-2)}
+
+/* --- Hero : barre de mission tactile --- */
+.mission-bar{border:var(--rule-strong);border-radius:18px;padding:16px;background:var(--bg-surface);box-shadow:var(--shadow-2);transition:box-shadow .25s var(--ease-out),border-color .25s}
+.mission-bar:focus-within{border-color:var(--brand-primary);box-shadow:var(--shadow-lift)}
+.mb-field>span{color:var(--ink-muted)}
+.mb-field .inp{border-radius:12px;min-height:48px}
+.mb-cta{border-radius:12px;box-shadow:var(--shadow-lift)}
+.mb-suggest{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mb-sug{border:var(--rule);background:var(--bg-surface-2);color:var(--ink-secondary);border-radius:999px;padding:7px 14px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;transition:all .2s var(--ease-out)}
+.mb-sug:hover{border-color:var(--brand-accent);color:var(--brand-accent);background:var(--brand-accent-t);transform:translateY(-1px)}
+.hero-trust{font-size:13px}
+.hero-trust b{color:var(--brand-primary);font-weight:700}
+
+/* --- Garantie Tadaa : bloc encre pleine --- */
+.guar-strip{background:var(--ink-surface);color:#F3EFE4;border:0;border-radius:20px;box-shadow:var(--shadow-3)}
+.guar-strip .guar-head{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding-bottom:18px;border-bottom:var(--ink-line)}
+.guar-title{font-family:var(--font-display);font-size:clamp(24px,3vw,32px);font-weight:560;letter-spacing:-0.03em;line-height:1.1}
+.badge.ink{background:rgba(191,75,35,.22);color:#E8976B}
+.guar-link{color:#D8B36A;font-size:13px;font-weight:600;text-decoration:none;align-self:flex-start}
+.guar-link:hover{text-decoration:underline}
+.guar-step{display:flex;gap:14px;align-items:flex-start}
+.guar-ico{flex:none;width:40px;height:40px;border-radius:12px;background:var(--ink-surface-2);border:var(--ink-line);color:#D8B36A;display:flex;align-items:center;justify-content:center}
+.guar-step strong{display:block;font-size:14px;color:#F3EFE4}
+.guar-desc{font-size:13px;color:rgba(243,239,228,.62);margin-top:3px;line-height:1.5}
+
+/* --- Artisan du mois : bloc éditorial 60/40 --- */
+.feat-artisan{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0;background:var(--bg-surface);border:var(--rule-strong);border-radius:22px;overflow:hidden;box-shadow:var(--shadow-2)}
+.feat-copy{padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;gap:14px;justify-content:center}
+.promo-eyebrow{font:700 11px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--brand-accent)}
+.feat-name{font-family:var(--font-display);font-size:clamp(30px,4vw,44px);font-weight:600;letter-spacing:-0.035em;line-height:1.02;margin:0}
+.feat-craft{font:600 13px Inter,system-ui,sans-serif;color:var(--ink-muted);letter-spacing:.06em;text-transform:uppercase}
+.feat-quote{margin:6px 0 0;padding:16px 18px;background:var(--bg-canvas);border-left:3px solid var(--brand-accent);border-radius:0 12px 12px 0;display:flex;flex-direction:column;gap:8px}
+.feat-quote p{margin:0;font-family:var(--font-display);font-style:italic;font-size:17px;line-height:1.45;color:var(--ink-primary)}
+.feat-quote cite{font:600 11px Inter,system-ui,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-accent)}
+.feat-quote svg{color:var(--brand-accent)}
+.feat-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--ink-secondary)}
+.feat-price{font:700 15px Inter,system-ui,sans-serif;color:var(--brand-accent);font-variant-numeric:tabular-nums}
+.feat-visual{position:relative;min-height:280px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}
+.feat-visual::before{content:"";position:absolute;inset:0;background:linear-gradient(200deg,rgba(34,29,21,.06),rgba(34,29,21,.28))}
+.feat-glyph{color:rgba(253,252,248,.9);filter:drop-shadow(0 8px 20px rgba(34,29,21,.35));position:relative}
+@media(max-width:820px){.feat-artisan{grid-template-columns:1fr}.feat-visual{min-height:200px;order:-1}}
+
+/* --- Tuiles métier & signaux de vie --- */
+.craft-tile{position:absolute;bottom:10px;left:10px;z-index:1;width:44px;height:44px;border-radius:12px;background:rgba(253,252,248,.92);backdrop-filter:blur(4px);color:var(--brand-primary);display:flex;align-items:center;justify-content:center;border:var(--rule)}
+.avail-pill{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font:600 11px Inter,system-ui,sans-serif;color:var(--brand-primary);background:var(--brand-primary-t);border-radius:999px;padding:4px 10px;width:fit-content}
+.card-meta svg{display:inline-block;vertical-align:-2px}
+
+/* --- Rythme : soulignement animé des liens d'action --- */
+.sec-more,.guar-link{text-decoration:none;background-image:linear-gradient(currentColor,currentColor);background-size:0% 1px;background-repeat:no-repeat;background-position:0 100%;transition:background-size .25s var(--ease-out)}
+.sec-more:hover,.guar-link:hover{background-size:100% 1px}
+.card{transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out),border-color .25s}
+.btn{transition:transform .15s var(--ease-out),box-shadow .2s,background-color .2s,border-color .2s}
+.btn-primary{box-shadow:0 6px 16px -6px rgba(20,83,45,.4)}
+.btn-primary:hover{box-shadow:var(--shadow-lift)}

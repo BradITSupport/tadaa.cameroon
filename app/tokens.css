@@ -5,27 +5,33 @@
    ============================================================ */
 
 :root{
-  /* Fonds */
-  --bg-canvas:#F7F5F0;
-  --bg-surface:#FFFFFF;
-  --bg-surface-2:#FBFAF7;
-  --bg-top:#FFFFFF;
-  --bg-field:#F1EEE7;
-  --bg-field-b:#E2DED3;
+  /* Fonds : papier chaud minéral */
+  --bg-canvas:#F3EFE4;
+  --bg-surface:#FDFCF8;
+  --bg-surface-2:#F8F5EC;
+  --bg-top:#FBF9F2;
+  --bg-field:#ECE7D8;
+  --bg-field-b:#DCD5C0;
 
-  /* Encre */
-  --ink-primary:#0F172A;
-  --ink-secondary:#475569;
-  --ink-muted:#64748B;
-  --ink-faint:#94A3B8;
+  /* Encre : charbon chaud (ni #000 ni bleu froid) */
+  --ink-primary:#221D15;
+  --ink-secondary:#4A4234;
+  --ink-muted:#7A7060;
+  --ink-faint:#A89D88;
 
-  /* Marques */
-  --brand-primary:#0F5C4C;      /* CTA, validation */
-  --brand-primary-h:#0B4A3E;
-  --brand-accent:#C85A2B;       /* terracotta : artisan du mois, menu du jour */
-  --brand-accent-t:rgba(200,90,43,.10);
-  --brand-trust:#1E3A5F;        /* bleu ardoise : Garantie Tadaa, escrow */
-  --brand-trust-t:rgba(30,58,95,.08);
+  /* Encre pleine : blocs éditoriaux ancrés (Garantie Tadaa) */
+  --ink-surface:#211C13;
+  --ink-surface-2:#2C2619;
+  --ink-line:rgba(244,240,230,.14);
+
+  /* Marques : forêt profonde + latérite */
+  --brand-primary:#14532D;      /* CTA, validation : vert forêt */
+  --brand-primary-h:#0E4223;
+  --brand-primary-t:rgba(20,83,45,.09);
+  --brand-accent:#BF4B23;       /* latérite : artisan du mois, prix, statuts */
+  --brand-accent-t:rgba(191,75,35,.10);
+  --brand-trust:#2E3B4E;        /* ardoise chaud : escrow, événements */
+  --brand-trust-t:rgba(46,59,78,.08);
 
   /* Alias legacy -> nouveaux tokens (compat couche composants) */
   --bg:var(--bg-canvas);
@@ -43,21 +49,27 @@
   --gold:var(--brand-accent);
   --goldt:var(--brand-accent-t);
   --green:var(--brand-primary);
-  --greent:rgba(15,92,76,.10);
+  --greent:var(--brand-primary-t);
   --red:#B42318;
   --redt:rgba(180,35,24,.08);
   --bluet:var(--brand-trust-t);
 
-  /* Typo */
+  /* Typo : serif éditoriale expressive + sans lisible */
+  --font-display:"Fraunces",Georgia,"Times New Roman",serif;
   --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --radius:16px;
   --radius-s:12px;
   --radius-pill:999px;
 
-  /* Ombres (douces, ivoire) */
-  --shadow-1:0 1px 2px rgba(15,23,42,.05);
-  --shadow-2:0 8px 24px rgba(15,23,42,.08);
-  --shadow-3:0 20px 50px rgba(15,23,42,.12);
+  /* Profondeur : filets contrastés, grain papier, ombres directionnelles */
+  --rule:1px solid rgba(34,29,21,.10);
+  --rule-strong:1px solid rgba(34,29,21,.20);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  --shadow-1:0 1px 2px rgba(34,29,21,.06);
+  --shadow-2:0 10px 28px -8px rgba(34,29,21,.14),0 2px 6px rgba(34,29,21,.05);
+  --shadow-3:0 28px 60px -16px rgba(34,29,21,.22),0 6px 14px rgba(34,29,21,.07);
+  --shadow-lift:0 16px 36px -10px rgba(20,83,45,.30);
+  --ease-out:cubic-bezier(.22,1,.36,1);
 
   color-scheme:light;
 }

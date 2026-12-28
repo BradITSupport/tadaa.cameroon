@@ -31,12 +31,23 @@ const ICON_PATHS: Record<string, ReactNode> = {
   pencil: <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>,
   trash: <><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></>,
   building: <><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></>,
+  // ---- Métiers & éditorial ----
+  vase: <><path d="M9 3h6"/><path d="M10 3c0 3-2 4.5-2 7a4 4 0 0 0 8 0c0-2.5-2-4-2-7"/><path d="M8.5 17.5h7"/><path d="M9.5 21h5"/></>,
+  layers: <><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></>,
+  sparkles: <><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/><path d="M5 16l.7 1.8L7.5 18.5l-1.8.7L5 21l-.7-1.8-1.8-.7 1.8-.7L5 16Z"/></>,
+  scissors: <><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 7.9 20 19"/><path d="M8.1 16.1 20 5"/><path d="m14.5 10.5 2-2"/><path d="m11.5 13.5 2-2"/></>,
+  tree: <><path d="M12 22v-7"/><path d="M12 15c0-2 1-3.5 3-4.5C17 9.5 18 8 18 5.5 18 3 15.5 2 12 2S6 3 6 5.5c0 2.5 1 4 3 5 2 1 3 2.5 3 4.5Z"/><path d="M12 11c-1.5 0-3-.7-3.8-1.8"/></>,
+  flower: <><circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C12 7 10 5 7.5 5c0 2.5 2 4.5 4.5 4.5Z"/><path d="M14.5 12c2.5 0 4.5-1.5 4.5-4 0 0-2.5 0-4.5 1.5"/><path d="M12 14.5c0 2.5-2 4.5-4.5 4.5 0-2.5 2-4.5 4.5-4.5Z"/><path d="M9.5 12c-2.5 0-4.5 1.5-4.5 4 0 0 2.5 0 4.5-1.5"/></>,
+  quote: <path d="M10 8c-3 1-5 3.5-5 7v1h5v-6H7.5C8 9 9 8.5 10 8.2V8Zm9 0c-3 1-5 3.5-5 7v1h5v-6h-2.5c.5-1 1.5-1.5 2.5-1.8V8Z"/>,
+  badgeCheck: <><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></>,
+  wallet: <><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></>,
+  send: <><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></>,
 };
 
-export function Icon({ name, size = 18 }: { name: string; size?: number }) {
+export function Icon({ name, size = 18, sw = 2 }: { name: string; size?: number; sw?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {ICON_PATHS[name]}
     </svg>
   );
