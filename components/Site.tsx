@@ -914,6 +914,9 @@ export default function Site() {
           <PillarBar onPick={(f, anchor) => { setCatFilter(f); scrollTo(anchor); }} />
         </div>
         <div className="wrap" style={{ paddingBottom: 24 }}>
+          <StrengthsBento onMission={() => openMission()} />
+        </div>
+        <div className="wrap" style={{ paddingBottom: 24 }}>
           <GuaranteeCard />
         </div>
 
@@ -1602,6 +1605,11 @@ function Hero({ onMission, missionTotal, zone, onZone }: {
                   <span>4,9 ★ · {lang === "en" ? "Fast reply" : "Réponse rapide"}</span>
                 </div>
               </div>
+              <div className="hero-escrow-pill">
+                <Icon name="shield" size={13} sw={2} />
+                <span>{lang === "en" ? "Escrow Code" : "Code Séquestre"}</span>
+                <code>482 913</code>
+              </div>
             </div>
           </div>
         </div>
@@ -1734,6 +1742,47 @@ function craftIcon(craft: string): string {
   if (/bois|ébén|eben|menuis|sculpt|sacré|sacre/.test(c)) return "tree";
   if (/fleur|bouquet|jardin/.test(c)) return "flower";
   return "bag";
+}
+
+// Bento des forces & atouts de Tadaa Cameroun
+function StrengthsBento({ onMission }: { onMission: () => void }) {
+  const { lang } = useLang();
+  const isEn = lang === "en";
+  return (
+    <section aria-label={isEn ? "Why Tadaa Cameroun" : "Les forces de Tadaa Cameroun"}>
+      <div className="strengths-bento">
+        <article className="sb-card sb-ink sb-span-6 reveal" onClick={onMission} style={{ cursor: "pointer" }}>
+          <div className="sb-top">
+            <span className="sb-num">01 · {isEn ? "Zero-risk escrow" : "Séquestre zéro risque"}</span>
+            <span className="sb-ico"><Icon name="shield" size={20} sw={1.75} /></span>
+          </div>
+          <h3>{isEn ? "Pay via Mobile Money, release only with your 6-digit code" : "Mobile Money bloqué, libéré uniquement par votre code à 6 chiffres"}</h3>
+          <p>{isEn ? "MTN & Orange Money funds stay protected until the job is done to your satisfaction." : "Vos fonds MTN & Orange Money restent protégés jusqu'à la fin réelle de la prestation."}</p>
+          <span className="sb-tag">{isEn ? "100% protected · Start a mission →" : "100 % protégé · Publier une mission →"}</span>
+        </article>
+
+        <article className="sb-card sb-accent sb-span-3 reveal" style={{ "--rd": "80ms" } as React.CSSProperties}>
+          <div className="sb-top">
+            <span className="sb-num">02</span>
+            <span className="sb-ico"><Icon name="badgeCheck" size={20} sw={1.75} /></span>
+          </div>
+          <h3>{isEn ? "Vetted local pros" : "Pros vérifiés du quartier"}</h3>
+          <p>{isEn ? "ID-checked artisans, cooks & technicians across Akwa, Bonanjo, Bali & Makepe." : "Identité contrôlée et avis réels à Akwa, Bonanjo, Bali et Makepe."}</p>
+          <span className="sb-tag">{isEn ? "Reply < 30 min" : "Réponse < 30 min"}</span>
+        </article>
+
+        <article className="sb-card sb-span-3 reveal" style={{ "--rd": "160ms" } as React.CSSProperties}>
+          <div className="sb-top">
+            <span className="sb-num">03</span>
+            <span className="sb-ico"><Icon name="sparkles" size={20} sw={1.75} /></span>
+          </div>
+          <h3>{isEn ? "Douala & Diaspora" : "Douala, 3G & Diaspora"}</h3>
+          <p>{isEn ? "Lightweight offline-ready PWA. Book for yourself or for family in Cameroon." : "PWA fluide même en 3G. Commandez ou réservez pour vos proches au pays."}</p>
+          <span className="sb-tag">{isEn ? "Transparent FCFA" : "Prix clairs en FCFA"}</span>
+        </article>
+      </div>
+    </section>
+  );
 }
 
 // Carte "Garantie Tadaa" : paiement bloqué, code de fin, remboursement (style prototype)

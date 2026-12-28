@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./tokens.css";
 import "./globals.css";
 import "./mobile-depth.css";
+import "./atelier.css";
 import RegisterSW from "@/components/RegisterSW";
 import ScrollRestore from "@/components/ScrollRestore";
 import TiltLayer from "@/components/TiltLayer";

@@ -9,7 +9,7 @@ import { useEffect } from "react";
  * Le reflet spéculaire (.tilt-glare) est injecté une fois par carte.
  */
 const SELECTOR =
-  ".card:not(.herocard):not(.guar-strip), .pro-card, .rest-card, .mini-card, .review-card, .feat-artisan, .baro-card, .cat-tile, .pillar-card";
+  ".card:not(.herocard):not(.guar-strip), .pro-card, .rest-card, .mini-card, .review-card, .feat-artisan, .baro-card, .cat-tile, .pillar-card, .sb-card";
 const MAX_DEG = 5;
 
 export default function TiltLayer() {
