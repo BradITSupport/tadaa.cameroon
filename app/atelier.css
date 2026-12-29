@@ -429,14 +429,20 @@
   border-top: 1px solid var(--border);
 }
 
-/* ---------- Cartes Pros : avatar chevauchant la couverture (style studio) ---------- */
+/* ---------- Cartes Pros : avatar chevauchant la couverture (sans chevaucher le texte) ---------- */
 .pro-card .pro-top {
   position: relative;
-  padding: 0 16px;
-  margin-top: -22px;
-  align-items: flex-end;
+  padding: 12px 16px 0;
+  margin-top: 0;
+  align-items: center;
+}
+.pro-card .pro-top > div {
+  min-width: 0;
 }
 .pro-card .pro-ava {
+  position: relative;
+  z-index: 2;
+  margin-top: -28px;
   width: 56px;
   height: 56px;
   border-radius: 16px;
@@ -529,4 +535,80 @@
   }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: none; white-space: nowrap; min-height: 36px; font-size: 13px; }
+}
+
+
+/* ============================================================
+   GARDE-FOU RESPONSIVE ZÉRO CLIPPING / ZÉRO SUPERPOSITION
+   ============================================================ */
+.herocard-grid > *,
+.hero-copy,
+.hero-3d-stage,
+.guar-strip > *,
+.cta-card > *,
+.footer-grid > *,
+.rest-head > div,
+.card-body,
+.event-body,
+.sb-card {
+  min-width: 0;
+}
+
+.hero-copy h1,
+.hero-lede,
+.sb-card h3,
+.sb-card p,
+.card-body h3,
+.rest-head h3,
+.event-body h3,
+.pro-card h3,
+.guar-title,
+.feat-name {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+@media (max-width: 860px) {
+  .nav.open {
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .hero-escrow-pill {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .badge {
+    white-space: normal;
+    text-align: left;
+  }
+}
+
+@media (max-width: 520px) {
+  .price {
+    white-space: normal;
+  }
+  .baro-row {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .baro-job {
+    white-space: normal;
+    min-width: 0;
+  }
+  .baro-dots {
+    display: none;
+  }
+  .baro-price {
+    white-space: normal;
+    text-align: left;
+  }
+  .hero-stats .hs b {
+    font-size: 20px;
+  }
+  .card-foot {
+    gap: 8px;
+  }
 }
