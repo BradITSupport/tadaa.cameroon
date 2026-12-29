@@ -907,7 +907,6 @@ export default function Site() {
             <Icon name="alert" size={16} /> {t("offline.bar")}
           </div>
         )}
-        <CatBar catFilter={catFilter} onFilter={setCatFilter} />
         <Hero onMission={(d) => openMission(d ? { description: d } : undefined)} missionTotal={missionTotal} zone={zone} onZone={setZone} />
 
         <div className="wrap" style={{ paddingBottom: 24 }}>
@@ -1384,6 +1383,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
             <button onClick={() => { onMissions(); onMenu(); }}><Icon name="cal" size={15} /> {t("drawer.missions")}{missionCount > 0 ? ` (${missionCount})` : ""}</button>
             <button onClick={() => { onFavs(); onMenu(); }}><Icon name="heart" size={15} /> {t("drawer.favs")}{favCount > 0 ? ` (${favCount})` : ""}</button>
             <button onClick={() => { onPro(); onMenu(); }}><Icon name="wrench" size={15} /> {t("menu.proSpace")}</button>
+            <button onClick={() => setLang(lang === "fr" ? "en" : "fr")}><Icon name="globe" size={15} /> {lang === "fr" ? "English (EN)" : "Français (FR)"}</button>
             <a href="/compte" onClick={onMenu}><Icon name="user" size={15} /> {user ? t("menu.account") : t("auth.login")}</a>
             {!user && <a href="/inscription" onClick={onMenu}><Icon name="star" size={15} /> {t("menu.create")}</a>}
           </div>
@@ -1409,7 +1409,7 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
             {!query && <kbd className="search-kbd" aria-hidden="true">/</kbd>}
           </label>
           <button
-            className="icon-btn lang-btn"
+            className="icon-btn lang-btn m-hide"
             onClick={() => setLang(lang === "fr" ? "en" : "fr")}
             aria-label={lang === "fr" ? "Switch to English" : "Passer en français"}
             title={lang === "fr" ? "English" : "Français"}

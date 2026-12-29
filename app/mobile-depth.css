@@ -601,3 +601,139 @@
     margin-bottom: 8px;
   }
 }
+
+
+/* ============================================================
+   CORRECTIF RESPONSIVE PRO (320px -> 860px) :
+   Zéro débordement, header mobile aéré, 3D propre sur téléphone
+   ============================================================ */
+html, body, main {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (max-width: 860px) {
+  .wrap {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .header-in {
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    flex-wrap: nowrap;
+  }
+  .logo {
+    flex: none;
+    gap: 8px;
+  }
+  .logo-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+  .logo-word {
+    font-size: 19px;
+  }
+  .header-actions {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .icon-btn,
+  .avatar,
+  .burger {
+    width: 38px;
+    height: 38px;
+    flex: none;
+  }
+  .zone-pill {
+    max-width: 132px;
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+  .section {
+    padding: 36px 0;
+  }
+  .sec-head h2 {
+    font-size: clamp(22px, 6.2vw, 28px);
+  }
+  .event-card {
+    flex: 0 0 min(82vw, 300px);
+  }
+  .section-cta .cta-card {
+    padding: 20px 16px;
+    gap: 16px;
+  }
+  .footer {
+    padding: 36px 0 116px;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Sur téléphone : zéro badge flottant par-dessus le médaillon 3D */
+  .hero-3d-chip {
+    display: none;
+  }
+  .hero-3d-stage {
+    min-height: 158px;
+    padding: 4px 0 0;
+  }
+  .hero-3d-orb {
+    width: 136px;
+    height: 136px;
+  }
+  .hero-3d-core {
+    width: 122px;
+    height: 122px;
+    padding: 10px;
+  }
+  .hero-3d-city {
+    font-size: 18px;
+  }
+  .hero-3d-sub {
+    font-size: 9.5px;
+  }
+  .hero-escrow-pill {
+    margin-top: 6px;
+    padding: 6px 12px;
+    font-size: 11px;
+  }
+  .hero-trust {
+    gap: 6px 12px;
+    font-size: 12px;
+  }
+  .guar-title {
+    font-size: 21px;
+  }
+  .feat-name {
+    font-size: 26px;
+  }
+  .cat-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .cat-tile .t {
+    font-size: 13.5px;
+    padding: 8px 10px;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+@media (max-width: 520px) {
+  /* Sur <= 520px : le sélecteur de quartier est déjà dans le Hero, on libère le header */
+  .header .zone-wrap {
+    display: none;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
