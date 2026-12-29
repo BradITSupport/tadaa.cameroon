@@ -1441,16 +1441,17 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
               </div>
             )}
           </div>
-          <button className="icon-btn m-hide" onClick={onPro} aria-label={t("menu.proSpace")} title={t("menu.proSpace")}>🛠️</button>
-          <button className="icon-btn m-hide" onClick={onCart} aria-label={t("drawer.cart")}>
-            🧺{cartCount > 0 && <span className="badge-count" key={cartCount}>{cartCount}</span>}
+          <button className="icon-btn m-hide" onClick={onPro} aria-label={t("menu.proSpace")} title={t("menu.proSpace")}>
+            <Icon name="wrench" size={18} />
+          </button>
+          <button className="icon-btn m-hide" onClick={onCart} aria-label={t("drawer.cart")} title={t("drawer.cart")}>
+            <Icon name="cart" size={18} />{cartCount > 0 && <span className="badge-count" key={cartCount}>{cartCount}</span>}
           </button>
           <button className="icon-btn m-hide" onClick={onMissions} aria-label={t("drawer.missions")} title={t("drawer.missions")}>
-            📋{missionCount > 0 && <span className="badge-count" key={missionCount}>{missionCount}</span>}
+            <Icon name="cal" size={18} />{missionCount > 0 && <span className="badge-count" key={missionCount}>{missionCount}</span>}
           </button>
-          <button className="icon-btn m-hide" onClick={onFavs} aria-label={t("drawer.favs")}>
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9C1 8.5 3 5 6.5 5c2 0 3.5 1 4.5 2.5C12 6 13.5 5 15.5 5 19 5 21 8.5 20.5 12c-1 4.3-8.5 9-8.5 9z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
-            {favCount > 0 && <span className="badge-count" key={favCount}>{favCount}</span>}
+          <button className="icon-btn m-hide" onClick={onFavs} aria-label={t("drawer.favs")} title={t("drawer.favs")}>
+            <Icon name="heart" size={18} />{favCount > 0 && <span className="badge-count" key={favCount}>{favCount}</span>}
           </button>
           <a className="btn btn-primary btn-sm m-hide" href="/pro" style={{ textDecoration: "none" }}>{t("nav.becomePro")}</a>
           <div className="avatar-wrap">
@@ -1471,8 +1472,8 @@ function Header({ favCount, cartCount, missionCount, menuOpen, query, onQuery, o
                 <a href={user.role === "pro" ? "/pro" : user.role === "admin" ? "/admin" : "/compte"} role="menuitem" onClick={() => setUserMenu(false)}>
                   {user.role === "pro" ? t("menu.proSpace") : user.role === "admin" ? t("menu.admin") : t("menu.account")}
                 </a>
-                {user.role !== "admin" && <a href="/compte" role="menuitem" onClick={() => setUserMenu(false)}>📋 {t("menu.missions")}</a>}
-                <button role="menuitem" onClick={logout}>🚪 {t("menu.logout")}</button>
+                {user.role !== "admin" && <a href="/compte" role="menuitem" onClick={() => setUserMenu(false)}><Icon name="cal" size={14} /> {t("menu.missions")}</a>}
+                <button role="menuitem" onClick={logout}><Icon name="arrowRight" size={14} /> {t("menu.logout")}</button>
               </div>
             )}
           </div>

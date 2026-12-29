@@ -265,3 +265,268 @@
     radial-gradient(600px 260px at 85% 0%, rgba(184, 82, 42, .12), transparent 65%),
     var(--bg-ink);
 }
+
+
+/* ============================================================
+   FINITION STUDIO : Menu 3 zones, Cartes sculptées & Mobile net
+   ============================================================ */
+
+/* ---------- Header : barre 3 zones épurée ---------- */
+.header-in {
+  min-height: 66px;
+  gap: 12px;
+}
+@media (min-width: 861px) {
+  .nav {
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 2px;
+    margin-left: 12px;
+  }
+  .nav-link {
+    min-height: 34px;
+    padding: 0 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+  }
+  .nav-link.on {
+    background: var(--bg-surface);
+    color: var(--brand-primary);
+    box-shadow: var(--shadow-1);
+    font-weight: 700;
+  }
+  .header-actions {
+    margin-left: auto;
+    gap: 8px;
+  }
+  .search {
+    max-width: 240px;
+    min-width: 170px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    transition: max-width .25s var(--ease-out), border-color .2s, box-shadow .2s;
+  }
+  .search:focus-within {
+    max-width: 300px;
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px var(--brand-primary-t);
+  }
+  .search input {
+    min-height: 38px;
+    font-size: 13.5px;
+  }
+}
+
+.icon-btn {
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--ink-primary);
+  transition: border-color .2s, transform .18s var(--ease-out), background-color .2s;
+}
+.icon-btn:hover {
+  border-color: var(--brand-primary);
+  background: var(--bg-surface-2);
+  transform: translateY(-1px);
+}
+
+/* Menu mobile déroulant : feuille verre dépoli propre */
+@media (max-width: 860px) {
+  .nav.open {
+    background: color-mix(in srgb, var(--bg-surface) 96%, transparent);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-3);
+    animation: popRise .2s var(--ease-out);
+  }
+  .nav.open .nav-link {
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .nav.open .nav-link.on {
+    background: var(--brand-primary-t);
+    color: var(--brand-primary);
+  }
+}
+
+/* ---------- Cartes Artisans : vignette photo + hiérarchie nette ---------- */
+.card-img {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+}
+.card-img::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 50%;
+  background: linear-gradient(to top, rgba(18, 24, 22, .36), transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+.card-img img {
+  transition: transform .55s var(--ease-out);
+}
+.card:hover .card-img img {
+  transform: scale(1.06);
+}
+.card-body {
+  padding: 16px 16px 18px;
+  gap: 8px;
+}
+.card-body h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.card-foot {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Cartes Restaurants : table du quartier ---------- */
+.rest-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+.rest-head {
+  padding: 18px 18px 12px;
+}
+.rest-ava {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-1);
+}
+.rest-head h3 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.rest-dish {
+  margin: 0 18px 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+.rest-foot {
+  margin-top: auto;
+  padding: 12px 18px 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Cartes Pros : avatar chevauchant la couverture (style studio) ---------- */
+.pro-card .pro-top {
+  position: relative;
+  padding: 0 16px;
+  margin-top: -22px;
+  align-items: flex-end;
+}
+.pro-card .pro-ava {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  border: 3px solid var(--bg-surface);
+  box-shadow: var(--shadow-2);
+  background: var(--bg-surface);
+}
+.pro-card .pro-top h3 {
+  font-family: var(--font-display);
+  font-size: 17.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.pro-card .pro-badges {
+  padding: 10px 16px 0;
+}
+.pro-card .pro-services {
+  padding: 8px 16px 12px;
+  line-height: 1.45;
+}
+.pro-card .card-foot {
+  padding: 12px 16px 14px;
+}
+
+/* ---------- Cartes Événements : calendrier architectural ---------- */
+.event-card {
+  background: var(--bg-surface);
+  border-radius: 20px;
+}
+.event-date {
+  background: var(--bg-ink);
+  color: var(--on-ink);
+  padding: 14px 18px;
+  border-bottom: 2px solid var(--brand-accent);
+}
+.event-date .day {
+  font-family: var(--font-display);
+  font-size: 30px;
+  color: var(--brand-accent-ink);
+}
+.event-date .mon {
+  font-size: 11.5px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--on-ink-muted);
+}
+.event-body h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.event-foot {
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+  padding: 12px 18px 14px;
+}
+
+/* ---------- Catégories Bento desktop ---------- */
+@media (min-width: 961px) {
+  .cat-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .cat-tile:first-child {
+    grid-column: span 2;
+  }
+  .cat-tile:first-child .cover {
+    aspect-ratio: 32/11;
+  }
+}
+.cat-tile .cover {
+  transition: transform .5s var(--ease-out);
+}
+.cat-tile:hover .cover {
+  transform: scale(1.05);
+}
+
+/* ---------- Chips horizontales propres sur mobile ---------- */
+@media (max-width: 860px) {
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin: 0 -14px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; white-space: nowrap; min-height: 36px; font-size: 13px; }
+}
