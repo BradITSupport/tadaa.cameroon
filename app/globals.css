@@ -1044,7 +1044,8 @@ h1,h2,.h2,.page-hero h1,.blog-hero h1{font-family:var(--font-display);letter-spa
 .feat-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--ink-secondary)}
 .feat-price{font:700 15px Inter,system-ui,sans-serif;color:var(--brand-accent);font-variant-numeric:tabular-nums}
 .feat-visual{position:relative;min-height:280px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}
-.feat-visual::before{content:"";position:absolute;inset:0;background:linear-gradient(200deg,rgba(34,29,21,.06),rgba(34,29,21,.28))}
+.feat-visual::before{content:"";position:absolute;inset:0;background:linear-gradient(200deg,rgba(34,29,21,.02),rgba(34,29,21,.1));pointer-events:none}
+.feat-visual>.feature-artwork{position:absolute;inset:0;width:100%;height:100%}
 .feat-glyph{color:rgba(253,252,248,.9);filter:drop-shadow(0 8px 20px rgba(34,29,21,.35));position:relative}
 @media(max-width:820px){.feat-artisan{grid-template-columns:1fr}.feat-visual{min-height:200px;order:-1}}
 

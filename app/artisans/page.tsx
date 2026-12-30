@@ -78,7 +78,7 @@ export default function ArtisansPage() {
             return (
               <button key={a.id} className="resto-card" onClick={() => setOpen(a)}>
                 <div className="resto-photo" style={{ background: a.bg }}>
-                  <EditorialArtwork src={a.img} alt={a.name} emoji={a.emoji} background={a.bg} label={dt(a.craft, lang)} />
+                  <EditorialArtwork src={a.img} alt={a.name} emoji={a.emoji} background={a.bg} label={dt(a.craft, lang)} className="product-artwork" />
                 </div>
                 <div className="resto-body">
                   <b>{a.name}</b>

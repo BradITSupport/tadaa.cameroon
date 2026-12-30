@@ -1653,10 +1653,15 @@ function PromoBanner({ onOpen }: { onOpen: (a: Artisan) => void }) {
         </div>
         <button className="btn btn-primary" onClick={() => onOpen(artisan)}>{t("promo.cta")}</button>
       </div>
-      <div className="feat-visual" style={{ background: artisan.bg }} aria-hidden="true">
-        {artisan.img
-          ? <img className="hero-img" src={artisan.img} alt="" />
-          : <span className="feat-glyph"><Icon name={craftIcon(artisan.craft)} size={64} sw={1.25} /></span>}
+      <div className="feat-visual" style={{ background: artisan.bg }}>
+        <EditorialArtwork
+          src={artisan.img}
+          alt={artisan.name}
+          emoji={artisan.emoji}
+          background={artisan.bg}
+          label={dt(artisan.craft, lang)}
+          className="feature-artwork"
+        />
       </div>
     </aside>
   );
@@ -1961,7 +1966,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
           {!loading && artisans.map((a, i) => (
             <article className="card reveal" key={a.id} style={{ "--rd": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties}>
               <div className="card-img" style={{ background: a.bg }} onClick={() => onOpen(a)}>
-                <EditorialArtwork src={a.img} alt={a.name} emoji={a.emoji} background={a.bg} label={dt(a.craft, lang)} className="card-artwork" />
+                <EditorialArtwork src={a.img} alt={a.name} emoji={a.emoji} background={a.bg} label={dt(a.craft, lang)} className="card-artwork product-artwork" />
                 <span className="craft-tile" aria-hidden="true"><Icon name={craftIcon(a.craft)} size={22} sw={1.75} /></span>
                 <Heart on={favs.has(a.id)} onClick={() => onFav(a.id)} />
                 <button
@@ -2008,8 +2013,17 @@ function CuisineSection({ restaurants, favs, loading, onFav, onReserve, onOpen, 
           {loading && Array.from({ length: 4 }).map((_, i) => <div key={i} className="skel skel-row" />)}
           {!loading && restaurants.map((r, i) => (
             <article className="rest-card reveal" key={r.id} style={{ "--rd": `${Math.min(i, 8) * 70}ms` } as React.CSSProperties}>
+              <div className="rest-artwork" style={{ background: r.bg }}>
+                <EditorialArtwork
+                  src={r.img}
+                  alt={r.name}
+                  emoji={r.emoji}
+                  background={r.bg}
+                  label={dt(r.cuisine, lang)}
+                  className="rest-cover-artwork product-artwork"
+                />
+              </div>
               <div className="rest-head">
-                <div className="rest-ava" style={{ background: r.bg }} role="button" tabIndex={0} onClick={() => onOpen(r)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onOpen(r))} aria-label={`Voir ${r.name}`}>{r.img ? <img className="ava-img" src={r.img} alt="" loading="lazy" /> : r.emoji}</div>
                 <div style={{ flex: 1 }}>
                   <h3><button className="linklike" onClick={() => onOpen(r)}>{r.name}</button></h3>
                   <div className="card-meta">{dt(r.cuisine, lang)}</div>
@@ -2083,9 +2097,24 @@ function EventsSection({ events, favs, rsvps, loading, ticketed, onFav, onRsvp, 
             const rsvped = rsvps.has(e.id);
             return (
               <article className="event-card reveal" key={e.id} style={{ "--rd": `${Math.min(i, 8) * 70}ms` } as React.CSSProperties}>
-                <div className="event-date" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), onOpen(e))}>
-                  <span className="day">{e.day}</span>
-                  <span className="mon">{dt(e.month, lang)} · {e.time}</span>
+                <div className="event-artwork" style={{ background: e.bg }}>
+                  <EditorialArtwork
+                    src={e.img}
+                    alt={dt(e.title, lang)}
+                    emoji={e.emoji}
+                    background={e.bg}
+                    label={dt(e.tag, lang)}
+                    className="event-cover-artwork product-artwork"
+                  />
+                  <button
+                    type="button"
+                    className="event-date event-date-float"
+                    onClick={() => onOpen(e)}
+                    aria-label={`${e.day} ${dt(e.month, lang)} · ${e.time}`}
+                  >
+                    <span className="day">{e.day}</span>
+                    <span className="mon">{dt(e.month, lang)} · {e.time}</span>
+                  </button>
                 </div>
                 <div className="event-body" role="button" tabIndex={0} onClick={() => onOpen(e)} onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), onOpen(e))}>
                   <h3>{dt(e.title, lang)}{newIds.has(e.id) && <span className="new-tag">{dt("Nouveau", lang)}</span>}</h3>

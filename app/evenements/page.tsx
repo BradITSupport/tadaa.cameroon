@@ -82,7 +82,7 @@ export default function EvenementsPage() {
             return (
               <button key={e.id} className="resto-card" onClick={() => setOpen(e)}>
                 <div className="resto-photo evo-photo" style={{ background: e.bg }}>
-                  <EditorialArtwork src={e.img} alt={dt(e.title, lang)} emoji={e.emoji} background={e.bg} label={dt(e.tag, lang)} />
+                  <EditorialArtwork src={e.img} alt={dt(e.title, lang)} emoji={e.emoji} background={e.bg} label={dt(e.tag, lang)} className="product-artwork" />
                   <span className="ev-date"><b>{e.day}</b><span>{dt(e.month, lang)}</span></span>
                 </div>
                 <div className="resto-body">

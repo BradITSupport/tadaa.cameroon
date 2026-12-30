@@ -67,7 +67,7 @@ export default function ServicesPage() {
           {PROS.map((p) => (
             <button key={p.id} className="resto-card" onClick={() => setOpen(p)}>
               <div className="resto-photo" style={{ background: p.bg }}>
-                <EditorialArtwork src={p.img} alt={p.name} emoji={p.emoji} background={p.bg} label={dt(p.job, lang)} />
+                <EditorialArtwork src={p.img} alt={p.name} emoji={p.emoji} background={p.bg} label={dt(p.job, lang)} className="product-artwork" />
               </div>
               <div className="resto-body">
                 <b>{p.name}</b>

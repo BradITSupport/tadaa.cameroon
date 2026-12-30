@@ -373,6 +373,19 @@
   background: repeating-linear-gradient(135deg, transparent 0 15px, rgba(255, 255, 255, .9) 15px 16px);
   mask-image: linear-gradient(135deg, transparent 15%, #000 100%);
 }
+.editorial-artwork.product-artwork::before {
+  width: min(64%, 220px);
+  border-radius: 50%;
+  box-shadow: none;
+}
+.editorial-artwork.product-artwork::after,
+.editorial-artwork.product-artwork .editorial-artwork-origin {
+  display: none;
+}
+.editorial-artwork.product-artwork .editorial-artwork-kicker {
+  top: 12px;
+  right: 12px;
+}
 .editorial-artwork-kicker,
 .editorial-artwork-origin {
   position: absolute;
@@ -492,8 +505,25 @@
   overflow: hidden;
   background: var(--bg-surface);
 }
+.rest-artwork,
+.event-artwork {
+  position: relative;
+  overflow: hidden;
+}
+.rest-artwork {
+  aspect-ratio: 16 / 10;
+}
+.rest-artwork > .editorial-artwork,
+.event-artwork > .editorial-artwork {
+  position: absolute;
+  inset: 0;
+}
+.rest-card:hover .editorial-artwork-symbol,
+.event-card:hover .editorial-artwork-symbol {
+  transform: rotate(0) scale(1.06);
+}
 .rest-head {
-  padding: 18px 18px 12px;
+  padding: 15px 18px 10px;
 }
 .rest-ava {
   border-radius: 14px;
@@ -563,16 +593,44 @@
   background: var(--bg-surface);
   border-radius: 20px;
 }
+.event-artwork {
+  aspect-ratio: 16 / 10;
+  flex: none;
+}
 .event-date {
   background: var(--bg-ink);
   color: var(--on-ink);
   padding: 14px 18px;
   border-bottom: 2px solid var(--brand-accent);
 }
+.event-date-float {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-height: 0;
+  height: auto;
+  width: auto;
+  padding: 7px 11px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-bottom: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 12px;
+  box-shadow: 0 8px 20px -12px rgba(0, 0, 0, .65);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+}
+.event-card .event-date-float {
+  min-height: 0;
+}
 .event-date .day {
   font-family: var(--font-display);
   font-size: 30px;
   color: var(--brand-accent-ink);
+}
+.event-date-float .day {
+  font-size: 25px;
 }
 .event-date .mon {
   font-size: 11.5px;

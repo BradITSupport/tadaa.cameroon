@@ -78,7 +78,7 @@ export default function RestaurantsPage() {
             return (
               <button key={r.id} className="resto-card" onClick={() => setOpen(r)}>
                 <div className="resto-photo" style={{ background: r.bg }}>
-                  <EditorialArtwork src={r.img} alt={r.name} emoji={r.emoji} background={r.bg} label={dt(r.cuisine, lang)} />
+                  <EditorialArtwork src={r.img} alt={r.name} emoji={r.emoji} background={r.bg} label={dt(r.cuisine, lang)} className="product-artwork" />
                 </div>
                 <div className="resto-body">
                   <b>{r.name}</b>
