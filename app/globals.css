@@ -808,11 +808,11 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
 .pillar-card{transition:border-color .15s,transform .15s,box-shadow .15s;font-family:inherit;color:inherit}
 .pillar-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:0 10px 30px rgba(15,92,76,.08)}
 
-/* ---------- Contrôles natifs en sombre (fini les fonds blancs) ---------- */
-:root{color-scheme:dark}
+/* ---------- Contrôles natifs alignés sur le thème papier ---------- */
+:root{color-scheme:light}
 option{background:var(--surface);color:var(--text)}
-select.inp{color-scheme:dark}
-input[type="date"],input[type="time"],input[type="datetime-local"]{color-scheme:dark}
+select.inp{color-scheme:light}
+input[type="date"],input[type="time"],input[type="datetime-local"]{color-scheme:light}
 
 /* ---------- Rail latéral numéroté (style CODE AXIS, desktop) ---------- */
 .side-rail{display:none}

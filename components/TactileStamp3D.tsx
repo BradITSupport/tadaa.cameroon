@@ -1,7 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Icon } from "./Icon";
+
+type NavigatorWithConnection = Navigator & {
+  connection?: EventTarget & { saveData?: boolean };
+};
+
+function subscribeStaticMode(onChange: () => void) {
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const connection = (navigator as NavigatorWithConnection).connection;
+  motion.addEventListener("change", onChange);
+  connection?.addEventListener("change", onChange);
+  return () => {
+    motion.removeEventListener("change", onChange);
+    connection?.removeEventListener("change", onChange);
+  };
+}
+
+function getStaticMode() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    !!(navigator as NavigatorWithConnection).connection?.saveData;
+}
 
 /**
  * Sceau 3D niveau 2 — carte interactive preserve-3d (recto/verso au tap).
@@ -19,13 +39,7 @@ export default function TactileStamp3D({
   ariaLabel: string;
 }) {
   const [flipped, setFlipped] = useState(false);
-  const [staticMode] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
-    );
-  });
+  const staticMode = useSyncExternalStore(subscribeStaticMode, getStaticMode, () => false);
 
   if (staticMode) {
     return (

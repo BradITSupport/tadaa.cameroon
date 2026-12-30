@@ -6,38 +6,19 @@ import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import Stars from "@/components/Stars";
 import { Icon } from "@/components/Icon";
+import EditorialArtwork from "@/components/EditorialArtwork";
 import { useCatalog } from "@/lib/useCatalog";
 import SubNav, { SubFooter } from "@/components/SubNav";
-
-function RestoPhoto({ r, seedIdx = 0 }: { r: Restaurant; seedIdx?: number }) {
-  const src = r.img || `https://picsum.photos/seed/tadaa-resto-${r.id}-${seedIdx}/640/400`;
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={r.name} loading="lazy"
-      onError={(e) => { e.currentTarget.style.display = "none"; }} />
-  );
-}
 
 function RestoModal({ r, onClose }: { r: Restaurant; onClose: () => void }) {
   const { t, lang } = useLang();
   const zone = ITEM_ZONE[r.id];
-  const photos = [0, 1, 2, 3].map((i) =>
-    r.img && i === 0 ? r.img : `https://picsum.photos/seed/tadaa-resto-${r.id}-${i + 1}/900/420`);
   return (
     <div className="modal-back on" onClick={onClose} role="dialog" aria-modal="true" aria-label={r.name}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" autoFocus onClick={onClose} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
 
-        <div className="ph-carousel">
-          <div className="ph-scroll">
-            {photos.map((src, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} src={src} alt={`${r.name} — ${i + 1}`} loading="lazy"
-                onError={(e) => { e.currentTarget.style.display = "none"; }} />
-            ))}
-          </div>
-          <span className="ph-hint">{t("det.swipePhotos")}</span>
-        </div>
+        <EditorialArtwork src={r.img} alt={r.name} emoji={r.emoji} background={r.bg} label={dt(r.cuisine, lang)} className="modal-artwork" />
 
         <h2>{r.name}</h2>
         <p className="sub">{dt(r.cuisine, lang)} · <Stars rating={r.rating} /> {r.rating} ({r.reviews} {t("det.reviewsCount")}) · {r.open}</p>
@@ -97,7 +78,7 @@ export default function RestaurantsPage() {
             return (
               <button key={r.id} className="resto-card" onClick={() => setOpen(r)}>
                 <div className="resto-photo" style={{ background: r.bg }}>
-                  <RestoPhoto r={r} />
+                  <EditorialArtwork src={r.img} alt={r.name} emoji={r.emoji} background={r.bg} label={dt(r.cuisine, lang)} />
                 </div>
                 <div className="resto-body">
                   <b>{r.name}</b>

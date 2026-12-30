@@ -35,40 +35,48 @@ export default function ScrollEffects() {
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
   };
 
   return (
-    <button
-      type="button"
-      className={`back-to-top${showTop ? " on" : ""}`}
-      onClick={scrollToTop}
-      aria-label="Remonter en haut de la page"
-      title="Remonter en haut"
-    >
-      <svg viewBox="0 0 36 36" className="btt-ring" aria-hidden="true">
-        <circle
-          cx="18"
-          cy="18"
-          r="16"
-          fill="none"
-          stroke="currentColor"
-          strokeOpacity="0.12"
-          strokeWidth="1.5"
-        />
-        <circle
-          cx="18"
-          cy="18"
-          r="16"
-          fill="none"
-          stroke="var(--terra)"
-          strokeWidth="1.75"
-          strokeDasharray="100.5"
-          strokeDashoffset={100.5 - (100.5 * progress) / 100}
-          strokeLinecap="round"
-        />
-      </svg>
-      <span className="btt-arrow" aria-hidden="true">↑</span>
-    </button>
+    <>
+      <div className="page-progress" aria-hidden="true">
+        <span style={{ transform: `scaleX(${progress / 100})` }} />
+      </div>
+      <button
+        type="button"
+        className={`back-to-top${showTop ? " on" : ""}`}
+        onClick={scrollToTop}
+        aria-label="Remonter en haut de la page"
+        title="Remonter en haut"
+      >
+        <svg viewBox="0 0 36 36" className="btt-ring" aria-hidden="true">
+          <circle
+            cx="18"
+            cy="18"
+            r="16"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.12"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx="18"
+            cy="18"
+            r="16"
+            fill="none"
+            stroke="var(--terra)"
+            strokeWidth="1.75"
+            strokeDasharray="100.5"
+            strokeDashoffset={100.5 - (100.5 * progress) / 100}
+            strokeLinecap="round"
+          />
+        </svg>
+        <span className="btt-arrow" aria-hidden="true">↑</span>
+      </button>
+    </>
   );
 }

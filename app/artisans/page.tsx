@@ -1,34 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { ARTISANS, ITEM_ZONE, formatFCFA, type Artisan } from "@/lib/data";
+import { ARTISANS, ITEM_ZONE, type Artisan } from "@/lib/data";
 import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import Stars from "@/components/Stars";
 import { Icon } from "@/components/Icon";
+import EditorialArtwork from "@/components/EditorialArtwork";
 import { useCatalog } from "@/lib/useCatalog";
 import SubNav, { SubFooter } from "@/components/SubNav";
 
 function ArtisanModal({ a, onClose }: { a: Artisan; onClose: () => void }) {
   const { t, lang } = useLang();
   const zone = ITEM_ZONE[a.id];
-  const photos = [0, 1, 2, 3].map((i) =>
-    a.img && i === 0 ? a.img : `https://picsum.photos/seed/tadaa-artisan-${a.id}-${i + 1}/900/420`);
   return (
     <div className="modal-back on" onClick={onClose} role="dialog" aria-modal="true" aria-label={a.name}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" autoFocus onClick={onClose} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
 
-        <div className="ph-carousel">
-          <div className="ph-scroll">
-            {photos.map((src, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} src={src} alt={`${a.name} — ${i + 1}`} loading="lazy"
-                onError={(e) => { e.currentTarget.style.display = "none"; }} />
-            ))}
-          </div>
-          <span className="ph-hint">{t("det.swipePhotos")}</span>
-        </div>
+        <EditorialArtwork src={a.img} alt={a.name} emoji={a.emoji} background={a.bg} label={dt(a.craft, lang)} className="modal-artwork" />
 
         <h2>{a.name}</h2>
         <p className="sub">{dt(a.craft, lang)} · <Stars rating={a.rating} /> {a.rating} ({a.reviews} {t("det.reviewsCount")})</p>
@@ -88,9 +78,7 @@ export default function ArtisansPage() {
             return (
               <button key={a.id} className="resto-card" onClick={() => setOpen(a)}>
                 <div className="resto-photo" style={{ background: a.bg }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={a.img || `https://picsum.photos/seed/tadaa-artisan-${a.id}-1/640/400`} alt={a.name} loading="lazy"
-                    onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                  <EditorialArtwork src={a.img} alt={a.name} emoji={a.emoji} background={a.bg} label={dt(a.craft, lang)} />
                 </div>
                 <div className="resto-body">
                   <b>{a.name}</b>

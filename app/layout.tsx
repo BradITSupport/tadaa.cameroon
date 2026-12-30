@@ -4,6 +4,7 @@ import "./globals.css";
 import "./mobile-depth.css";
 import "./atelier.css";
 import RegisterSW from "@/components/RegisterSW";
+import ScrollEffects from "@/components/ScrollEffects";
 import ScrollRestore from "@/components/ScrollRestore";
 import TiltLayer from "@/components/TiltLayer";
 
@@ -54,8 +55,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://picsum.photos" />
-        <link rel="dns-prefetch" href="https://picsum.photos" />
         <link
           href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
@@ -63,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         {children}
+        <ScrollEffects />
         <ScrollRestore />
         <TiltLayer />
         <RegisterSW />

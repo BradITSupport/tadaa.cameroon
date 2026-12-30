@@ -6,7 +6,7 @@ Plateforme conviviale qui réunit artisans & créations, cuisine & tables du coi
 
 - **Next.js 16** (App Router, Turbopack) + **React 19** + **TypeScript**
 - API Node.js : `app/api/missions/route.ts` (POST/GET des missions)
-- CSS maison dans `app/globals.css` (thème chaud : crème, terracotta, moutarde, sauge)
+- Système CSS maison : `app/tokens.css` (palette et tokens), `app/globals.css` (composants), `app/atelier.css` (finition éditoriale) et `app/mobile-depth.css` (responsive)
 
 ## Lancer le projet
 
@@ -42,6 +42,7 @@ npm run lint     # eslint
 - **Mur de connexion** : l'invité parcourt tout le site ; un compte n'est demandé qu'à la publication d'une mission, réservation, billet, commande ou RSVP
 - Auth scrypt + sessions httpOnly, inscription membre ou pro (choix du profil pro), blog `/blog`, pages légales `/legal`
 - Accessibilité : skip-link, `aria-*`, `prefers-reduced-motion`, raccourcis `/` et `Échap`
+- Interactions visuelles sobres : profondeur pilotée par le scroll, repère de progression, cartes tactiles et relief de pointeur discret (sans animation 3D pour les appareils tactiles, économes en données ou en réduction de mouvement)
 
 ### Rôles et accès
 

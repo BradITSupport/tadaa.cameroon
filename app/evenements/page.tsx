@@ -5,6 +5,7 @@ import { EVENTS, ITEM_ZONE, type EventItem } from "@/lib/data";
 import { dt } from "@/lib/i18n-data";
 import { useLang } from "@/lib/i18n";
 import { Icon } from "@/components/Icon";
+import EditorialArtwork from "@/components/EditorialArtwork";
 import { useCatalog } from "@/lib/useCatalog";
 import SubNav, { SubFooter } from "@/components/SubNav";
 import { downloadICSFile } from "@/lib/ics";
@@ -12,23 +13,12 @@ import { downloadICSFile } from "@/lib/ics";
 function EventModal({ e, onClose }: { e: EventItem; onClose: () => void }) {
   const { t, lang } = useLang();
   const zone = ITEM_ZONE[e.id];
-  const photos = [0, 1, 2, 3].map((i) =>
-    e.img && i === 0 ? e.img : `https://picsum.photos/seed/tadaa-event-${e.id}-${i + 1}/900/420`);
   return (
     <div className="modal-back on" onClick={onClose} role="dialog" aria-modal="true" aria-label={dt(e.title, lang)}>
       <div className="modal" onClick={(ev) => ev.stopPropagation()}>
         <button className="modal-close" autoFocus onClick={onClose} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
 
-        <div className="ph-carousel">
-          <div className="ph-scroll">
-            {photos.map((src, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} src={src} alt={`${dt(e.title, lang)} — ${i + 1}`} loading="lazy"
-                onError={(ev) => { ev.currentTarget.style.display = "none"; }} />
-            ))}
-          </div>
-          <span className="ph-hint">{t("det.swipePhotos")}</span>
-        </div>
+        <EditorialArtwork src={e.img} alt={dt(e.title, lang)} emoji={e.emoji} background={e.bg} label={dt(e.tag, lang)} className="modal-artwork" />
 
         <h2>{dt(e.title, lang)}</h2>
         <p className="sub">{e.day} {dt(e.month, lang)} · {e.time} · {dt(e.where, lang)}</p>
@@ -92,11 +82,7 @@ export default function EvenementsPage() {
             return (
               <button key={e.id} className="resto-card" onClick={() => setOpen(e)}>
                 <div className="resto-photo evo-photo" style={{ background: e.bg }}>
-                  {e.img
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={e.img} alt={dt(e.title, lang)} loading="lazy" />
-                    // eslint-disable-next-line @next/next/no-img-element
-                    : <img src={`https://picsum.photos/seed/tadaa-event-${e.id}-1/640/400`} alt={dt(e.title, lang)} loading="lazy" />}
+                  <EditorialArtwork src={e.img} alt={dt(e.title, lang)} emoji={e.emoji} background={e.bg} label={dt(e.tag, lang)} />
                   <span className="ev-date"><b>{e.day}</b><span>{dt(e.month, lang)}</span></span>
                 </div>
                 <div className="resto-body">

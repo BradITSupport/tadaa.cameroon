@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import TrackCard from "./TrackCard";
 import TactileStamp3D from "./TactileStamp3D";
+import EditorialArtwork from "./EditorialArtwork";
 import { MONTH_RANK, eventDate, eventICS, downloadICSFile } from "@/lib/ics";
 import {
   ARTISANS, CATEGORIES, EVENTS, ITEM_ZONE, MISSION_TYPES, PROS, PRO_CANDIDATURES,
@@ -16,7 +17,6 @@ import { ARTICLES } from "@/lib/articles";
 import Stars from "@/components/Stars";
 import AuthModal from "@/components/AuthModal";
 import SplashScreen from "@/components/SplashScreen";
-import ScrollEffects from "@/components/ScrollEffects";
 import { useLang, initLang } from "@/lib/i18n";
 import { dt, dtAll } from "@/lib/i18n-data";
 import { useCatalog } from "@/lib/useCatalog";
@@ -387,7 +387,11 @@ export default function Site() {
   // les cartes sont rendues après le skeleton et à chaque filtre)
   useEffect(() => {
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((en) => en.isIntersecting && en.target.classList.add("in")),
+      (entries) => entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("in");
+        io.unobserve(en.target);
+      }),
       { threshold: 0.12 }
     );
     document.querySelectorAll<HTMLElement>(".reveal:not(.in)").forEach((el) => io.observe(el));
@@ -859,7 +863,6 @@ export default function Site() {
   return (
     <>
       <SplashScreen />
-      <ScrollEffects />
       <a className="skip-link" href="#artisans">{t("common.skip")}</a>
       <Header
         favCount={favs.size}
@@ -1583,33 +1586,41 @@ function Hero({ onMission, missionTotal, zone, onZone }: {
             </div>
             </div>
             <div className="hero-3d-stage" aria-hidden="true">
-              <div className="hero-3d-chip c1">
-                <span className="hero-3d-chip-ico"><Icon name="shield" size={15} sw={2} /></span>
-                <div>
-                  <b>{lang === "en" ? "Escrow 6 digits" : "Code à 6 chiffres"}</b>
-                  <span>{lang === "en" ? "Mobile Money safe" : "Paiement protégé"}</span>
+              <div className="hero-local-board">
+                <div className="hero-board-head">
+                  <span className="hero-board-pin"><Icon name="pin" size={17} sw={2} /></span>
+                  <div>
+                    <span>{lang === "en" ? "DOUALA · CAMEROON" : "DOUALA · CAMEROUN"}</span>
+                    <b>{zone === "Tous" ? (lang === "en" ? "All of Douala" : "Tout Douala") : zone}</b>
+                  </div>
+                  <span className="hero-board-count">{QUARTIERS.length - 1} {lang === "en" ? "districts" : "quartiers"}</span>
                 </div>
-              </div>
-              <div className="hero-3d-orb">
-                <div className="hero-3d-ring" />
-                <div className="hero-3d-ring r2" />
-                <div className="hero-3d-core">
-                  <span className="hero-3d-live"><i />{lang === "en" ? "Live" : "En direct"}</span>
-                  <div className="hero-3d-city">{zone === "Tous" ? "Douala" : zone}</div>
-                  <div className="hero-3d-sub">Akwa · Bonanjo · Bali · Makepe</div>
+                <div className="hero-board-network">
+                  <svg viewBox="0 0 340 188" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M12 112C58 112 54 49 112 49S166 132 216 132s58-83 112-83" />
+                    <path d="M44 12c0 48 57 47 57 91s-32 42-32 73M292 10c0 46-42 47-42 90s26 41 26 76" />
+                  </svg>
+                  {QUARTIERS.filter((district) => district !== "Tous").map((district, index) => (
+                    <span
+                      key={district}
+                      className={`hero-board-district${zone === district ? " is-active" : ""}`}
+                      style={{
+                        left: `${[16, 71, 83, 30, 51][index]}%`,
+                        top: `${[56, 25, 66, 78, 37][index]}%`,
+                      }}
+                    >
+                      {district}
+                    </span>
+                  ))}
+                  <span className="hero-board-center">
+                    <Icon name="pin" size={18} sw={2} />
+                  </span>
                 </div>
-              </div>
-              <div className="hero-3d-chip c2">
-                <span className="hero-3d-chip-ico"><Icon name="badgeCheck" size={15} sw={2} /></span>
-                <div>
-                  <b>{ARTISANS.length + PROS.length}+ {lang === "en" ? "verified pros" : "pros vérifiés"}</b>
-                  <span>4,9 ★ · {lang === "en" ? "Fast reply" : "Réponse rapide"}</span>
+                <div className="hero-board-foot">
+                  <span className="hero-board-foot-mark"><Icon name="badgeCheck" size={16} sw={2} /></span>
+                  <span>{lang === "en" ? "Artisans · food · services" : "Artisans · cuisine · services"}</span>
+                  <span className="hero-board-foot-note">{lang === "en" ? "Made nearby" : "Tout près"}</span>
                 </div>
-              </div>
-              <div className="hero-escrow-pill">
-                <Icon name="shield" size={13} sw={2} />
-                <span>{lang === "en" ? "Escrow Code" : "Code Séquestre"}</span>
-                <code>482 913</code>
               </div>
             </div>
           </div>
@@ -1950,8 +1961,7 @@ function ArtisanSection({ artisans, crafts, craft, sortBy, loading, favs, onFav,
           {!loading && artisans.map((a, i) => (
             <article className="card reveal" key={a.id} style={{ "--rd": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties}>
               <div className="card-img" style={{ background: a.bg }} onClick={() => onOpen(a)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={a.img || `https://picsum.photos/seed/tadaa-${a.id}/640/480`} alt={a.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                <EditorialArtwork src={a.img} alt={a.name} emoji={a.emoji} background={a.bg} label={dt(a.craft, lang)} className="card-artwork" />
                 <span className="craft-tile" aria-hidden="true"><Icon name={craftIcon(a.craft)} size={22} sw={1.75} /></span>
                 <Heart on={favs.has(a.id)} onClick={() => onFav(a.id)} />
                 <button
@@ -2386,24 +2396,6 @@ function MissionWizard({ step, zone, mission, result, submitting, setMission, se
   );
 }
 
-// Carrousel photos (scroll-snap) : galerie déterministe par seed picsum
-function PhotoCarousel({ seed, name }: { seed: string; name: string }) {
-  const { t } = useLang();
-  const photos = [1, 2, 3, 4].map((i) => `https://picsum.photos/seed/tadaa-${seed}-${i}/900/420`);
-  return (
-    <div className="ph-carousel">
-      <div className="ph-scroll" role="list" aria-label={t("det.photos")}>
-        {photos.map((src, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={src} src={src} alt={`${name} — ${i + 1}`} loading="lazy"
-            onError={(e) => { e.currentTarget.style.display = "none"; }} />
-        ))}
-      </div>
-      <span className="ph-hint">{t("det.swipePhotos")}</span>
-    </div>
-  );
-}
-
 // Carte localisation + infos utiles : quartier, horaires, lien Itinéraire Google Maps
 function LocCard({ title, zone, infos, mapsQuery }: {
   title: string; zone?: string; infos: string[]; mapsQuery: string;
@@ -2457,12 +2449,9 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
 
       {artisan && (
         <div className="detail-hero" style={{ background: artisan.bg }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={artisan.img || `https://picsum.photos/seed/tadaa-${artisan.id}/800/400`} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-          <span className="emoji-badge" style={{ position: "absolute", bottom: 14, right: 14 }}>{artisan.emoji}</span>
+          <EditorialArtwork src={artisan.img} alt={artisan.name} emoji={artisan.emoji} background={artisan.bg} label={dt(artisan.craft, lang)} className="detail-artwork" />
         </div>
       )}
-      {artisan && <PhotoCarousel seed={`artisan-${artisan.id}`} name={artisan.name} />}
       {pro && (
         <div className="detail-hero" style={{ background: pro.bg }}>
           <div className="pro-ava lg" style={{ background: "rgba(255,255,255,.25)" }}>{pro.img ? <img className="ava-img" src={pro.img} alt="" /> : pro.emoji}</div>
@@ -2470,20 +2459,18 @@ function DetailModal({ detail, onClose, onReserve, onMission, onRsvp, rsvps, onA
       )}
       {event && (
         <div className="detail-hero" style={{ background: event.bg }}>
-          {event.img && <img src={event.img} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.9 }} />}
+          <EditorialArtwork src={event.img} alt={dt(event.title, lang)} emoji={event.emoji} background={event.bg} label={dt(event.tag, lang)} className="detail-artwork" />
           <div className="detail-date" style={{ position: "relative" }}>
             <b>{event.day}</b>
             <span>{dt(event.month, lang)}</span>
           </div>
         </div>
       )}
-      {event && <PhotoCarousel seed={`event-${event.id}`} name={dt(event.title, lang)} />}
       {resto && (
         <div className="detail-hero" style={{ background: resto.bg }}>
-          <span className="detail-emoji">{resto.img ? <img className="hero-img" src={resto.img} alt="" /> : resto.emoji}</span>
+          <EditorialArtwork src={resto.img} alt={resto.name} emoji={resto.emoji} background={resto.bg} label={dt(resto.cuisine, lang)} className="detail-artwork" />
         </div>
       )}
-      {resto && <PhotoCarousel seed={`resto-${resto.id}`} name={resto.name} />}
 
       {artisan && (
         <>
